@@ -12,7 +12,7 @@ reference, and tools/gen_apworld_data.py builds the world from them. data/chests
 Outputs (data/game/):
     items.tsv        every item in the six item tables: id, table, type, detail, name, prices
     units.tsv        every unit: playable characters, visions, summons ("Beast"), enemies, bosses
-    maps.tsv         every map: id, key, English name, island, group
+    maps.tsv         every map: id, key, English name, island, group, sameMapId
     chests.tsv       every treasure box row, in the columns of data/chests.tsv
     field_items.tsv  every field item placed on a map, in the columns of data/shinies.tsv
     transitions.tsv  every map exit: from map, to map and point, and its condition
@@ -145,10 +145,10 @@ def maps():
     for path in sorted(glob.glob(os.path.join(DUMP, TABLES, "Map/MapData/DT_MapData_*.json"))):
         for key, r in load(os.path.relpath(path, DUMP))["Rows"].items():
             rows.append([r["ID"], key, text(r.get("Name")), enum(r.get("island")), r.get("GroupId", ""),
-                         os.path.basename(path)[:-5]])
+                         os.path.basename(path)[:-5], r.get("sameMapId", "")])
             by_key[key] = r["ID"]
     rows.sort(key=lambda r: r[0])
-    write_tsv("maps.tsv", ["id", "key", "name", "island", "group", "table"], rows)
+    write_tsv("maps.tsv", ["id", "key", "name", "island", "group", "table", "same"], rows)
     return by_key
 
 

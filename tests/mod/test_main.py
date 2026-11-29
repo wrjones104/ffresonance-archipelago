@@ -278,6 +278,7 @@ function G.CabinKeyManOff() return 0 end
 function G.UnvisitLocked() return {} end
 function G.VisitedMaps() return {} end
 G.CONTINENT_OF = {}
+function G.PlacesOf(m) return G.CONTINENT_OF[m] and { m } or {} end
 G.RADAR_BANDS = { { upTo = 13, steps = { 20, 30 } }, { upTo = 22, steps = { 40 } }, { upTo = 31, steps = { 50 } } }
 G.RADAR = {}
 for n = 1, 13 do G.RADAR[n] = { n = n, flag = 703 + n, tier = n <= 5 and 1 or n <= 9 and 2 or 3 } end
@@ -3329,6 +3330,34 @@ G.map = OPEN_FIELD_117
 tick(4)
 assert walked() == [GRANDPORT_117, SIAN_117], "the world map is no place of a continent"
 assert f"walked\t{GRANDPORT_117},{SIAN_117}\n" in read("ap_state.txt"), read("ap_state.txt")
+# Hotfix for v0.32.0 (a tester): in the capital G.CurrentMap answers its shared id, 2001, which is
+# no continent's map. Each map it stands for is walked in, and their cleared rows are marked again.
+CAPITAL_SAME_ID, CAPITAL_MAPS = 2001, [2010, 2011, 2017]
+L.execute(f"""
+G.marked117 = {{}}
+function G.PlacesOf(m)
+  if m == {CAPITAL_SAME_ID} then return {{ {", ".join(map(str, CAPITAL_MAPS))} }} end
+  return G.CONTINENT_OF[m] and {{ m }} or {{}}
+end
+local markAirship = G.MarkVisited
+function G.MarkVisited(maps)
+  if maps == G.AIRSHIP_MAPS then return markAirship(maps) end
+  for _, m in ipairs(maps) do G.marked117[#G.marked117 + 1] = m end
+  return {{ 2011 }}
+end
+""")
+G.map = CAPITAL_SAME_ID
+tick(6)
+assert walked() == sorted(CAPITAL_MAPS + [GRANDPORT_117, SIAN_117]), walked()
+assert list(G.marked117.values()) == CAPITAL_MAPS, list(G.marked117.values())
+assert sum("fast travel: maps 2011 marked visited again" in m for m in logs()) == 1
+G.map = OPEN_FIELD_117
+tick(4)
+G.map = CAPITAL_SAME_ID
+tick(6)
+assert len(G.marked117) == len(CAPITAL_MAPS), "walked in once"
+G.map = OPEN_FIELD_117
+tick(4)
 # kept over a restart, for the same session
 L, G = boot5("SD_117W", "0", {})
 L.globals().G = G
@@ -3346,7 +3375,7 @@ end
 """)
 G.chests = L.table()
 tick(8)
-assert list(G.walkedSeen.values()) == [GRANDPORT_117, SIAN_117], list(G.walkedSeen.values())
+assert list(G.walkedSeen.values()) == sorted(CAPITAL_MAPS + [GRANDPORT_117, SIAN_117]), list(G.walkedSeen.values())
 # a new session starts the list again
 inbox("seed\tS117x:0:1\ncfg\topenworld\t1\n", "w")
 tick(2)

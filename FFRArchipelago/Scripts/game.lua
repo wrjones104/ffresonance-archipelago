@@ -2974,25 +2974,42 @@ G.CONTINENT_MAPS = {
 -- Round 117 (the user): on an open continent too, a place counts for fast travel only once the
 -- player has stood in it on the field. `walked` (map -> true) holds those maps; a continent's map
 -- not in it is marked the same way as a locked continent's. Without `walked`, only locked
--- continents. Returns the maps marked now. The map the player is on is left alone.
+-- continents. Returns the maps marked now. The maps the player is on (G.PlacesOf) are left alone.
 G.CONTINENT_OF = {}
 for name, maps in pairs(G.CONTINENT_MAPS) do
     for _, m in ipairs(maps) do G.CONTINENT_OF[m] = name end
 end
+-- Hotfix for v0.32.0 (a tester): G.CurrentMap answers DT_MapData's sameMapId, not a map's own ID.
+-- The capital's maps 2010, 2011 and 2017 all answer 2001, and the castle's 2012 and 3020 answer
+-- 2002. Neither is a continent's map, so the capital was never walked in, and its rows were
+-- cleared even with the player standing in it: it left the Map screen. These are the maps each
+-- shared id stands for: every DT_MapData row whose sameMapId is set and differs from its ID.
+G.SAME_MAPS = { [2001] = { 2010, 2011, 2017 }, [2002] = { 2012, 3020 }, [2080] = { 2080, 2081 } }
+-- The continent maps the player stands in when G.CurrentMap answers m.
+function G.PlacesOf(m)
+    if G.SAME_MAPS[m] then return G.SAME_MAPS[m] end
+    if G.CONTINENT_OF[m] then return { m } end
+    return {}
+end
 function G.UnvisitLocked(walked)
     local sd = G.SaveData()
     if not sd then return {} end
-    local locked, here, cleared = {}, G.CurrentMap(), {}
+    local locked, cleared = {}, {}
     for _, c in ipairs(G.CONTINENTS) do
         local shut = G.GetFlag(c.flag) == false
         for _, m in ipairs(G.CONTINENT_MAPS[c.name] or {}) do
             if shut or (walked and not walked[m]) then locked[m] = true end
         end
     end
+    local now = G.CurrentMap()
+    if now then
+        locked[now] = nil
+        for _, m in ipairs(G.PlacesOf(now)) do locked[m] = nil end
+    end
     pcall(function()
         sd.Map.perMapSaveDataMap:ForEach(function(key, value)
             local m = Int(key:get())
-            if locked[m] and m ~= here then
+            if locked[m] then
                 local row = value:get()
                 if row.bIsVisited == true or row.bIsKnown == true then
                     row.bIsVisited, row.bIsKnown = false, false

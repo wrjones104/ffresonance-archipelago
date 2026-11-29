@@ -3300,10 +3300,20 @@ seedExtrasTick = function()
             saveState()
         end
         local now = game.OnField() and game.CurrentMap() or nil
-        if now and now == state.walkMap and game.CONTINENT_OF[now] and not state.walked[now] then
-            state.walked[now] = true
-            saveState()
-            log("fast travel: map " .. now .. " walked in")
+        if now and now == state.walkMap then
+            local fresh = {}
+            for _, m in ipairs(game.PlacesOf(now)) do
+                if not state.walked[m] then
+                    state.walked[m] = true
+                    fresh[#fresh + 1] = m
+                    log("fast travel: map " .. m .. " walked in")
+                end
+            end
+            if #fresh > 0 then
+                saveState()
+                local ok, marked = pcall(game.MarkVisited, fresh)
+                if ok and marked and #marked > 0 then log("fast travel: maps " .. table.concat(marked, ", ") .. " marked visited again") end
+            end
         end
         state.walkMap = now
         local ok, cleared = pcall(game.UnvisitLocked, state.walked)

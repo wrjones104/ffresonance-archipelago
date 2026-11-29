@@ -2152,6 +2152,7 @@ GRANDPORT, OBLIVION_PALACE, KOL, OLDERION_TOWN, BATTLEFIELD = 2030, 2031, 2040, 
 LANZELT_FLAG, KOLOBOS_FLAG = 1421, 1422
 L.execute(f"""
 local sd = makeSave({{false}}, {{ {{SaveId=1, JoinStatus=0}} }}, 8000, 1, true)
+sd108 = sd
 local function seen() return {{ bIsKnown = true, bIsVisited = true, bIsCleared = false }} end
 sd.Map = {{ perMapSaveDataMap = map({{
   {{ {GRANDPORT}, seen() }}, {{ {OBLIVION_PALACE}, seen() }}, {{ {KOL}, seen() }},
@@ -2191,6 +2192,24 @@ assert L.eval(f"G.MapMarks({OLDERION_TOWN})").startswith(f"map {OLDERION_TOWN}: 
 assert L.eval(f"G.MapMarks({OLDERION_TOWN}, true, false)").startswith(f"map {OLDERION_TOWN}: row known true, visited false")
 assert L.eval(f"known117({OLDERION_TOWN})") is True and L.eval(f"visited108({OLDERION_TOWN})") is False
 assert L.eval("G.MapMarks(9999)") == "map 9999: no row in the save"
+# Hotfix for v0.32.0 (a tester): in the capital G.CurrentMap answers 2001, its maps' shared id. The
+# maps it stands for are the player's place and are not cleared; the castle's are.
+CAPITAL, CAPITAL_LATE, CASTLE, CAPITAL_SAME_ID = 2011, 2017, 2012, 2001
+L.execute(f"""
+local function seen() return {{ bIsKnown = true, bIsVisited = true, bIsCleared = false }} end
+sd108.Map.perMapSaveDataMap = map({{
+  {{ {OBLIVION_PALACE}, seen() }}, {{ {OLDERION_TOWN}, seen() }},
+  {{ {CAPITAL}, seen() }}, {{ {CAPITAL_LATE}, seen() }}, {{ {CASTLE}, seen() }},
+}})
+saveMaps = sd108.Map.perMapSaveDataMap
+here108 = {CAPITAL_SAME_ID}
+""")
+assert list(L.eval(f"G.PlacesOf({CAPITAL_SAME_ID})").values()) == [2010, CAPITAL, CAPITAL_LATE]
+assert list(L.eval(f"G.PlacesOf({OLDERION_TOWN})").values()) == [OLDERION_TOWN]
+assert len(L.eval(f"G.PlacesOf({BATTLEFIELD})")) == 0
+cleared = sorted(L.eval(f"G.UnvisitLocked({{ [{OLDERION_TOWN}] = true }})").values())
+assert cleared == [CASTLE, OBLIVION_PALACE], cleared
+assert L.eval(f"visited108({CAPITAL})") is True and L.eval(f"visited108({CAPITAL_LATE})") is True
 L.execute("G.GetFlag, G.CurrentMap = prevGetFlag108, prevCurrentMap108; mgr.m_pGameSaveData = nil")
 assert L.eval("G.MapMarks(2070)") == "no save"
 assert len(L.eval("G.UnvisitLocked()")) == 0, "no save: nothing"
@@ -2287,6 +2306,16 @@ with open(paths.REPO / "data/game/maps.tsv", encoding="utf-8") as f:
 have = {name: set(maps.values()) for name, maps in L.eval("G.CONTINENT_MAPS").items()}
 assert have == want, set(have) ^ set(want)
 continents = {c["name"] for c in L.eval("G.CONTINENTS").values()}
+# G.SAME_MAPS matches maps.tsv: each shared id (sameMapId set and not the map's own) and its maps.
+want_same = {}
+with open(paths.REPO / "data/game/maps.tsv", encoding="utf-8") as f:
+    for r in csv.DictReader(f, delimiter="\t"):
+        if r["same"] not in ("", "-1") and r["same"] != r["id"]:
+            want_same.setdefault(int(r["same"]), set()).add(int(r["id"]))
+have_same = {k: set(v.values()) for k, v in L.eval("G.SAME_MAPS").items()}
+for same, maps in have_same.items():
+    maps.discard(same)
+assert have_same == want_same, (have_same, want_same)
 assert set(have) <= continents, set(have) - continents
 print("locked maps: ok")
 
