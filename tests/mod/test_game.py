@@ -1901,6 +1901,51 @@ assert list(L.eval("inputMgr.calls").values()) == ["enable", "reregister"]
 assert "input manager: enabled true" in L.eval("G.InputState()")
 print("input probe: ok")
 
+# Idea 61: on UE4SS v4.0.0 a new start found no pawn and crashed. With no pawn, K2_GetPawn hands
+# back a null object that is a true wrapper, and a method on it reads address 0x10: an access
+# violation, which pcall does not catch. The null pawn here raises on any method but IsValid, so
+# a call on it fails the test. v4 may give FindAllOf a class default object first.
+RF_CLASS_DEFAULT_OBJECT = 0x10
+L.execute(f"""
+nullPawn = setmetatable({{}}, {{ __index = function(_, k)
+  if k == "IsValid" then return function() return false end end
+  error("access violation: " .. tostring(k) .. " called on a null pawn")
+end }})
+local function controller(name, pawn, flags)
+  local c = {{ IsValid = function() return true end, HasAnyInternalFlags = function() return false end }}
+  function c:HasAnyFlags(f) return (f & flags) ~= 0 end
+  function c:K2_GetPawn() return pawn end
+  function c:GetFName() return fname(name) end
+  function c:GetFullName() return "BP_PlayerController_C /Game/Map/Persistent." .. name end
+  function c:IsMoveInputIgnored() return false end
+  function c:IsLookInputIgnored() return false end
+  function c:GetWorld() return fakeWorld end
+  return c
+end
+defaultPC = controller("Default__PlayerController", nullPawn, {RF_CLASS_DEFAULT_OBJECT})
+pawnlessPC = controller("BP_PlayerController_C_1", nullPawn, 0)
+livePC = controller("BP_PlayerController_C_0", fakePawn, 0)
+controllers = {{ defaultPC, livePC }}
+prevFAO61 = FindAllOf
+function FindAllOf(c) if c == "PlayerController" then return controllers end return prevFAO61(c) end
+snapLines = {{}}
+function snapOut(k, v) snapLines[k] = v end
+""")
+assert L.eval("G.PlayerPose()") is not None, "the controller with a pawn, not the default object first in the list"
+assert L.eval("G.PlayerControllerName()") == "BP_PlayerController_C /Game/Map/Persistent.BP_PlayerController_C_0 (2 found)"
+L.execute("controllers = { defaultPC, pawnlessPC }")
+pose, why = L.execute("return G.PlayerPose()")
+assert pose is None and why == "no player pawn"
+state = L.eval("G.InputState()")
+assert state.startswith("controller BP_PlayerController_C_1, pawn no pawn, move input ignored false"), state
+L.execute("G.Snapshot(snapOut)")
+assert L.eval("snapLines['live.pawn']") == "none", "the snapshot goes on with no call on the null pawn"
+L.execute("controllers = { defaultPC }")
+assert L.eval("G.InputState()") == "no PlayerController", "a default object is never the controller"
+assert L.eval("G.PlayerControllerName()") == "none (1 found)"
+L.execute("FindAllOf = prevFAO61")
+print("no pawn on v4: ok")
+
 # Round 37: the first vision's synchro keys, for a save with no vision to copy them from
 L.execute(r"""
 visionSD = { IsValid = function() return true end, HasAnyInternalFlags = function() return false end,

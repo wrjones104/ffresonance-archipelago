@@ -1678,7 +1678,7 @@ function save.newStartTick()
     if ns.moves > 0 then log("newstart: after the move: " .. where) end
     local sunk = z and z < a.z - game.NEW_START.near
     if not dist then
-        log("newstart: not on the arrival's map, left there: " .. where)
+        log("newstart: not on the arrival's map, left there: " .. where .. "; controller " .. game.PlayerControllerName())
     elseif (ns.moves == 0 and dist > game.NEW_START.near) or (ns.moves < 2 and sunk) then
         ns.moves = ns.moves + 1
         local _, line = game.NewStartMove(a, save.newStartStep)

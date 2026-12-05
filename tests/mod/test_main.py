@@ -119,6 +119,7 @@ function G.PopupHooks(h)
   return G.popupHookAdded or {}
 end
 G.QUEST_COLORS = { on = false }
+function G.PlayerControllerName() return "BP_PlayerController_C /Game/Map.BP_PlayerController_C_0 (1 found)" end
 G.GIFTS = { { key = "gift:1400", flag = 1400, row = "FEV_Town_01Gra_05_981_01", map = 2016, x = 25910, y = -4960 },
             { key = "gift:1405", flag = 1405, row = "FEV_Town_08Gro_01_1540_01", map = 2150, x = 4635, y = -4670, radar = true },
             { key = "gift:1401", flag = 1401, row = "FEV_Town_09Pha_01_1232_01", map = 2170, x = 1100, y = 20810 },

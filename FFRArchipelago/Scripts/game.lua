@@ -74,14 +74,29 @@ local function Int(v)
 end
 G.Int = Int
 
+-- Idea 61: on UE4SS v4.0.0 a new start found no player pawn, then crashed reading the null pawn.
+-- A guess: v4's object search hands FindAllOf a class default object first, which has no pawn.
+-- Default objects and archetypes (RF_ClassDefaultObject 0x10, RF_ArchetypeObject 0x20) are skipped,
+-- and the controller with a pawn wins. The first live one with no pawn is the fallback: the title
+-- screen has a controller but no pawn.
 local function PlayerController()
     local ok, all = pcall(FindAllOf, "PlayerController")
-    if ok and all then
-        for _, c in ipairs(all) do
-            if Alive(c) then return c end
+    if not (ok and all) then return nil end
+    local fallback
+    for _, c in ipairs(all) do
+        if Alive(c) then
+            local template = false
+            pcall(function() template = c:HasAnyFlags(0x30) == true end)
+            if not template then pcall(function() template = c:GetFName():ToString():sub(1, 9) == "Default__" end) end
+            if not template then
+                local pawn
+                pcall(function() pawn = c:K2_GetPawn() end)
+                if pawn and Alive(pawn) then return c end
+                fallback = fallback or c
+            end
         end
     end
-    return nil
+    return fallback
 end
 
 -- -------------------------------------------------------------------------------------------
@@ -933,10 +948,18 @@ function G.Snapshot(out)
     out("live.time", os.date("%Y-%m-%d %H:%M:%S"))
     out("live.map", tostring(G.CurrentMap()))
     out("live.story", tostring(G.StoryCounter()))
-    pcall(function()
-        local loc = PlayerController():K2_GetPawn():K2_GetActorLocation()
-        out("live.pawn", string.format("%.1f %.1f %.1f", loc.X, loc.Y, loc.Z))
-    end)
+    -- Idea 61: a null pawn is a wrapper that is true, and reading it is an access violation,
+    -- which pcall does not catch. Ask Alive first.
+    local pc, pawn = PlayerController(), nil
+    if pc then pcall(function() pawn = pc:K2_GetPawn() end) end
+    if pawn and Alive(pawn) then
+        pcall(function()
+            local loc = pawn:K2_GetActorLocation()
+            out("live.pawn", string.format("%.1f %.1f %.1f", loc.X, loc.Y, loc.Z))
+        end)
+    else
+        out("live.pawn", "none")
+    end
     out("live.object", tostring(G.SaveObjectName()))
     out("live.slot", tostring(G.SlotForTicks(G.SavedTicks())))
     out("live.saveStructs", #SaveStructs())   -- types that map values are matched against
@@ -5171,8 +5194,13 @@ end
 function G.InputState()
     local pc = PlayerController()
     if not pc then return "no PlayerController" end
-    local pawn, move, look = "?", "?", "?"
-    pcall(function() pawn = pc:K2_GetPawn():GetClass():GetFName():ToString() end)
+    local pawn, move, look, found = "no pawn", "?", "?", nil
+    -- Idea 61: the null pawn crashed v4 here (GetClass read address 0x10).
+    pcall(function() found = pc:K2_GetPawn() end)
+    if found and Alive(found) then
+        pawn = "?"
+        pcall(function() pawn = found:GetClass():GetFName():ToString() end)
+    end
     pcall(function() move = tostring(pc:IsMoveInputIgnored()) end)
     pcall(function() look = tostring(pc:IsLookInputIgnored()) end)
     local line = string.format("controller %s, pawn %s, move input ignored %s, look input ignored %s",
@@ -5982,6 +6010,15 @@ function G.InjectValuableItem(id, name, desc)
         return false, how .. ", but r.ID read back as " .. tostring(readId)
     end
     return true, how .. ": ID=" .. tostring(readId) .. ', name="' .. tostring(readName) .. '"'
+end
+
+-- The controller PlayerController() picks, by full name, and how many FindAllOf gave, for the log
+-- when a new start finds no pawn (idea 61: was v4's first controller a default object?).
+function G.PlayerControllerName()
+    local ok, all = pcall(FindAllOf, "PlayerController")
+    local pc, name = PlayerController(), nil
+    if pc then pcall(function() name = pc:GetFullName() end) end
+    return string.format("%s (%d found)", name or "none", ok and all and #all or 0)
 end
 
 -- The player pawn's position, facing, scale and world, or nil and a reason.
