@@ -1196,6 +1196,31 @@ tick(20)
 assert G.moves == 1, G.moves
 assert list(G.holds.values()) == ["true", "false"], list(G.holds.values())
 G.walk = None
+# Round 150: on a slow load the pawn came 1 to 6 s after the arrival. The start looks again each
+# tick, then moves the player once the pawn is there.
+PAWN_LATE_TICKS, FAR = 6, 28023
+G.whereDist, G.whereZ, G.moves, G.holds = None, None, 0, L.table_from({})
+entry()
+seen = len(logged())
+load(G, "SD_NS150", "7000")
+tick(PAWN_LATE_TICKS)
+assert G.moves == 0 and list(G.holds.values()) == ["true"], (G.moves, list(G.holds.values()))
+assert sum(1 for m in logged()[seen:] if "no player pawn yet" in m) == 1, logged()[seen:]
+assert not any("left there" in m for m in logged()[seen:])
+G.whereDist, G.whereZ = FAR, 65
+tick(20)
+assert G.moves == 1, G.moves
+assert any("the player pawn came" in m for m in logged()[seen:]), logged()[seen:]
+assert any("move input given back (at the arrival)" in m for m in logged()[seen:])
+# No pawn by the hold's time limit: left where it is, with move input given back.
+G.whereDist, G.whereZ, G.moves, G.holds = None, None, 0, L.table_from({})
+entry()
+seen = len(logged())
+load(G, "SD_NS150b", "7000")
+tick(30)
+assert G.moves == 0 and list(G.holds.values()) == ["true", "false"], (G.moves, list(G.holds.values()))
+assert sum(1 for m in logged()[seen:] if "left there" in m) == 1, logged()[seen:]
+G.whereDist, G.whereZ = 0, 65
 # Backing out: a set-up that is never used is put back when the title menu is used again
 nsRestores = G.nsRestores
 entry()
@@ -1205,7 +1230,7 @@ assert G.nsRestores == nsRestores + 1 and not G.armed, "a plain New Game after i
 # Not used with no seed heard this run, or with no open world start
 L.execute('commands["ffrap_newstart"]("ffrap_newstart", {"off"})')
 entry()
-assert len(list(G.prepares.values())) == 5, list(G.prepares.values())
+assert len(list(G.prepares.values())) == 7, list(G.prepares.values())
 assert "newstart\t0" in read("ap_state.txt")
 # Rain matches the party's level only past the open start's story: in the prologue (a skip that
 # never ran) the party is Archwitch Fina at 55

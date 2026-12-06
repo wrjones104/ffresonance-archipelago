@@ -1677,6 +1677,19 @@ function save.newStartTick()
     local dist, where, z = game.NewStartWhere(a)
     if ns.moves > 0 then log("newstart: after the move: " .. where) end
     local sunk = z and z < a.z - game.NEW_START.near
+    -- Round 150: on a slow load (battery saver, UE4SS v4, a tester's PC) the pawn came 1 to 6 s
+    -- after the save's arrival, and a start that looked only once left the player south of the
+    -- Earth Shrine. With no pawn (no z), it looks again each tick until the hold's time limit.
+    if z == nil and state.ticks < ns.releaseBy then
+        if not ns.waitFrom then log("newstart: no player pawn yet (" .. where .. "); looking again each tick") end
+        ns.waitFrom = ns.waitFrom or state.ticks
+        ns.placeAt = state.ticks + 1
+        return
+    end
+    if ns.waitFrom and z ~= nil then
+        log("newstart: the player pawn came " .. (state.ticks - ns.waitFrom) .. " ticks after the first look")
+        ns.waitFrom = nil
+    end
     if not dist then
         log("newstart: not on the arrival's map, left there: " .. where .. "; controller " .. game.PlayerControllerName())
     elseif (ns.moves == 0 and dist > game.NEW_START.near) or (ns.moves < 2 and sunk) then
