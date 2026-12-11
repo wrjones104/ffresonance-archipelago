@@ -4028,11 +4028,12 @@ tick(1)
 L.execute("G.onField = false; function G.OnField() return G.onField end; G.arenaSpans = nil; fastFn()")
 assert L.eval("G.arenaSpans[7].show") == "Alice's Hookshot" and L.eval("G.arenaSpans[7].text") == "Hookshot"
 # Round 169: the instant hook's spans are kept on the field too. Round 170: the hook is tried on
-# the field once a second (the line's class loads with the map), and every tick in the menu
+# the field once a second, and every tick in the menu until it is on
 L.execute(r"""
 G.ARENA_COLORS.instant, G.ARENA_COLORS.hooked, G.arenaHookTries, G.classLoaded = true, false, 0, false
-function G.ArenaColorHook(report)
-  G.arenaHookTries = G.arenaHookTries + 1
+function G.ArenaColorHook(report, load)
+  G.arenaHookTries, G.arenaHookLoad = G.arenaHookTries + 1, load
+  if G.ARENA_COLORS.hooked then return false end
   G.ARENA_COLORS.hooked = G.classLoaded
   return G.classLoaded
 end
@@ -4047,6 +4048,10 @@ L.execute("G.onField = false; fastFn(); fastFn()")
 assert L.eval("G.arenaHookTries") == 4, "in the menu: every tick"
 L.execute(CAPTURE + "; G.classLoaded = true; fastFn(); fastFn()")
 assert L.eval("G.arenaHookTries") == 5, "registered once"
+# Round 171: the class is loaded on arrival, and checked once a second after the hook is on
+assert L.eval("G.arenaHookLoad") is True, "the class is loaded on arrival"
+L.execute("clockNow = 102; fastFn(); fastFn()")
+assert L.eval("G.arenaHookTries") == 6, "hooked: the class checked once a second"
 assert any("arena rewards: SetItemData hook registered" in l for l in logs()), logs()
 L.execute("G.ARENA_COLORS.instant, G.ARENA_COLORS.spans, os.clock = nil, {}, realClock")
 # Clears won in the Colosseum stay once the player walks out

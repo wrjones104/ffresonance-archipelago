@@ -4026,11 +4026,26 @@ function G.ArenaRewardColors(spans, say, line)
     end
     return out
 end
--- Registers the instant hook once the line's class is loaded (the Colosseum's menu loads it).
--- `report` gets the hook's log lines. Returns true the time it registers.
-function G.ArenaColorHook(report)
+-- Registers the instant hook once the line's class is loaded. `report` gets the hook's log lines.
+-- Returns true the time it registers.
+-- Round 171 (the user's log): the class loads only as the receptionist's menu opens, so the hook
+-- came after the menu's first battle was written and the tick drew that one. With `load` the
+-- class is loaded here, on arrival. Nothing holds a class we load, and once unloaded and loaded
+-- again its SetItemData is a new function with no hook: a class at another address is hooked again.
+function G.ArenaColorHook(report, load)
     local C = G.ARENA_COLORS
-    if C.hooked or not Find(C.SET_ITEM:match("^(.-):")) then return false end
+    local classPath = C.SET_ITEM:match("^(.-):")
+    local cls = Find(classPath)
+    local addr
+    if C.hooked then
+        if C.hookedAt == nil then return false end
+        pcall(function() addr = cls:GetAddress() end)
+        if addr == C.hookedAt then return false end
+        C.hooked = false
+    end
+    if not cls and load then cls = G.LoadObject(classPath) end
+    if not cls then return false end
+    pcall(function() addr = cls:GetAddress() end)
     local ok = pcall(RegisterHook, C.SET_ITEM, function(self)
         if not C.instant or (next(C.spans) == nil and next(C.rows) == nil) then return end
         local w
@@ -4039,7 +4054,7 @@ function G.ArenaColorHook(report)
         local okLine, lines = pcall(G.ArenaRewardColors, C.spans, nil, w)
         report(okLine and lines or { "not coloured: the hook failed: " .. tostring(lines) })
     end)
-    C.hooked = ok
+    C.hooked, C.hookedAt = ok, ok and addr or nil
     return ok
 end
 

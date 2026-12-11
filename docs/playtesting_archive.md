@@ -2785,3 +2785,15 @@ The user: start the rest of the boss work (Evan, Lazarov, Gilgamesh, the charact
 **Built:**
 - `G.ArenaDetailOf` tries three ways and says which worked: the climb, then the line's own path (the widget tree it was made in, up to `WBP_Coliseum_Detail_C_N`), then the detail on screen. The hook logs "detail climb", "detail path" or "detail screen" once each, or "detail none" with the classes it went through and the line's path.
 - The hook is tried on the Colosseum's map once a second, not only with the menu open, so it is in place before the first battle shows. In the menu it is still tried every tick.
+
+## Round 171 (the user, 2026-12-11: round 170 tested on UE4SS v4.0.0; built: mod 0.64.7 build 0d3c9a47, apworld unchanged)
+
+**Results (round 170 build, mod 9315e5bf):**
+- The hook works: the log has "arena rewards (instant): detail path", then the hook took out and coloured the reward as the battle changed. So the climb did not reach the detail and the line's path did (round 170's guess was right).
+- The user: the flash that is left comes as the player talks to the receptionist at the registration desk, not as the battle changes. A recording was sent; the log was enough.
+- The log: the hook registered at 38.153, 32 s after the save loaded on the Colosseum's map, and the tick coloured the menu's first battle at 38.155. The line's class loads only as the receptionist's menu opens (round 170 read the earlier log wrong), so the menu's first `SetItemData` calls came before the hook, and the 0.1 s tick drew that first battle. Every battle after it came from the hook.
+- The fast tick's Colosseum part took 262 ms over 660 runs (7 ms at most): the once-a-second look-up of a class not yet loaded.
+
+**Built:**
+- On the Colosseum's map the mod loads the reward line's class itself (`G.LoadObject`) and puts the hook on it, so the hook is on before the receptionist's menu opens.
+- Nothing holds a class the mod loads, so it could be unloaded and loaded again, with a new `SetItemData` that has no hook. Once a second on the map, the class's address is checked; a class at another address, or one gone, is loaded and hooked again (`G.ArenaColorHook`).

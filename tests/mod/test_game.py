@@ -1066,6 +1066,26 @@ L.execute(f"{hook}({{ get = function() return rewardLine end }})")
 assert list(L.eval("arenaLog").values())[0].startswith("detail none (WBP_Quest_Reward_Text_C < ?"), list(L.eval("arenaLog").values())
 assert L.eval("rewardSlot.content == rewardBlock") is True, "a reward line on another screen: left alone"
 L.execute("G.PathOf = pathOf170")
+# Round 171 (the user's log): the class loads only as the receptionist's menu opens, so the hook
+# missed the menu's first battle. With `load` the class is loaded on arrival. A class loaded again
+# (at another address) has a new SetItemData with no hook: it is hooked again.
+ITEM_CLASS = "/Game/UI/Quest/Bounty/Widget/Detail/WBP_Quest_Reward_Item.WBP_Quest_Reward_Item_C"
+L.execute(f"""
+fakePaths["{ITEM_CLASS}"] = nil
+G.ARENA_COLORS.hooked, arenaHooks, loads = false, {{}}, 0
+itemClass = {{ addr = 1000, IsValid = function() return true end }}
+function itemClass:GetAddress() return self.addr end
+loadObject171 = G.LoadObject
+G.LoadObject = function(p) loads = loads + 1; fakePaths[p] = itemClass; return itemClass end
+""")
+assert L.eval("G.ArenaColorHook(function() end)") is False and L.eval("loads") == 0, "no load unless asked"
+assert L.eval("G.ArenaColorHook(function() end, true)") is True and L.eval("loads") == 1, "loaded on arrival and hooked"
+assert L.eval("G.ArenaColorHook(function() end, true)") is False and L.eval("loads") == 1, "the same class: nothing"
+L.execute("itemClass.addr = 2000; arenaHooks = {}")
+assert L.eval("G.ArenaColorHook(function() end, true)") is True and L.eval(f'arenaHooks["{ARENA_SET_ITEM}"] ~= nil'), "loaded again: hooked again"
+L.execute(f'fakePaths["{ITEM_CLASS}"] = nil')
+assert L.eval("G.ArenaColorHook(function() end, true)") is True and L.eval("loads") == 2, "unloaded: loaded and hooked again"
+L.execute("G.LoadObject = loadObject171")
 L.execute("G.ARENA_COLORS.instant = false; rewardLine.GetParent = nil")
 # Round 141 (the user): a merchant ship's offer with the item in its colour. The talk window's line
 # (m_pTextBlock, a rich text block) is hidden and our row goes after it in its VerticalBox.

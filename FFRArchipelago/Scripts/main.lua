@@ -989,12 +989,12 @@ function state.talkColoursFast()
         end
     end
     C.spans = spans
-    -- Round 170: registered as the menu opened, the hook missed the first battle shown. The line's
-    -- class seems loaded with the map (the user's log), so it is tried on the field too, once a
-    -- second (a look-up of a class not loaded costs about 7 ms), and every tick in the menu.
-    if here and C.instant and not C.hooked and (arena or os.clock() - (state.arenaHookTried or -1) >= 1) then
+    -- Round 171: registered as the menu opened, the hook missed the menu's first battle. The line's
+    -- class is loaded on arrival and the hook put on it; once a second the class is checked, and
+    -- hooked again if it was loaded again (in the menu, every tick until hooked).
+    if here and C.instant and ((arena and not C.hooked) or os.clock() - (state.arenaHookTried or -1) >= 1) then
         state.arenaHookTried = os.clock()
-        if game.ArenaColorHook(state.arenaHookReport) then log("arena rewards: SetItemData hook registered") end
+        if game.ArenaColorHook(state.arenaHookReport, true) then log("arena rewards: SetItemData hook registered") end
     end
     if arena or next(C.rows) ~= nil then
         state.mark("fast: arena rewards")
