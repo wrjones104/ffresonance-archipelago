@@ -2,7 +2,7 @@
 
 An Archipelago multiworld randomizer for *Final Fantasy Resonance* (Steam, Windows). It has two parts: a UE4SS Lua mod that runs in the game (`FFRArchipelago`), and an Archipelago world and client (`ff_resonance`).
 
-The project is still in playtesting. If you're helping test a seed, the [Playtester guide](docs/playtester_guide.md) says what to look out for and how to send feedback.
+To report a bug or send feedback, use the template in the [Playtester guide](docs/playtester_guide.md).
 
 ## What it does
 
