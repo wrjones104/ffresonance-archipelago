@@ -1013,6 +1013,37 @@ L.execute('arenaName = "Brawler Battle 4"')
 lines = list(L.eval("(G.ArenaRewardColors(arenaSpans))").values())
 assert lines == ["taken out: Potion"] and L.eval("rewardSlot.content == rewardBlock") is True, "a battle with no location: the game's"
 assert L.eval(f"G.ArenaBattleByName('Brawler Battle 4')") == BRAWLER_4
+# Round 169 (the user): the tick drew the item half a second late, so the Potion showed first. A
+# hook on the line's SetItemData colours it as the game writes it. The detail writes its Name
+# before its reward lists, so the hook finds the battle through the detail that holds the line.
+ARENA_SET_ITEM = "/Game/UI/Quest/Bounty/Widget/Detail/WBP_Quest_Reward_Item.WBP_Quest_Reward_Item_C:SetItemData"
+assert L.eval("G.ARENA_COLORS.instant") is True and L.eval("G.ARENA_COLORS.hooked") is False
+L.execute(r"""
+arenaHooks, arenaLog = {}, {}
+function RegisterHook(name, fn) arenaHooks[name] = fn end
+function arenaDetail:GetClass() return { GetFName = function() return { ToString = function() return "WBP_Coliseum_Detail_C" end } end } end
+arenaMenu = { IsValid = function() return true end, HasAnyInternalFlags = function() return false end,
+  HasAnyFlags = function() return false end, GetParent = function() return nil end,
+  GetOuter = function() return { GetOuter = function() return arenaDetail end } end }
+function rewardLine:GetParent() return arenaMenu end
+G.ARENA_COLORS.spans = arenaSpans
+arenaName = "Brawler Battle 3"
+""")
+assert L.eval("G.ArenaColorHook(function() end)") is False and not L.eval("next(arenaHooks)"), "the class is not loaded yet"
+L.execute('fakePaths["/Game/UI/Quest/Bounty/Widget/Detail/WBP_Quest_Reward_Item.WBP_Quest_Reward_Item_C"] = { IsValid = function() return true end }')
+assert L.eval("G.ArenaColorHook(function(lines) for _, l in ipairs(lines) do arenaLog[#arenaLog + 1] = l end end)") is True
+assert L.eval("G.ArenaColorHook(function() end)") is False, "once"
+hook = f'arenaHooks["{ARENA_SET_ITEM}"]'
+L.execute(f"{hook}({{ get = function() return rewardLine end }})")
+assert list(L.eval("arenaLog").values()) == ["coloured: Potion (in a NamedSlot, in its place)"]
+assert L.eval("rewardSlot.content.kids[2].text") == "Hookshot", "coloured at once"
+L.execute('arenaName = "Brawler Battle 4"')
+L.execute(f"{hook}({{ get = function() return rewardLine end }})")
+assert L.eval("rewardSlot.content == rewardBlock") is True, "another battle shown: the game's line back at once"
+L.execute('arenaName = "Brawler Battle 3"; arenaMenu.GetOuter = function() return { GetOuter = function() return nil end } end; arenaLog = {}')
+L.execute(f"{hook}({{ get = function() return rewardLine end }})")
+assert L.eval("#arenaLog") == 0 and L.eval("rewardSlot.content == rewardBlock") is True, "a reward line on another screen: left alone"
+L.execute("G.ARENA_COLORS.instant = false; rewardLine.GetParent = nil")
 # Round 141 (the user): a merchant ship's offer with the item in its colour. The talk window's line
 # (m_pTextBlock, a rich text block) is hidden and our row goes after it in its VerticalBox.
 L.execute(r"""

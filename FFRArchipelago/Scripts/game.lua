@@ -3926,7 +3926,13 @@ end
 -- its reward lines are WBP_Quest_Reward_Item_C, laid out as the Quests screen's (the user's
 -- ffrap_layout). No battle's own reward is a Potion, so the line showing the stand-in's name is the
 -- first-time reward. `spans`: battle ID -> { show, text, flags }. Returns the log's lines.
-G.ARENA_COLORS = { rows = {}, DETAIL = "WBP_Coliseum_Detail_C", LINE = "WBP_Quest_Reward_Item_C",
+-- Round 169 (the user): the tick drew the item about half a second after a battle showed, so the
+-- Potion showed first. `instant` hooks the line's SetItemData, which writes its name: the detail's
+-- Set Rank Battle Data writes the battle's Name first, then the reward lists (the bytecode), so the
+-- hook knows the battle. `spans` is kept by the tick for the hook.
+G.ARENA_COLORS = { rows = {}, spans = {}, instant = true, hooked = false,
+                   DETAIL = "WBP_Coliseum_Detail_C", LINE = "WBP_Quest_Reward_Item_C",
+                   SET_ITEM = "/Game/UI/Quest/Bounty/Widget/Detail/WBP_Quest_Reward_Item.WBP_Quest_Reward_Item_C:SetItemData",
                    STAND_IN = "Potion", fontFromBlock = true, iconOf = G.SHOP_COLORS.iconOf,
                    LOOK = { size = 18, spacing = 4, shadow = 0.5, offset = { X = 2, Y = 1 }, justify = 0 } }
 -- An Arena battle's ID by the name the detail shows, from the rank tables (read once all names load).
@@ -3953,9 +3959,34 @@ function G.ArenaBattleByName(name)
     end
     return A.byName[name]
 end
-function G.ArenaRewardColors(spans, say)
+-- The Colosseum detail that holds reward line `w`, or nil (the line class is the Quests screen's
+-- too). The line sits in the reward list's PathMenu, in the detail: up through each panel, and
+-- from the top of a widget tree to the widget that owns it.
+function G.ArenaDetailOf(w)
+    for _ = 1, 16 do
+        local cls
+        pcall(function() cls = w:GetClass():GetFName():ToString() end)
+        if cls == G.ARENA_COLORS.DETAIL then return w end
+        local parent
+        pcall(function() parent = w:GetParent() end)
+        if not (parent and Alive(parent)) then
+            pcall(function() parent = w:GetOuter():GetOuter() end)
+            if not (parent and Alive(parent)) then return nil end
+        end
+        w = parent
+    end
+    return nil
+end
+-- `line`: only that reward line, from the instant hook; else every line on screen, from the tick.
+function G.ArenaRewardColors(spans, say, line)
     local C, out, seen = G.ARENA_COLORS, {}, {}
-    local detail, battle = ShownInstance(C.DETAIL), nil
+    local detail, battle
+    if line then
+        detail = G.ArenaDetailOf(line)
+        if not detail then return out end
+    else
+        detail = ShownInstance(C.DETAIL)
+    end
     if detail then
         local name
         pcall(function() name = detail.Name:GetText():ToString() end)
@@ -3968,6 +3999,10 @@ function G.ArenaRewardColors(spans, say)
         for path, r in pairs(C.rows) do out[#out + 1] = G.ColourRestore(C, path, r) end
         C.battle = battle
     end
+    if line then
+        G.QUEST_COLORS.line(line, lineSpans, say, out, seen, C)
+        return out
+    end
     local ok, all = pcall(FindAllOf, C.LINE)
     all = ok and all or {}
     G.ColourTidy(C, all, lineSpans, out)
@@ -3976,6 +4011,22 @@ function G.ArenaRewardColors(spans, say)
         if Alive(w) and Shown(w) then G.QUEST_COLORS.line(w, lineSpans, say, out, seen, C) end
     end
     return out
+end
+-- Registers the instant hook once the line's class is loaded (the Colosseum's menu loads it).
+-- `report` gets the hook's log lines. Returns true the time it registers.
+function G.ArenaColorHook(report)
+    local C = G.ARENA_COLORS
+    if C.hooked or not Find(C.SET_ITEM:match("^(.-):")) then return false end
+    local ok = pcall(RegisterHook, C.SET_ITEM, function(self)
+        if not C.instant or (next(C.spans) == nil and next(C.rows) == nil) then return end
+        local w
+        pcall(function() w = self:get() end)
+        if not (w and Alive(w)) then return end
+        local okLine, lines = pcall(G.ArenaRewardColors, C.spans, nil, w)
+        report(okLine and lines or { "not coloured: the hook failed: " .. tostring(lines) })
+    end)
+    C.hooked = ok
+    return ok
 end
 
 -- Part seven: a line cost about 50 ms to make (a shop of 14 held the game 700 ms), so at most

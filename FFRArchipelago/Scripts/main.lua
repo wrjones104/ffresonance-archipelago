@@ -977,20 +977,28 @@ function state.talkColoursFast()
         local ok, lines = pcall(game.TalkLineColors, talking and state.shipSpans or {}, nil)
         if ok then state.colourLog("ship talk", lines) end
     end
-    local arena = (seedCfg.arena or 0) >= 1 and game.CurrentMap() == game.ARENA.map and not game.OnField()
-    if arena or next(game.ARENA_COLORS.rows) ~= nil then
-        state.mark("fast: arena rewards")
-        local spans = {}
-        if arena then
-            for battle = 0, 5 * seedCfg.arena - 1 do
-                local s = state.scouts["arena:" .. battle]
-                if s then spans[battle] = { show = s.own and s.item or (s.player .. "'s " .. s.item), text = s.item, flags = s.flags } end
-            end
+    -- Round 169: the spans are kept on the field too, so the instant hook has them as the menu opens.
+    local C = game.ARENA_COLORS
+    local here = (seedCfg.arena or 0) >= 1 and game.CurrentMap() == game.ARENA.map and sessionSave()
+    local arena = here and not game.OnField()
+    local spans = {}
+    if here then
+        for battle = 0, 5 * seedCfg.arena - 1 do
+            local s = state.scouts["arena:" .. battle]
+            if s then spans[battle] = { show = s.own and s.item or (s.player .. "'s " .. s.item), text = s.item, flags = s.flags } end
         end
-        local ok, lines = pcall(game.ArenaRewardColors, spans, nil)
+    end
+    C.spans = spans
+    if arena and C.instant and not C.hooked and game.ArenaColorHook(state.arenaHookReport) then
+        log("arena rewards: SetItemData hook registered")
+    end
+    if arena or next(C.rows) ~= nil then
+        state.mark("fast: arena rewards")
+        local ok, lines = pcall(game.ArenaRewardColors, arena and spans or {}, nil)
         if ok then state.colourLog("arena rewards", lines) end
     end
 end
+function state.arenaHookReport(lines) state.colourLog("arena rewards (instant)", lines) end
 -- Round 145 (the user): no main quest tracker on the field in the open world, on the seed's save
 -- (game.QuestTrackerHide). Off, the entries it collapsed are given back.
 state.TRACKER_EVERY = 4
@@ -3019,7 +3027,7 @@ end)
 -- The pop-up's colours are on by default since round 92; the Quests screen's are a probe, off at
 -- each start. `on` also logs each step of the next coloured line.
 --   ffrap_popup colors on|off | instant [on|off]  pop-up name colours (on) and first-frame hooks (on)
---   ffrap_quest colors on|off   the Quests screen's Rewards, the same way
+--   ffrap_quest colors on|off   the Quests screen's Rewards, the same way; arena on|off: the Colosseum's hook (on)
 command("ffrap_popup", function(p)
     local P, arg = game.POPUP_COLORS, tostring(p and p[1] or ""):lower()
     local second = tostring(p and p[2] or ""):lower()
@@ -3042,6 +3050,7 @@ end)
 -- ffrap_quest colors on|off: the Quests screen's colours (on by default since round 96); `on`
 -- also logs every line and the steps of the next one coloured. ffrap_quest instant on|off: colour
 -- each line as the game writes it, by a hook on its SetText (on by default since round 97).
+-- ffrap_quest arena on|off: the same for the Colosseum's first-time rewards (round 169, on).
 command("ffrap_quest", function(p)
     local Q = game.QUEST_COLORS
     local on = p and (p[2] == "on" or p[2] == "off") and p[2] == "on"
@@ -3056,8 +3065,11 @@ command("ffrap_quest", function(p)
         Q.instant = on
         Q.trace = on and function(step) log("quest step: " .. step) end or Q.trace
         notify("Quest reward colours at once: " .. p[2] .. (on and " (open the Quests screen)" or ""))
+    elseif p and p[1] == "arena" and on ~= nil then
+        game.ARENA_COLORS.instant = on
+        notify("Colosseum reward colours at once: " .. p[2])
     else
-        notify("Usage: ffrap_quest colors on | off, or ffrap_quest instant on | off")
+        notify("Usage: ffrap_quest colors on | off, ffrap_quest instant on | off, or ffrap_quest arena on | off")
     end
 end)
 

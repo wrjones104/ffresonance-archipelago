@@ -4027,6 +4027,18 @@ inbox(b64_scout("arena:7", "Hookshot", "Alice", 2, 0), "a")
 tick(1)
 L.execute("G.onField = false; function G.OnField() return G.onField end; G.arenaSpans = nil; fastFn()")
 assert L.eval("G.arenaSpans[7].show") == "Alice's Hookshot" and L.eval("G.arenaSpans[7].text") == "Hookshot"
+# Round 169: the instant hook's spans are kept on the field too, and the hook registers once the
+# Colosseum's menu is open
+L.execute(r"""
+G.ARENA_COLORS.instant, G.ARENA_COLORS.hooked, G.arenaHookTries = true, false, 0
+function G.ArenaColorHook(report) G.arenaHookTries = G.arenaHookTries + 1; G.ARENA_COLORS.hooked = true; return true end
+G.onField = true; fastFn()
+""")
+assert L.eval("G.ARENA_COLORS.spans[7].show") == "Alice's Hookshot" and L.eval("G.arenaHookTries") == 0, "on the field: spans, no try"
+L.execute(CAPTURE + "; G.onField = false; fastFn(); fastFn()")
+assert L.eval("G.arenaHookTries") == 1, "registered once"
+assert any("arena rewards: SetItemData hook registered" in l for l in logs()), logs()
+L.execute("G.ARENA_COLORS.instant, G.ARENA_COLORS.spans = nil, {}")
 # Clears won in the Colosseum stay once the player walks out
 L.execute(f"G.map = {KOLOBOS_RUINS}")
 tick(4)

@@ -2758,3 +2758,17 @@ The user: start the rest of the boss work (Evan, Lazarov, Gilgamesh, the charact
 **Built (part four, before v0.34.0; docs only):**
 - A pacing check of 60 default seeds, with and without round 167's Vision rule ([boss_logic.md](boss_logic.md), section 7). The first tier B boss moves from 11% to 16% of the seed done (median), later in 9 of the 60 seeds and earlier in none. Tiers C and D, Behemoth and the goal do not move (50% done). Before the rule, 16 of the 60 seeds had a tier B boss in logic with fewer than 3 Visions.
 - The playtester guide and README name the boss tiers' needs and the game's 2026-12-10 update, and the README says UE4SS v4.0.0 works. The roadmap's v0.34.0 section has its status, and `DISCLOSURE.md` names every mod script, the newer tools and docs, and the user's option text.
+
+## Round 169 (the user, 2026-12-11: rounds 167 and 168 tested; built: mod 0.64.7 build a0dce892, apworld unchanged, 0.33.7 build 2125a856)
+
+**Results (round 168 builds, mod bcc239d2 and apworld 2125a856):**
+- Behemoth in tier D: passed. A party with five members and five Visions can beat him when he comes into logic.
+- A Vision per party member: passed. The bosses' spheres follow the Visions, and the early bosses still come at a fair pace.
+- The airship call: passed. With `start_with_airship: false` the airship cannot be called before the Airship item, and it comes as before after it.
+- The Colosseum's shiny: passed. On a seed's save there is no shining spot at the reception after an Arena win.
+- One thing to tidy: in the Colosseum's battle detail, the first-time reward showed the game's Potion for about half a second before the Archipelago item took its place.
+
+**Built:**
+- The Colosseum's first-time reward is drawn as the game writes the line. A hook on the reward line's `SetItemData` (`WBP_Quest_Reward_Item_C`, a Blueprint function, so the hook runs after the name is written) colours that line at once, as the Quests screen's `SetText` hook has done since round 97. The dumped bytecode of `WBP_Coliseum_Detail_C`'s `Set Rank Battle Data` writes the battle's `Name` first, then the two reward lists (`WBP_Coliseum_RewardList_C`'s `SetItemList`, which calls `SetItemData` on each line), so the hook knows the battle. It finds the detail by going up from the line through its panels; a line on another screen (the class is the Quests screen's too) is left alone (`G.ArenaDetailOf`, `G.ArenaColorHook`).
+- The tick keeps the battles' items on the Colosseum's map on the field too, so the hook has them as the menu opens, and registers the hook once the menu is open. The tick still colours and tidies the lines as before. `ffrap_quest arena off` turns the hook off.
+- The Arena's colours now also need the seed's save (`sessionSave()`), as the hook does.

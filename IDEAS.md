@@ -290,7 +290,9 @@ Along the same lines, I would also want an option for players to start with all 
 
 **Round 167 (the user, mod build 19c49d8c, apworld build 7a95ed67):** scaling passed: it "feels great all around now". But a tester on v0.33.6 met Behemoth in logic with every tier need and no Vision, and could not beat him, and others found him hard too. Behemoth is tier D at 52 now (five members, six continents, the Airship), and every tier from B asks for a Vision per party member (docs/boss_logic.md, section 1).
 
-**To find out:** whether boss HP past level 40 is still too high; whether a party that meets Behemoth in tier D logic, with five Visions, can live through his opening; whether the top of the scaling is too steep past party level 40 (field attack 115% on Normal since round 159); whether bosses whose first turn hits the whole party need a fire or other resist in logic, or a lower power.
+**Round 169 (the user):** Behemoth in tier D passed: a party with five members and five Visions can beat him when he comes into logic. The Vision pacing passed too.
+
+**To find out:** whether boss HP past level 40 is still too high; whether the top of the scaling is too steep past party level 40 (field attack 115% on Normal since round 159); whether bosses whose first turn hits the whole party need a fire or other resist in logic, or a lower power.
 
 ## 69. The game's updates
 
@@ -301,7 +303,7 @@ Along the same lines, I would also want an option for players to start with all 
 - The airship fix is in the exe only.
 - Our usmap is the old exe's: the skill animation tables read empty, and `eDataTableType` gained a member.
 
-**Round 168 (the user's test):** on a seed's save the shiny did not show until the third Arena battle was won, the one whose first-time reward is the Ancient Greatsword. Then it showed and gave the Greatsword a second time. So the game checks the Arena wins against the bag. **Built in round 168** (mod build `bcc239d2`, to test): on a seed's save the spot gets a condition that never holds (`{IsCompensationItem}&!{IsCompensationItem}`) and is hidden with no collision, every tick on map 2016 (`G.HideCompensationSpot`).
+**Round 168 (the user's test):** on a seed's save the shiny did not show until the third Arena battle was won, the one whose first-time reward is the Ancient Greatsword. Then it showed and gave the Greatsword a second time. So the game checks the Arena wins against the bag. **Built in round 168** (mod build `bcc239d2`, to test): on a seed's save the spot gets a condition that never holds (`{IsCompensationItem}&!{IsCompensationItem}`) and is hidden with no collision, every tick on map 2016 (`G.HideCompensationSpot`). Passed in round 169, and so did the airship call: it cannot be called before the Airship item.
 
 **Round 168 (the new usmap):** with the new exe's usmap, `DT_CompensationColosseumData` reads 14 rows. The spot does not read `CDT_Colosseum_RankBattle`: each row is one Arena battle (`ColosseumArenaId`) with its own item and two event flags, `CompensationFlagIndex` and `ReceivedFlagIndex` (1500 to 1527). The items: Adamantite (rank 1 battle 2, rank 2 battles 2 and 3), Ancient Greatsword, Gaia Hammer, Ancient Cuirass, Reflect, Barrier and Protect Rings, and rank 4's Super Ribbon, Lorica Sancta, Lorica Apocalyptica, Dragon Seal and Omega Badge. So on a seed's save it would hand out real copies of Arena locations' items, three extra Adamantite (Aileen's forge counts them) and a second Gaia Hammer. Hiding the spot covers all of it. The mod and the apworld use none of these flags. The skill animation tables read again (430, 942 and 1355 rows), and `eDataTableType` reads right; `data/game/` is unchanged.
 

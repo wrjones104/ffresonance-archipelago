@@ -60,7 +60,7 @@ Ideas 49, 56, 58, 11, and 22, plus documentation updates. Most solve the same pr
 
 ### 2. Next: v0.34.0 (world 0.34.0, mod 0.65.0) - the rest of the bosses, Mechabo, shops
 
-**Status 2026-12-10 (round 168): built, and all but the last two rounds passed in game.** Left before the release, in [playtesting.md](playtesting.md): UE4SS v3 on the updated game, the Colosseum's compensation spot hidden, the Vision pacing in play (the off-line numbers are in [boss_logic.md](boss_logic.md), section 7), Behemoth in tier D, and the airship call. Then the release steps: the version bump in its own commit, the template yaml, packaging, and the release notes since v0.33.0.
+**Status 2026-12-11 (round 169): built and passed in game.** Round 169 passed the Colosseum's compensation spot hidden, the Vision pacing in play (the off-line numbers are in [boss_logic.md](boss_logic.md), section 7), Behemoth in tier D and the airship call. Left before the release, in [playtesting.md](playtesting.md): the Colosseum's rewards drawn at once (round 169). UE4SS v3 on the updated game is still untested. Then the release steps: the version bump in its own commit, the template yaml, packaging, and the release notes since v0.33.0.
 
 Planned 2026-11-30 with the user. Three stages, with a tester build after each (world 0.33.x, mod 0.64.x). Two rules for the whole cycle:
 
