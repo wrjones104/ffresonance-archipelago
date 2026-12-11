@@ -6,6 +6,15 @@ Current builds: mod `0.64.7` (`bcc239d2`), world `0.33.7` (`93dae2b2`), round 16
 
 Install: copy `FFRArchipelago/Scripts` and the apworld (`dist/ff_resonance.apworld` into Archipelago's `custom_worlds`), then generate a new seed. Close the Launcher and every client window first. Send the `[FFRAP]` lines of `UE4SS.log`. If the game crashes, send `Mods/FFRArchipelago/ap_trace.txt`, the crash folder, and the log before starting the game again.
 
+## DeathLink (contributed pull request)
+
+Generate a seed with `death_link: true` for this slot and a second DeathLink slot. Copy `Scripts` and the apworld.
+
+- [ ] **A wipe sends one DeathLink.** Lose a battle with the whole party down. **Does the other slot die, once?** The log says "deathlink: sent: The party was wiped out".
+- [ ] **A DeathLink in a battle loses it.** Kill the other slot while you are in a battle. **Does the game end the battle at the end of the turn with its game over and retry screen?** **Does nothing go back to the other slot?**
+- [ ] **Outside a battle nothing happens.** Kill the other slot while you are on the field, in a town or a menu. **Does nothing happen, and does the next battle start as normal?** The log says "ignored, not in a battle".
+- [ ] **`ffrap_deathlink test`** in a battle loses it the same way, with no second slot.
+
 ## Open from rounds 167 and 168
 
 - [ ] **Behemoth in tier D (round 167).** In the spoiler, Behemoth and the goal come after six continents, five party members, five Visions and the Airship. **When you meet him in logic, can a party with five members and five Visions beat him with good play?**

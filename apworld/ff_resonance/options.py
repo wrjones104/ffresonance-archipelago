@@ -1,6 +1,7 @@
 from dataclasses import dataclass
 
-from Options import Choice, DefaultOnToggle, OptionGroup, OptionSet, PerGameCommonOptions, Range, Toggle, Visibility
+from Options import (Choice, DeathLink, DefaultOnToggle, OptionGroup, OptionSet, PerGameCommonOptions, Range, Toggle,
+                     Visibility)
 
 from .data import BOSSES, CHESTS, CRYSTALS, FORGE, RADAR, SHINIES, SIDE_QUESTS, TABLET_SHINIES, SHOPS
 
@@ -358,6 +359,16 @@ class EarlyHealingVision(DefaultOnToggle):
     display_name = "Early Healing Vision"
 
 
+class DeathLink(DeathLink):
+    """
+    When your whole party is knocked out in a battle, every other player with death_link on dies
+    too. When one of them dies while you are in a battle, you lose that battle: the game ends it
+    with its own game over and retry screen. A DeathLink that arrives on the field, in a town, a
+    menu or a scene is ignored. At most one is sent per battle.
+    """
+    display_name = "Death Link"
+
+
 @dataclass
 class FFResonanceOptions(PerGameCommonOptions):
     goal: Goal
@@ -399,6 +410,7 @@ class FFResonanceOptions(PerGameCommonOptions):
     shuffle_summons: ShuffleSummons
     extra_magicite: ExtraMagicite
     early_healing_vision: EarlyHealingVision
+    death_link: DeathLink
 
 
 option_groups = [
@@ -411,4 +423,5 @@ option_groups = [
                               ExcludedRegions]),
     OptionGroup("Sanities", [Shopsanity, ShopPriceMin, ShopPriceMax, RestockShop]),
     OptionGroup("Items", [ShufflePartyMembers, ShuffleVisions, ShuffleKeyItems, ShuffleSummons, ExtraMagicite, EarlyHealingVision]),
+    OptionGroup("Death Link", [DeathLink]),
 ]

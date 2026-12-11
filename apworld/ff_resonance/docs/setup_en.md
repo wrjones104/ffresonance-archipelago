@@ -34,3 +34,12 @@ The client finds the mod folder through `ff_resonance_options.mod_folder` in `ho
 - `/modfolder [path]`: show or set the mod folder.
 - `/bind`: link the save loaded in the game to this seed.
 - `/resync`: ask the mod to report every chest and shiny the save says is looted, and resend all checks.
+- `/deathlink`: turn DeathLink on or off for this session.
+
+## DeathLink
+
+Set `death_link: true` in your player options. When your whole party is knocked out in a battle,
+every other DeathLink player dies too. When one of them dies while you are in a battle, you lose
+that battle: the game ends it with its own game over and retry screen. A DeathLink that arrives
+outside a battle (on the field, in a town, a menu or a scene) is ignored. At most one is sent per
+battle.

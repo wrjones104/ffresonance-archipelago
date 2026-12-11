@@ -12,6 +12,8 @@ The mod and this client talk through two text files in the mod folder (see the r
     before connecting are ignored;
   * sends the goal once enough Tablet Shards have been received, or once a `story` report reaches
     the goal checkpoint, whichever the seed asks for;
+  * with death_link on, sends a DeathLink when the mod reports a party wipe (`death` line in
+    ap_out.txt), and writes a received DeathLink to ap_death_in.txt; in a battle the mod then ends it as lost;
   * rewrites ap_alive.txt every few seconds while connected to its slot, so the mod's title entry
     starts a new game only with the client connected;
   * with Universal Tracker installed, shows its Tracker tab in this window, so no second client
@@ -61,6 +63,12 @@ FINAL_BATTLE = 9056   # Rain against Sol, reported by the mod as `won 9056`
 ENDING_STORY = 9000   # the ending sets this after its scenes: the goal if the win was missed
 SHARD_ITEM = next(ap_id for ap_id, info in ITEMS.items() if info["name"] == "Tablet Shard")
 OUT_HEAD_BYTES = 256  # the mod's hello and seed lines open the file, well inside this
+DEATH_IN_FILE = "ap_death_in.txt"   # client -> mod: the last DeathLink received (one line, rewritten)
+DEATH_PROTOCOL = 3    # the mod protocol (third field of `hello`) that reports and applies DeathLinks
+DEATH_SEND_GAP = 5.0  # seconds: at most one DeathLink sent this often
+DEATH_ECHO_WINDOW = 20.0   # seconds after a received DeathLink in which a reported death is its echo
+DEATH_STALE = 10.0    # a death line older than this when the client connected is from an earlier run
+DEATH_QUEUE_SECONDS = 10.0  # a received DeathLink that cannot be written this long is dropped
 
 
 def clean(text: Any) -> str:
@@ -117,6 +125,17 @@ class FFResonanceCommandProcessor(BaseCommandProcessor):
         self.output("Resync requested.")
         return True
 
+    def _cmd_deathlink(self) -> bool:
+        """Turn DeathLink on or off for this session. The seed's death_link option sets the start."""
+        if self.ctx.session_key is None:
+            self.output("Connect to the server first.")
+            return False
+        self.ctx.death_link = not self.ctx.death_link
+        asyncio.create_task(self.ctx.update_death_link(self.ctx.death_link))
+        self.ctx.write_death_config()
+        self.output(f"DeathLink is {'on' if self.ctx.death_link else 'off'}.")
+        return True
+
     def _cmd_bind(self) -> bool:
         """Link the save that is loaded in the game to this seed. A new game is linked by itself."""
         if self.ctx.session_key is None:
@@ -160,6 +179,16 @@ class FFResonanceContext(BaseContext):
         self.alive_written = 0.0              # when ap_alive.txt was last written
         self.lock_written: tuple | None = None  # the last finalboss line written
         self.progress_written: dict[str, tuple] = {}  # the last goal and checks lines written
+        # DeathLink
+        self.death_link = False
+        self.mod_protocol = 0                 # the protocol the mod's `hello` line reported
+        self.connected_at = 0.0               # when the Connected packet came, for stale death lines
+        self.mod_deaths: list[tuple[int, str]] = []   # (when, cause) of party wipes the mod reported
+        self.death_seen: set[str] = set()     # death lines already handled, so a resync sends none twice
+        self.death_to_apply: tuple[str, str, float] | None = None   # (source, cause, queued at)
+        self.last_death_sent = 0.0
+        self.last_death_applied = 0.0
+        self.death_warned = False
 
     # -- files ------------------------------------------------------------------------------------
 
@@ -168,6 +197,7 @@ class FFResonanceContext(BaseContext):
         self.in_path = os.path.join(self.mod_folder, "ap_in.txt")
         self.out_path = os.path.join(self.mod_folder, "ap_out.txt")
         self.alive_path = os.path.join(self.mod_folder, "ap_alive.txt")
+        self.death_path = os.path.join(self.mod_folder, DEATH_IN_FILE)
 
     def write_alive(self, now: float) -> None:
         """Round 116: the mod's title entry reads this to know the client is connected now. Before it,
@@ -185,6 +215,103 @@ class FFResonanceContext(BaseContext):
             except FileNotFoundError:
                 pass
         self.alive_written = 0.0
+
+    # -- DeathLink --------------------------------------------------------------------------------
+
+    def clear_death_file(self) -> None:
+        """A DeathLink left in ap_death_in.txt by an earlier session must never reach the mod."""
+        try:
+            os.remove(self.death_path)
+        except OSError:
+            pass
+        self.death_to_apply = None
+
+    def write_death_config(self) -> None:
+        """`cfg deathlink 0|1` for the mod, written again whenever it differs from the last one in
+        the file (write_config skips a line already in the file, which would leave the mod with
+        an older, different value). Nothing is written for a seed that never used DeathLink."""
+        if self.session_key is None or not os.path.isfile(self.in_path):
+            return
+        last = None
+        with open(self.in_path, encoding="utf-8") as f:
+            for line in f.read().splitlines():
+                if line.startswith("cfg\tdeathlink\t"):
+                    last = line
+        wanted = f"cfg\tdeathlink\t{int(self.death_link)}"
+        if last is None and not self.death_link:
+            return
+        if last != wanted:
+            self.write_line("cfg", "deathlink", int(self.death_link))
+
+    def on_deathlink(self, data: dict[str, Any]) -> None:
+        """Another player's DeathLink: queue it for the mod. Our own is filtered by CommonContext."""
+        super().on_deathlink(data)
+        if not self.death_link or self.session_key is None:
+            return
+        source = clean(data.get("source") or "Someone")
+        if source == self.player_names.get(self.slot):
+            return
+        cause = clean(data.get("cause") or "") or f"{source} died."
+        self.death_to_apply = (source, cause, time.time())
+
+    def flush_death(self) -> None:
+        """Writes the queued DeathLink to ap_death_in.txt:
+
+            <session key> TAB <sequence> TAB <unix time> TAB <source> TAB <cause>
+
+        One line, rewritten for each DeathLink. The sequence only ever grows, so the mod acts on
+        a line whose sequence is above the last one it saw. A failed write (the mod has the file
+        open) is tried again on the next poll."""
+        if self.death_to_apply is None or self.session_key is None or not os.path.isdir(self.mod_folder):
+            return
+        source, cause, queued = self.death_to_apply
+        now = time.time()
+        if now - queued > DEATH_QUEUE_SECONDS:
+            logger.warning("A received DeathLink could not be written to the mod folder; dropped.")
+            self.death_to_apply = None
+            return
+        line = "\t".join(clean(x) for x in (self.session_key, int(now * 1000), int(now), source, cause)) + "\n"
+        with open(self.death_path, "w", encoding="utf-8", newline="\n") as f:
+            f.write(line)
+        self.death_to_apply = None
+        self.last_death_applied = now
+
+    def note_mod_death(self, fields: list[str]) -> None:
+        """A `death` line of ap_out.txt: death <sequence> TAB <unix time> TAB <cause>."""
+        if len(fields) < 3 or not fields[2].isdigit():
+            return
+        key = f"{fields[1]}:{fields[2]}"
+        if key in self.death_seen:
+            return
+        self.death_seen.add(key)
+        when = int(fields[2])
+        if when < self.connected_at - DEATH_STALE:
+            return
+        self.mod_deaths.append((when, clean(fields[3]) if len(fields) > 3 else ""))
+
+    async def send_mod_deaths(self) -> None:
+        """Sends the party wipes the mod reported, less the ones a received DeathLink caused."""
+        deaths, self.mod_deaths = self.mod_deaths, []
+        if not deaths or not self.death_link or self.slot is None:
+            return
+        when, cause = deaths[0]
+        # The mod should not report a death it caused. If it does, it falls in this window.
+        if -1 <= when - self.last_death_applied < DEATH_ECHO_WINDOW:
+            return
+        now = time.time()
+        if now - self.last_death_sent < DEATH_SEND_GAP:
+            return
+        name = self.player_names.get(self.slot, f"player {self.slot}")
+        await self.send_death(cause or f"{name}'s party was wiped out.")
+        self.last_death_sent = now
+
+    def check_death_support(self) -> None:
+        if (self.death_link and not self.death_warned and self.mod_version is not None
+                and self.mod_protocol < DEATH_PROTOCOL):
+            self.death_warned = True
+            logger.warning(f"DeathLink is on, but the FFRArchipelago mod reports protocol {self.mod_protocol} "
+                           f"and DeathLink needs {DEATH_PROTOCOL}. Update the mod, or the game will not "
+                           f"send or apply DeathLinks.")
 
     def write_line(self, *fields: Any) -> None:
         with open(self.in_path, "a", encoding="utf-8", newline="\n") as f:
@@ -223,6 +350,7 @@ class FFResonanceContext(BaseContext):
             self.items_written = 0
             self.goal_announced = False
             self.scouts_written = False
+        self.clear_death_file()
         # Record the client version for the mod's log.
         self.write_line("client", world_version(), world_build())
         # Round 128: the save cards name the server and the slot.
@@ -244,6 +372,7 @@ class FFResonanceContext(BaseContext):
         logger.info("ap_in.txt was deleted; writing this seed's session to it again.")
         self.start_session()
         self.write_config(self.slot_data)
+        self.write_death_config()
         self.lock_written = None
         self.progress_written = {}
         self.scout_locations()
@@ -410,6 +539,7 @@ class FFResonanceContext(BaseContext):
             # next poll, so the new seed line was skipped and every check after it was dropped.
             if size < self.out_offset or (self.out_head and head != self.out_head):
                 self.out_offset, self.out_scope = 0, None
+                self.death_seen.clear()      # a new file numbers its deaths again
             self.out_head = head
             f.seek(self.out_offset)
             data = f.read()
@@ -422,6 +552,7 @@ class FFResonanceContext(BaseContext):
             kind, val = fields[0], fields[1]
             if kind == "hello":
                 self.mod_version = val
+                self.mod_protocol = int(fields[2]) if len(fields) > 2 and fields[2].isdigit() else 0
             elif kind == "seed":
                 self.out_scope = val
             elif self.out_scope != self.session_key or self.session_key is None:
@@ -434,6 +565,8 @@ class FFResonanceContext(BaseContext):
                 story = max(story or 0, int(val))
             elif kind == "won" and val.isdigit():
                 self.battles_won.add(int(val))
+            elif kind == "death":
+                self.note_mod_death(fields)
         return checks, story
 
     def write_scouts(self, items: list) -> int:
@@ -488,6 +621,9 @@ class FFResonanceContext(BaseContext):
                                int(slot_data.get("final_boss_fragments", 0)))
             self.lock_written = None
             self.progress_written = {}
+            self.death_link = bool(slot_data.get("death_link"))
+            self.connected_at = time.time()
+            self.death_warned = False
             # Round 74: the version stays the same between releases, so a seed made with another
             # test build of the apworld is told apart by its build.
             seed_build = slot_data.get("world_build")
@@ -507,6 +643,8 @@ class FFResonanceContext(BaseContext):
             self.battles_won = set()
             self.start_session()
             self.write_config(slot_data)
+            self.write_death_config()
+            asyncio.create_task(self.update_death_link(self.death_link))
             self.scout_locations()
             logger.info(f"Goal: {self.goal_text()}. Mod folder: {self.mod_folder}")
         elif cmd == "LocationInfo":
@@ -524,6 +662,7 @@ class FFResonanceContext(BaseContext):
         super().reset_server_state()
         self.session_key = None
         self.clear_alive()
+        self.clear_death_file()
         self.room_seed_name = None
 
     def make_gui(self):
@@ -542,6 +681,9 @@ async def game_loop(ctx: FFResonanceContext) -> None:
                 ctx.write_lock()
                 ctx.write_progress()
                 checks, story = ctx.read_new_output()
+                ctx.check_death_support()
+                ctx.flush_death()
+                await ctx.send_mod_deaths()
                 if checks:
                     sent = await ctx.check_locations(checks)
                     # if sent:

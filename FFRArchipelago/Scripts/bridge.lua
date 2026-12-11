@@ -35,17 +35,22 @@
 --     cfg finalboss <have> <need> ...             the tower lock: characters, visions, Crystal Fragments
 --     cfg goal <kind> <shards> <shards needed>    the goal (final_boss | tablet_shards), for the Archipelago page
 --     cfg checks <done> <total>                   the slot's locations checked, for the Archipelago page
+--     cfg deathlink <0|1>                         DeathLink on or off (the last line counts)
 --     scout <base64>                              what a location holds: key, item, player, flags, own
 --
 --   ap_alive.txt  client -> game, rewritten every few seconds while the client is connected to its slot
 --     <unix time> <session>                       the time it was written, and the seed:team:slot
 --
 --   ap_out.txt  game -> client
---     hello <mod version>                         the mod started
+--     hello <mod version> <protocol>              the mod started; protocol 3 has DeathLink
 --     check <location key>                        e.g. chest:2031:7, boss:9079 (a battle group)
 --     story <counter>                             the story counter changed
 --     won <battle group>                          a victory that counts toward the goal (9056: final battle)
 --     applied <index>                             item <index> was handled
+--     death <sequence> <unix time> <cause>        DeathLink: the party was wiped out in a battle
+--
+--   ap_death_in.txt  client -> game, one line, rewritten for each DeathLink received
+--     <session> <sequence> <unix time> <source> <cause>
 --
 -- The client may rewrite ap_in.txt from the start (for example after it reconnects and the
 -- server resends every item). A file shorter than what was already read, or one with a new
@@ -57,7 +62,7 @@ local B = {}
 -- Round 74: the mod's version changes once per release, so its build (an FNV-1a hash of its
 -- scripts) tells test installs apart. Carriage returns are skipped: a CRLF and an LF copy match.
 -- tests/mod/test_main.py checks it against a Python copy of the same hash.
-B.SCRIPTS = { "main.lua", "game.lua", "bridge.lua", "field_items.lua", "quests.lua", "gifts.lua", "cards.lua", "shops.lua" }
+B.SCRIPTS = { "main.lua", "game.lua", "bridge.lua", "field_items.lua", "quests.lua", "gifts.lua", "cards.lua", "shops.lua", "deathlink.lua" }
 
 function B.build(dir)
     if B.buildId then return B.buildId end

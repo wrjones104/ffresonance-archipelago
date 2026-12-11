@@ -13,6 +13,11 @@ from .version import world_build
 # reports an older one.
 MOD_PROTOCOL = 2
 
+# The mod protocol that reports party wipes and applies received DeathLinks (see docs/deathlink_bridge.md).
+# A mod that reports an older protocol in its `hello` line gets a warning from the client when
+# death_link is on; the rest of the bridge is unchanged.
+DEATH_LINK_PROTOCOL = 3
+
 ALL_PARTY_MEMBERS = [1001, 1002, 1003, 1004, 1005, 1006, 1007, 1008]
 
 # The options the logic reads, sent in slot data so a tracker can build the same world again.
@@ -159,6 +164,8 @@ class FFResonanceWorld(World):
             # Round 143: tells the client that a seed's espers are items (older seeds' are not).
             "esper_items": bool(self.options.shuffle_summons),
             "mod_protocol": MOD_PROTOCOL,
+            "death_link": bool(self.options.death_link),
+            "death_link_protocol": DEATH_LINK_PROTOCOL,
             "world_build": world_build(),
             "open_world": True,
             "npc_gifts": True,       # round 97: the NPC gifts are locations, always

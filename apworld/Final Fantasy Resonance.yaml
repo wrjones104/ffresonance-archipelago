@@ -382,6 +382,17 @@ Final Fantasy Resonance:
     'false': 0
     'true': 50
 
+  ##############
+  # Death Link #
+  ##############
+  death_link:
+    # When your whole party is knocked out in a battle, every other player with death_link on dies
+    # too. When one of them dies while you are in a battle, you lose that battle: the game ends it
+    # with its own game over and retry screen. A DeathLink that arrives on the field, in a town, a
+    # menu or a scene is ignored. At most one is sent per battle.
+    'false': 50
+    'true': 0
+
   ###########################
   # Item & Location Options #
   ###########################

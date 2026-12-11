@@ -255,6 +255,7 @@ class TestDefault(FFResonanceTestBase):
         self.assertIs(slot_data["open_world"], True)
         self.assertEqual(slot_data["start_with_chocobo"], 1)
         self.assertEqual(slot_data["start_with_airship"], 1)
+        self.assertIs(slot_data["death_link"], False, "DeathLink is off by default")
 
     def test_the_chocobo_is_not_in_the_pool(self) -> None:
         self.assertNotIn(CHOCOBO_ITEM, [i.code for i in self.multiworld.itempool if i.player == self.player])
@@ -263,6 +264,17 @@ class TestDefault(FFResonanceTestBase):
         # Round 108: the Colosseum gives each proof at its rank clear, and no location needs one.
         pool = {item.code for item in self.multiworld.itempool if item.player == self.player}
         self.assertFalse(pool & {game_id * 1000 + 1 for game_id in COLOSSEUM_PROOFS})
+
+
+class TestDeathLink(FFResonanceTestBase):
+    """DeathLink on: the client and the mod read it from the slot data, with the mod protocol it needs."""
+    options = {"death_link": True}
+
+    def test_slot_data(self) -> None:
+        slot_data = self.world.fill_slot_data()
+        self.assertIs(slot_data["death_link"], True)
+        self.assertEqual(slot_data["death_link_protocol"], 3)
+        self.assertEqual(slot_data["mod_protocol"], 2, "older mods still connect, without DeathLink")
 
 
 class TestChocoboItem(FFResonanceTestBase):

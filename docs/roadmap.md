@@ -131,7 +131,7 @@ Decided 2026-11-30: they need a filler design first, and they would make 0.34.0 
 
 ### 3. Multiworld features: DeathLink and traps
 
-Ideas 41 and 20, together. Both need the same piece: something to bank until the next battle starts, then act on the party. Build the battle-start hook and persistent queue in `ap_state.txt` once, then DeathLink and each trap (`Bad Breath`, stat downs) are small on top of it. DeathLink is the one the Archipelago community expects; traps follow.
+DeathLink (41) is built, without banking: one received outside a battle is ignored. Traps (20) remain. Ideas 41 and 20, together. Both need the same piece: something to bank until the next battle starts, then act on the party. Build the battle-start hook and persistent queue in `ap_state.txt` once, then DeathLink and each trap (`Bad Breath`, stat downs) are small on top of it. DeathLink is the one the Archipelago community expects; traps follow.
 
 ### 4. PopTracker pack (47)
 

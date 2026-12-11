@@ -184,6 +184,12 @@ Along the same lines, I would also want an option for players to start with all 
   * what happens if you enter a battle with all party members in death status?
 * What happens if the player is in a cutscene or shopping?
 
+**Built (contributed pull request, mod protocol 3, after round 168):** the `death_link` option. A party wiped out in a battle sends one DeathLink (at most one per battle). A DeathLink received in a battle takes every party member's HP to 0, and the game ends the battle at the end of the turn with its game over and retry screen. One received outside a battle, a cutscene or a shop is ignored, not banked: the contributor's choice, tested in game and in a two-player multiworld. The bridge and the battle adapter are in [docs/deathlink.md](docs/deathlink.md).
+
+**Found:** the game has no function that sets HP. `CPP_BtlUnitParameter` keeps the HP in at least three places (0x10C, 0x434, 0x5AC in testing), found by a scan and checked against `GetHitPoint`. Writing them all still did not hold a lowered HP: the next action brought the old HP back, so an "HP loss" effect was dropped. HP 0 works because the end-of-turn defeat check reads the written copy.
+
+**Open:** banking a DeathLink until the next battle (the roadmap's plan, shared with traps, idea 20) is not built.
+
 ## 45. Quest second rewards, and stat bonuses as items
 
 **From the user, 2026-11-19 (round 97).** A quest with two rewards gives both as Archipelago items, to make quests worth doing. Leave out the stat bonuses, unless they can be items too.

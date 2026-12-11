@@ -40,6 +40,7 @@
 --   ffrap_layout <text>          log the panels holding some on-screen text
 --   ffrap_feed [on|off|test [plain]|check]  the item feed at the bottom right of the field HUD
 --   ffrap_find <text>            game classes, functions and fields matching the text, to find_<text>.txt
+--   ffrap_deathlink [status|test [name]|map <key> <value>|map clear]  DeathLink
 --   ffrap_blank [on|off]         chests that are Archipelago locations give nothing instead
 --   ffrap_sync                   report every known location the save says is looted
 --   ffrap_bind                   link the loaded save to the client's session (also /bind in the client)
@@ -60,7 +61,7 @@
 -- grants nothing, reports nothing and leaves the chests vanilla.
 
 local VERSION = "0.64.7"
-local PROTOCOL = 2        -- the bridge protocol; the apworld's MOD_PROTOCOL
+local PROTOCOL = 3        -- the bridge protocol; 3 adds DeathLink (deathlink.lua). The apworld's MOD_PROTOCOL is the oldest it takes
 
 local MOD_DIR = (debug.getinfo(1, "S").source:gsub("^@", ""):gsub("\\", "/"):match("^(.*/)Scripts/[^/]+$"))
     or "ue4ss/Mods/FFRArchipelago/"
@@ -218,6 +219,7 @@ local state = {
 state.STATUS_AT = { scale = 0, status = 2, level = 4, settings = 5, blank = 7, skills = 9 }
 -- Round 128 (IDEAS.md idea 11): which Archipelago game each save slot holds, for the slot cards.
 state.cards = require("cards")
+state.deathlink = require("deathlink")   -- DeathLink
 state.cardsOn = true   -- ffrap_cards off leaves the cards as the game draws them
 
 -- Round 77: a crash about a second after a map change, in a game-thread Lua loop (FName::ToString
@@ -564,6 +566,7 @@ local function newSession(key)
     seedCfg.espers, seedCfg.esperitems, seedCfg.ships, seedCfg.restock, seedCfg.shopPrices = nil, nil, nil, nil, nil
     seedCfg.startGil = nil
     game.blankRadarParts, game.blankAdamantite = false, false
+    state.deathlink.reset()
     if save.apObj ~= nil and save.apObj == save.obj and save.autoDone then save.reskip = true end
     save.obj = nil     -- judge the loaded save again for this session
     saveState()
@@ -648,6 +651,8 @@ local function readInbox(initial)
             else
                 log("cfg party ignored: " .. tostring(f[3]))
             end
+        elseif f[1] == "cfg" and state.deathlink.config(f[2], f[3] or "") then
+            -- DeathLink's switch (cfg deathlink); deathlink.lua keeps it.
         elseif f[1] == "sync" then
             if not initial then state.syncPending = true end
         elseif f[1] == "bind" then
@@ -2703,6 +2708,9 @@ local function tick()
             if state.ticks % STATUS_EVERY == state.STATUS_AT.scale then pcall(scaleTick) end
             state.mark("fight")
             pcall(state.fightTick)
+            -- DeathLink, with the seed's save only.
+            state.mark("deathlink")
+            if sessionSave() then pcall(state.deathlink.tick) end
             state.mark("settings")
             if state.ticks % STATUS_EVERY == state.STATUS_AT.settings then pcall(settingsTick) end
             -- Round 117: one tick in two carried every slow step (25 to 40 ms on the user's desktop,
@@ -3731,6 +3739,49 @@ command("ffrap_find", function(p)
     f:close()
     notify("find_" .. name .. ".txt: " .. n .. " matches")
 end)
+
+-- DeathLink: ffrap_deathlink [status | test [name] | map <key> <value> | map clear].
+-- status: whether DeathLink is on, the HP offsets and, in a battle, the party's HP. test: a
+-- DeathLink applied now, as if from `name`. map: set hpOffset (game.lua's G.BATTLE), kept in
+-- deathlink_map.txt; the mod finds it by itself, so this is only for troubleshooting.
+state.dlRun = function(p)
+    local what = p[1] or "status"
+    if what == "status" then
+        local keys = {}
+        for _, k in ipairs(game.BATTLE_KEYS) do keys[#keys + 1] = k .. " " .. game.BattleMapText(k) end
+        log("deathlink: " .. table.concat(keys, ", ") .. "; HP offset: " .. tostring(game.hpScanNote))
+        local party = game.BattleParty()
+        if party then
+            local parts = {}
+            for i, m in ipairs(party) do
+                parts[i] = string.format("%s %s/%s%s", m.name or ("#" .. i), tostring(m.hp), tostring(m.max), m.dead and " (down)" or "")
+            end
+            log("deathlink: party " .. table.concat(parts, ", "))
+        else
+            log("deathlink: no battle party found (not in a battle)")
+        end
+        notify(state.deathlink.status())
+    elseif what == "test" then
+        state.deathlink.receive("a test")
+    elseif what == "map" then
+        if p[2] == "clear" then
+            for _, k in ipairs(game.BATTLE_KEYS) do game.SetBattleMap(k, nil) end
+        elseif p[2] and p[3] then
+            if not game.SetBattleMap(p[2], p[3]) then
+                notify("Unknown key or bad value: " .. tostring(p[2]) .. " " .. tostring(p[3]))
+                return
+            end
+        else
+            notify("Usage: ffrap_deathlink map <manager|unit|hp|maxHp|party|order|name> <value>, or map clear")
+            return
+        end
+        game.SaveBattleMap(MOD_DIR .. "deathlink_map.txt")
+        notify("DeathLink battle names " .. (game.BattleMapped() and "complete" or "not complete yet"))
+    else
+        notify("Usage: ffrap_deathlink [status | test [name] | map <key> <value>]")
+    end
+end
+command("ffrap_deathlink", function(p) state.dlRun(p) end)
 
 -- Round 153: ffrap_hosts [class ...]: the current map's zones, doors, NPCs and lifts, with their
 -- places and event rows, and the player's place, to hosts_<map>.txt.
@@ -5221,6 +5272,30 @@ end)
 -- -------------------------------------------------------------------------------------------
 
 bridge.init(MOD_DIR)
+-- DeathLink. Its battle hooks are game.lua's; the party's HP offsets, once found, are
+-- kept in deathlink_map.txt.
+do
+local dlParty = nil
+state.deathlink.setup({
+    folder = MOD_DIR,
+    session = function() return (sessionSave() and state.seed) or nil end,
+    write_out = function(...) return bridge.write(...) end,
+    message = function(text) notify(text) end,
+    log = log,
+    in_battle = function() return game.InGame() and game.InBattle() end,
+    party = function()
+        dlParty = game.BattleParty()
+        return dlParty
+    end,
+    set_hp = function(i, hp)
+        local m = dlParty and dlParty[i]
+        return m ~= nil and game.SetBattleHp(m, hp)
+    end,
+})
+game.BattleMapPath = MOD_DIR .. "deathlink_map.txt"   -- the verified HP offsets are kept here
+local dlMapped = game.LoadBattleMap(game.BattleMapPath)
+if dlMapped > 0 then log("deathlink: " .. dlMapped .. " battle name(s) from deathlink_map.txt") end
+end
 loadState()
 state.cards.load(MOD_DIR .. "ap_saves.txt")
 loadSeen()

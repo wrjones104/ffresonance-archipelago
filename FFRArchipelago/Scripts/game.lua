@@ -1581,6 +1581,308 @@ end
 function G.BeginRun() G.run = {} end
 function G.EndRun() G.run = nil end
 
+-- -------------------------------------------------------------------------------------------
+-- Battle (DeathLink)
+-- -------------------------------------------------------------------------------------------
+do
+-- What DeathLink needs of a battle: whether one is running, the party's HP, and a way to set it.
+-- The battle's units are CPP_BtlUnit actors; a party member's AI is CPP_BtlUnitAIFriendlies (an
+-- enemy's is its own, e.g. BP_BtlUnitAI_005Goblin_C). Its m_pUnitParameter (CPP_BtlUnitParameter)
+-- has GetHitPoint, GetMaxHitPoint and IsDead, but no function or reflected field sets HP. So the
+-- HP's byte offsets in CPP_BtlUnitParameter are found by a scan (RegisterCustomProperty at each
+-- offset, compared with GetHitPoint for every party member). All of them are written together,
+-- and the write counts only if GetHitPoint then returns the new value; if not, the old values go
+-- back. The offsets found are kept in deathlink_map.txt (hpOffset). The HP bar is a display model
+-- (CPP_VM_BtlUnitParam.HitPointVM, a CPP_VM_Point), set to the new value with SetCurrentPoint.
+-- In testing, three copies held the HP (0x10C, 0x434, 0x5AC). A lowered HP still came back on the
+-- next action, so the damage code keeps another copy out of reach; only HP 0 is used, which the
+-- end-of-turn defeat check reads and turns into the game over.
+G.BATTLE = { hpOffset = nil }   -- a list of offsets, written together
+G.BATTLE_KEYS = { "hpOffset" }
+G.BATTLE_FRIEND_AI = "CPP_BtlUnitAIFriendlies"
+local SCAN_FROM, SCAN_TO = 0x28, 0x800
+local scanned = {}        -- class path -> true once its scan properties are registered
+local badOffset = {}      -- offsets a write did not take at
+local hpProps = {}        -- offset -> the custom property's name
+-- The copy at 0x5AC did not always hold the HP when the scan ran, so it goes with 0x10C.
+local KNOWN_WITH = { [0x10C] = { 0x434, 0x5AC } }
+G.hpScanNote = "not scanned yet"
+
+function G.BattleMapped() return true end
+
+function G.BattleMapText(key)
+    local v = G.BATTLE[key]
+    if key == "hpOffset" and v then
+        local parts = {}
+        for i, off in ipairs(v) do parts[i] = string.format("0x%X", off) end
+        return table.concat(parts, ",")
+    end
+    return v and tostring(v) or "-"
+end
+
+function G.SetBattleMap(key, text)
+    if key ~= "hpOffset" then return false end
+    if text == nil or text == "" or text == "-" then
+        G.BATTLE.hpOffset = nil
+        return true
+    end
+    local list = {}
+    for part in text:gmatch("[^,%s]+") do
+        local n = tonumber(part)
+        if not n or n < SCAN_FROM or n > SCAN_TO or n % 4 ~= 0 then return false end
+        list[#list + 1] = n
+    end
+    if #list == 0 then return false end
+    G.BATTLE.hpOffset = list
+    return true
+end
+
+function G.LoadBattleMap(path)
+    local f = io.open(path, "r")
+    if not f then return 0 end
+    local n = 0
+    for line in f:lines() do
+        local key, value = line:gsub("\r$", ""):match("^(%w+)\t(.+)$")
+        if key and G.SetBattleMap(key, value) then n = n + 1 end
+    end
+    f:close()
+    return n
+end
+
+function G.SaveBattleMap(path)
+    local f = io.open(path, "w")
+    if not f then return false end
+    for _, k in ipairs(G.BATTLE_KEYS) do
+        if G.BATTLE[k] ~= nil then f:write(k, "\t", G.BattleMapText(k), "\n") end
+    end
+    f:close()
+    return true
+end
+G.BattleMapPath = nil     -- main.lua sets it, so a verified offset is kept
+
+local function Value(o, field)
+    local ok, v = pcall(function() return o[field] end)
+    if not ok then return nil end
+    if type(v) == "number" or type(v) == "boolean" or type(v) == "string" then return v end
+    local n = Int(v)
+    if n then return n end
+    local okText, s = pcall(function() return v:ToString() end)
+    if okText and type(s) == "string" then return s end
+    return nil
+end
+
+local function Template(o)
+    local t = false
+    pcall(function() t = o:HasAnyFlags(0x30) == true end)
+    if not t then pcall(function() t = o:GetFName():ToString():sub(1, 9) == "Default__" end) end
+    return t
+end
+
+local function BRef(o, field)
+    local r
+    pcall(function()
+        local v = o[field]
+        if v and v:IsValid() then r = v end
+    end)
+    return r
+end
+
+local function Call(o, fn)
+    local ok, v = pcall(function() return o[fn](o) end)
+    if ok then return v end
+    return nil
+end
+
+local function ClassOf(o)
+    local n
+    pcall(function() n = o:GetClass():GetFName():ToString() end)
+    return n
+end
+
+local function ClassPath(o)
+    local full
+    pcall(function() full = o:GetClass():GetFullName() end)
+    return full and full:match("^%S+%s+(.+)$") or nil
+end
+
+local function Address(o)
+    local a
+    pcall(function() a = o:GetAddress() end)
+    return a
+end
+
+-- The battle's party: { { name, hp, max, dead, param, path }, ... } in a fixed order, or nil.
+function G.BattleParty()
+    if G.OnField() then return nil end
+    local ok, all = pcall(FindAllOf, "CPP_BtlUnit")
+    if not (ok and all) then return nil end
+    local party = {}
+    for _, u in ipairs(all) do
+        if Alive(u) and not Template(u) then
+            local ai = BRef(u, "m_pAI")
+            local param = ai and ClassOf(ai) == G.BATTLE_FRIEND_AI and BRef(u, "m_pUnitParameter")
+            if param then
+                local hp, max = tonumber(Call(param, "GetHitPoint")), tonumber(Call(param, "GetMaxHitPoint"))
+                if hp and max then
+                    local dead = Call(param, "IsDead") == true
+                    party[#party + 1] = { hp = dead and 0 or hp, max = max, dead = dead, param = param,
+                        path = G.PathOf(u), name = tostring(Value(param, "UnitName") or "?") }
+                end
+            end
+        end
+    end
+    if #party == 0 then return nil end
+    table.sort(party, function(x, y) return (x.path or "") < (y.path or "") end)
+    return party
+end
+
+-- True during a battle: off the field with party units alive in the level.
+function G.InBattle()
+    return G.BattleParty() ~= nil
+end
+
+-- Registers int properties at every scan offset of `path`'s class. True when they are there.
+local function ScanProps(path)
+    if scanned[path] then return true end
+    for off = SCAN_FROM, SCAN_TO, 4 do
+        local ok = pcall(RegisterCustomProperty, { Name = string.format("ffrapScan%X", off),
+            Type = PropertyTypes.IntProperty, BelongsToClass = path, OffsetInternal = off })
+        if not ok then return false end
+    end
+    scanned[path] = true
+    return true
+end
+
+-- The offsets whose int equals GetHitPoint for every party member, or nil and why. It needs two
+-- members with different HP, so one offset cannot match by chance.
+function G.ScanHpOffset(party)
+    party = party or G.BattleParty()
+    if not party then return nil, "not in a battle" end
+    local values = {}
+    for _, m in ipairs(party) do values[m.hp] = true end
+    local distinct = 0
+    for _ in pairs(values) do distinct = distinct + 1 end
+    if distinct < 2 then return nil, "every party member has the same HP" end
+    local path = ClassPath(party[1].param)
+    if not path then return nil, "no class path for " .. tostring(ClassOf(party[1].param)) end
+    if not ScanProps(path) then return nil, "RegisterCustomProperty failed for " .. path end
+    local found = {}
+    for off = SCAN_FROM, SCAN_TO, 4 do
+        if not badOffset[off] then
+            local name, all = string.format("ffrapScan%X", off), true
+            for _, m in ipairs(party) do
+                local okRead, v = pcall(function() return m.param[name] end)
+                if not okRead or v ~= m.hp then all = false break end
+            end
+            if all then found[#found + 1] = off end
+        end
+    end
+    if #found == 0 then return nil, "no offset holds every member's HP (" .. path .. ")" end
+    return found
+end
+
+local function HpProp(path, off)
+    if hpProps[off] then return hpProps[off] end
+    local name = string.format("ffrapHp%X", off)
+    local ok = pcall(RegisterCustomProperty, { Name = name, Type = PropertyTypes.IntProperty,
+        BelongsToClass = path, OffsetInternal = off })
+    if not ok then return nil end
+    hpProps[off] = name
+    return name
+end
+
+-- `offs` with the offsets known for this layout, each once.
+local function WithExtras(offs)
+    local out, seen = {}, {}
+    local function add(off)
+        if off and not seen[off] and not badOffset[off] then seen[off] = true out[#out + 1] = off end
+    end
+    for _, off in ipairs(offs) do add(off) end
+    for _, off in ipairs(offs) do
+        for _, extra in ipairs(KNOWN_WITH[off] or {}) do add(extra) end
+    end
+    table.sort(out)
+    return out
+end
+
+-- Writes `hp` at every offset in `offs`; keeps it only if GetHitPoint then agrees, else puts every
+-- old value back. True if it took.
+local function TryWrite(m, offs, hp)
+    local path = ClassPath(m.param)
+    local old = {}
+    for i, off in ipairs(offs) do
+        local name = HpProp(path, off)
+        if not name then return false end
+        pcall(function() old[i] = m.param[name] end)
+        if type(old[i]) ~= "number" then return false end
+    end
+    for _, off in ipairs(offs) do
+        pcall(function() m.param[hpProps[off]] = hp end)
+    end
+    if tonumber(Call(m.param, "GetHitPoint")) == hp then return true end
+    for i, off in ipairs(offs) do
+        pcall(function() m.param[hpProps[off]] = old[i] end)
+    end
+    return false
+end
+
+-- The HP bar of the member with this parameter object, set to `hp`.
+local function SyncBar(param, hp)
+    local addr = Address(param)
+    local ok, vms = pcall(FindAllOf, "CPP_VM_BtlUnitParam")
+    for _, vm in ipairs(ok and vms or {}) do
+        local p = BRef(vm, "BtlUnitParam") or BRef(vm, "UnitParam")
+        if p and addr and Address(p) == addr then
+            local bar = BRef(vm, "HitPointVM")
+            if bar then pcall(function() bar:SetCurrentPoint(hp) end) end
+            return
+        end
+    end
+end
+
+-- Sets a party member's battle HP (a member from G.BattleParty). True if it took.
+function G.SetBattleHp(m, hp)
+    if not (m and m.param and m.param:IsValid()) then return false end
+    hp = math.max(0, math.floor(hp))
+    local oldHp = tonumber(Call(m.param, "GetHitPoint"))
+    -- Once per session the offsets are scanned again before the first write, so a list saved by
+    -- another game build is replaced.
+    if not G.hpScannedOnce then
+        G.hpScannedOnce = true
+        local found = G.ScanHpOffset()
+        if found then G.BATTLE.hpOffset = found end
+    end
+    local offs = G.BATTLE.hpOffset and WithExtras(G.BATTLE.hpOffset)
+    if offs and #offs > 0 then
+        G.BATTLE.hpOffset = offs
+        if TryWrite(m, offs, hp) then
+            G.hpScanNote = G.BattleMapText("hpOffset") .. " (" .. #offs .. " offset(s), written together)"
+            if G.BattleMapPath then G.SaveBattleMap(G.BattleMapPath) end
+            SyncBar(m.param, hp)
+            return true
+        end
+        G.BATTLE.hpOffset = nil
+        G.hpScanNote = G.BattleMapText("hpOffset") .. " did not take; scanning again"
+    end
+    local found, why = G.ScanHpOffset()
+    if not found then
+        G.hpScanNote = why
+        return false
+    end
+    found = WithExtras(found)
+    if TryWrite(m, found, hp) then
+        G.BATTLE.hpOffset = found
+        G.hpScanNote = G.BattleMapText("hpOffset") .. " (" .. #found .. " offset(s), written together)"
+        if G.BattleMapPath then G.SaveBattleMap(G.BattleMapPath) end
+        SyncBar(m.param, hp)
+        return true
+    end
+    for _, off in ipairs(found) do badOffset[off] = true end
+    G.hpScanNote = #found .. " offset(s), the write did not take"
+    return false
+end
+end
+
 -- Blanks a shiny actor that is an AP location to nothing (matching blanked chests), using the same
 -- shuffle limits (`shinies`) and Tablet Shards (`shards`) filter as the apworld. Returns true if modified.
 local TABLET_SHARD = 25004

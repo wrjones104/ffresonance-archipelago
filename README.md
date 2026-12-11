@@ -21,6 +21,8 @@ This project is in active playtesting. If you are helping test a seed, see the [
 - On an open-world seed, Fast Travel also works from inside dungeons, and receiving the Airship makes it a Fast Travel place.
 - Universal Tracker is supported for tracking reachable locations and logic.
 
+DeathLink is optional (`death_link` in the player options): a party wiped out in a battle kills the other DeathLink players, and their deaths make you lose the battle you are in.
+
 ## Requirements
 
 - *Final Fantasy Resonance* (Steam, Windows), as updated on 2026-12-10 (the game's first patch)

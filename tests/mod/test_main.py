@@ -378,6 +378,16 @@ function G.ChatState() return "56 rows" end
 function G.VisionKeys() return "1 visions" end
 G.lockSyncs, G.lockOpens = 0, {}
 function G.OnField() return true end
+-- DeathLink's battle hooks (deathlink.lua): no battle unless a test sets G.battleParty.
+G.BATTLE_KEYS, G.hpScanNote = { "hpOffset" }, "not scanned yet"
+function G.BattleMapped() return true end
+function G.BattleMapText(key) return "-" end
+function G.SetBattleMap(key, text) return key == "hpOffset" end
+function G.LoadBattleMap(path) return 0 end
+function G.SaveBattleMap(path) return true end
+function G.BattleParty() return G.battleParty end
+function G.InBattle() return G.battleParty ~= nil end
+function G.SetBattleHp(m, hp) m.hp = hp; G.hpSets = (G.hpSets or 0) + 1; return true end
 function G.ContinentSync() G.lockSyncs = G.lockSyncs + 1; return {"pharm"}, {} end
 function G.ContinentClear() G.lockCleared = true end
 function G.ContinentMapLoaded(world, place) G.hookWorld, G.hookPlace = world, place; return place and {"pharm"} or nil, "locks off" end
@@ -705,7 +715,7 @@ G.chests = L.table()
 G.shinies = L.table()
 tick = lambda n: [L.execute("tickFn()") for _ in range(n)]
 out = read("ap_out.txt")
-assert out.startswith(f"hello\t{VERSION}\t2\nseed\tS1:1\n") and "chest:2001:0" not in out, out
+assert out.startswith(f"hello\t{VERSION}\t3\nseed\tS1:1\n") and "chest:2001:0" not in out, out
 state = read("ap_state.txt")
 assert "seed\tS1:1" in state and "blank\t1" in state, state
 tick(6)
@@ -736,7 +746,7 @@ assert "check\tshiny:1000:30\n" in read("ap_out.txt")
 open(path("ap_in.txt"), "w", encoding="utf-8", newline="\n").write("seed\tS2:3\nitem\t0\titem\t1\t3\tPotion x3\n")
 tick(4)
 out = read("ap_out.txt")
-assert out.startswith(f"hello\t{VERSION}\t2\nseed\tS2:3\n") and "shiny:1000:30" in out and "chest:3020:1" not in out, out
+assert out.startswith(f"hello\t{VERSION}\t3\nseed\tS2:3\n") and "shiny:1000:30" in out and "chest:3020:1" not in out, out
 assert list(G.log.values())[-1] == "item1x3"
 print("sessions: ok")
 
@@ -3837,7 +3847,8 @@ build = mod_build(Path(WORK))
 assert any(f"version {VERSION} (build {build})" in x for x in list(L.eval("logged").values())), "logged on load"
 crlf = tempfile.mkdtemp(prefix="ffrap_crlf_")
 os.makedirs(os.path.join(crlf, "Scripts"))
-for name in ("main.lua", "game.lua", "bridge.lua", "field_items.lua", "quests.lua", "gifts.lua", "cards.lua", "shops.lua"):
+for name in ("main.lua", "game.lua", "bridge.lua", "field_items.lua", "quests.lua", "gifts.lua", "cards.lua", "shops.lua",
+             "deathlink.lua"):
     text = open(os.path.join(WORK, "Scripts", name), "rb").read().replace(b"\r\n", b"\n")
     open(os.path.join(crlf, "Scripts", name), "wb").write(text.replace(b"\n", b"\r\n"))
 B = runtime()
@@ -4278,3 +4289,57 @@ assert list(L.eval("G.skipWrites").values()) == [True, True, False, True, False]
 L.execute('G.ready = true; commands["ffrap_fastskip"]("ffrap_fastskip", {})')
 assert any("fastskip: hold stub" in m for m in logged()), logged()
 print("fast skip: ok")
+
+
+# DeathLink: `cfg deathlink 1` turns it on. In the seed's save, a party wiped out in a battle sends
+# one death line, and a DeathLink received in a battle takes every member's HP to 0 with nothing
+# sent back. One received outside a battle is ignored. `cfg deathlink 0` turns it off again.
+L.execute(CAPTURE)
+inbox("cfg\tdeathlink\t1\n")
+tick(1)
+assert any("deathlink: on" in m for m in logged()), logged()
+session = [l.split("\t")[1] for l in read("ap_state.txt").splitlines() if l.startswith("seed\t")][0]
+deaths = lambda: [l for l in read("ap_out.txt").splitlines() if l.startswith("death\t")]
+L.execute("G.battleParty = { { name = 'Rain', hp = 50, max = 300 }, { name = 'Lasswell', hp = 40, max = 280 } }")
+tick(1)
+assert deaths() == [], "a party that is up sends nothing"
+L.execute("G.battleParty[1].hp = 0")
+tick(1)
+assert deaths() == [], "one member down is not a wipe"
+L.execute("G.battleParty[2].hp = 0")
+tick(2)
+assert len(deaths()) == 1 and deaths()[0].endswith("\tThe party was wiped out"), deaths()
+now = int(L.eval("os.time()"))
+
+
+def received(seq):
+    open(path("ap_death_in.txt"), "w", encoding="utf-8", newline="\n").write(
+        f"{session}\t{seq}\t{now}\tFriend\tFriend fell\n")
+
+
+L.execute("G.battleParty = { { name = 'Rain', hp = 120, max = 300 }, { name = 'Lid', hp = 90, max = 222 } }; G.hpSets = 0")
+received(1001)
+tick(1)
+assert L.eval("G.battleParty[1].hp") == 0 and L.eval("G.battleParty[2].hp") == 0, "the battle is lost"
+assert any("deathlink: from Friend: the battle is lost" in m for m in logged()), logged()
+tick(2)
+assert len(deaths()) == 1, "a battle lost to a DeathLink sends nothing back"
+L.execute("G.battleParty = nil")
+tick(1)
+received(1002)
+tick(1)
+L.execute("G.battleParty = { { name = 'Rain', hp = 120, max = 300 } }")
+assert L.eval("G.hpSets") == 2, "outside a battle: no HP written"
+assert any("deathlink: from Friend: ignored, not in a battle" in m for m in logged()), logged()
+tick(1)
+assert L.eval("G.battleParty[1].hp") == 120, "and not applied when the next battle comes"
+L.execute('commands["ffrap_deathlink"]("ffrap_deathlink", {"status"})')
+assert any("deathlink: party Rain 120/300" in m for m in logged()), logged()
+inbox("cfg\tdeathlink\t0\n")
+tick(1)
+L.execute("G.battleParty[1].hp = 0")
+tick(2)
+assert len(deaths()) == 1, "off: nothing sent"
+assert any("deathlink: off" in m for m in logged()), logged()
+L.execute("G.battleParty = nil")
+print("deathlink: ok")
