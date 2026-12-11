@@ -1,6 +1,6 @@
 # Developer reference
 
-Technical documentation for the Final Fantasy Resonance Archipelago mod, apworld, and offline tools.
+How the Final Fantasy Resonance Archipelago mod, the apworld and the off-line tools work.
 
 Related docs:
 - [CLAUDE.md](../CLAUDE.md): project conventions, engine quirks, and debugging lessons.
@@ -45,7 +45,7 @@ After `data/game/*.tsv` or `data/*.tsv` changes, run `python tools/gen_apworld_d
 
 ## Game data dump
 
-`tools/dump_game` reads the shipped pak files directly without starting the game and writes JSON to `dump/`. `tools/gen_from_dump.py` turns that into tables in `data/game/`, which `tools/gen_apworld_data.py` uses to build `data.py`.
+`tools/dump_game` reads the game's pak files without starting the game and writes JSON to `dump/`. `tools/gen_from_dump.py` turns that into tables in `data/game/`, which `tools/gen_apworld_data.py` uses to build `data.py`.
 
 ```
 dotnet run --project tools/dump_game -- all
@@ -53,12 +53,12 @@ python tools/gen_from_dump.py --check
 ```
 
 Requirements and notes:
-- Requires the .NET 10 SDK (or newer with `DOTNET_ROLL_FORWARD=Major`), a `Mappings.usmap`, and the Oodle DLL. By default, the tool picks up the newest usmap from `%LOCALAPPDATA%\FFR Modding Tools\workspace\mappings`, `FFRS\Binaries\Win64\ue4ss\*.usmap` or `FFRS\Binaries\Win64\Mappings.usmap`, and the Oodle DLL from FFR Modding Tools' `workspace\tools\oodle`. Pass `--usmap`, `--oodle`, `--game`, and `--out` to override.
+- It needs the .NET 10 SDK (or newer with `DOTNET_ROLL_FORWARD=Major`), a `Mappings.usmap`, and the Oodle DLL. By default, the tool takes the newest usmap from `%LOCALAPPDATA%\FFR Modding Tools\workspace\mappings`, `FFRS\Binaries\Win64\ue4ss\*.usmap` or `FFRS\Binaries\Win64\Mappings.usmap`, and the Oodle DLL from FFR Modding Tools' `workspace\tools\oodle`. Pass `--usmap`, `--oodle`, `--game`, and `--out` to override.
 - After a game patch, make a new `Mappings.usmap`: start the game, wait at the title screen until the mods have loaded, then press **Ctrl+Numpad 6** in game (UE4SS's built-in Keybinds mod), or click **Generate .usmap file** on the **Dumpers** tab of the UE4SS console. UE4SS v4 writes `FFRS\Binaries\Win64\ue4ss\FFRS-<version>+UE5-<UE4SS sha>.usmap` (the log names it), and the dump tool takes the newest usmap by itself. There is no `UsmapDumperMod` folder on UE4SS v4 (round 168).
 - The tool reads the game's own paks in `Content/Paks` (unencrypted): the base pak and an update's patch pak (`FFRS-Windows_0_P` since 2026-12-10), not `~mods` or `LogicMods`. A file an update replaces is dumped once, as the patch's copy (round 167).
 - After a game update, list the patch pak's files first: put hard links to `global.*` and `FFRS-Windows_0_P.*` in a scratch folder and run `files --game <that folder> --out <another>`. They are what changed. Then dump everything and diff against the last dump (IDEAS.md, idea 69).
-- Keep `dump/` out of git (roughly 110 MB of game data). Commit only the tables in `data/game/`.
-- Supported commands: `all`, `files`, `enums`, `text`, `tables [filter]`, `maps [filter] [--classes regex]`, `assets <path prefix>`, `structs <regex>`, `raw <path>`. In Git Bash, set `MSYS_NO_PATHCONV=1` before passing a filter starting with `/`.
+- Keep `dump/` out of git (about 110 MB of game data). Commit only the tables in `data/game/`.
+- Commands: `all`, `files`, `enums`, `text`, `tables [filter]`, `maps [filter] [--classes regex]`, `assets <path prefix>`, `structs <regex>`, `raw <path>`. In Git Bash, set `MSYS_NO_PATHCONV=1` before passing a filter starting with `/`.
 
 | File in `data/game/` | Contents |
 |---|---|
@@ -78,7 +78,7 @@ At runtime, the client writes `ap_in.txt` and `ap_alive.txt`, and the mod writes
 
 ## Where the engine calls come from
 
-The engine calls used by `FFRArchipelago/Scripts/game.lua` match behaviors observed in existing FFRS mods:
+`FFRArchipelago/Scripts/game.lua` makes these engine calls the way these FFRS mods do:
 
 | Need | Call | Reference mod |
 |---|---|---|
@@ -149,7 +149,7 @@ kind  map  uid  row  item  count  money  visible-condition
 
 ## Console commands
 
-These commands run in UE4SS's `ConsoleEnablerMod` console for development and debugging (likely to be disabled for production releases):
+These run in the UE4SS console (`ConsoleEnablerMod`). They're for development and debugging, and may be turned off in later releases.
 
 | Command | What it does |
 |---|---|
@@ -181,12 +181,12 @@ These commands run in UE4SS's `ConsoleEnablerMod` console for development and de
 | `ffrap_apmenu off\|on\|state\|close\|tree` | The Archipelago page in the main menu (on by default): stop or restart adding it, log its screen's state, close it when Back does nothing, or write its widgets to `ffrap_apmenu.txt` |
 | `ffrap_apmenu options\|text\|tabs [only\|all]` | Which screen the entry opens: the Options screen made our page (`options`, the default since round 87) or the text page on the Tutorial screen (`text`); `tabs` lists the Options tabs, `only` leaves out all but Gameplay, `all` puts them back |
 | `ffrap_apmenu mode ap\|game` | Makes the Options tables our page by hand, and logs the main menu's `SetScene` calls (`game`: puts the tables back, stops the logging). Since round 87 the switch is automatic |
-| `ffrap_feed colors on\|off` | Feed lines colour the item's name by its Archipelago class, in bold (on by default since round 91); `on` also shows four test lines, with each step logged |
-| `ffrap_popup colors on\|off` | The chest pop-up's name line as a coloured row of our own under the message (on by default since round 92); `on` logs each step of the next one |
+| `ffrap_feed colors on\|off` | Feed lines color the item's name by its Archipelago class, in bold (on by default since round 91); `on` also shows four test lines, with each step logged |
+| `ffrap_popup colors on\|off` | The chest pop-up's name line as a colored row of our own under the message (on by default since round 92); `on` logs each step of the next one |
 | `ffrap_popup instant [on\|off]` | Writes the pop-up from hooks on `WBP_DialogBox_C`'s `OnUpdateMessage` and `SetDialogTag`, before the first frame (on by default since round 138 part ten passed) |
 | `ffrap_shop on\|off\|trace\|instant [on\|off]` | The shop list's Archipelago names, tracing, and the first-frame shop hooks (`instant` on by default since round 138 part nine) |
-| `ffrap_quest colors on\|off` | The Quests screen's Rewards lines with the scouted item's name coloured (on by default since round 96); `on` also logs every line and the `seen:` lines, `off` takes the rows out |
-| `ffrap_quest instant on\|off` | A hook on the reward line's `SetText` colours each line as the game writes it (on by default since round 97) |
+| `ffrap_quest colors on\|off` | The Quests screen's Rewards lines with the scouted item's name colored (on by default since round 96); `on` also logs every line and the `seen:` lines, `off` takes the rows out |
+| `ffrap_quest instant on\|off` | A hook on the reward line's `SetText` colors each line as the game writes it (on by default since round 97) |
 | `ffrap_apmenu seedrows command\|heading` | The Seed tab's lines as Command rows, which take the cursor so a gamepad scrolls (`command`, the default since round 89), or as headings (`heading`) |
 | `ffrap_apmenu split on\|off` | The page's two tabs, Settings and Seed (`on`, the default), or one Archipelago tab with the seed's lines under the settings (`off`, as round 87 first was) |
 | `ffrap_feed [on\|off\|test [plain]\|check]` | Configure or test the bottom-right HUD item feed |
@@ -232,7 +232,7 @@ Airship spawn checks `sd.Map.IsAlreadySpawnAirship` against `DT_MapAirShip`. On-
 
 ## Mod compatibility
 
-`FFRRandomizer` re-applies chest and unit tables roughly every 3 seconds, and `FFRS_QoL` rewrites `DT_GameDifficultyParam` multipliers every 3 seconds. `fastTick` re-applies AP settings and chest blanking periodically to stay current, and disables conflicting mods or logs warnings if `FFRRandomizer` is enabled.
+`FFRRandomizer` re-applies chest and unit tables roughly every 3 seconds, and `FFRS_QoL` rewrites `DT_GameDifficultyParam` multipliers every 3 seconds. `fastTick` applies the AP settings and chest blanking again on a timer, so they win, and it disables conflicting mods or logs a warning if `FFRRandomizer` is enabled.
 
 ## Client notes
 

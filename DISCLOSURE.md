@@ -21,7 +21,7 @@ Claude Code (Anthropic), using Claude Opus models, in the Claude desktop app.
 - The project's direction and design: a separate project, the game mod as a proof of concept before the apworld, the location types, and the ideas in `IDEAS.md` (Tablet Shards, skipping the prologue, an open-world mode, vehicle gates).
 - The game knowledge in `docs/progression.md`.
 - The yaml's option text (the docstrings in `options.py`), rewritten by me for v0.34.0.
-- All in-game testing. Each test round's logs, dumps and `seen.tsv` files came from my play sessions. They are how we found out how the game really behaves, and several bugs were found this way that the off-line tests had missed.
+- All in-game testing. Each test round's logs, dumps and `seen.tsv` files came from my play sessions. That's how we learned how the game really behaves, and it caught several bugs the off-line tests had missed.
 - The game data in `data/chests.tsv` and `data/shinies.tsv`, which I exported or recorded in game with the mod's commands.
 - Deciding what to keep, and approving each commit.
 
