@@ -1,6 +1,6 @@
 # Roadmap
 
-What to build next, in order, and what goes together. The ideas themselves, with what is known, are in [IDEAS.md](../IDEAS.md); numbers below are its idea numbers (done ones are in [ideas_archive.md](ideas_archive.md)). This file says only the order and the reasons. Updated 2026-12-10, before the v0.34.0 public release.
+What to build next, in order, and what goes together. The ideas themselves, with what is known, are in [IDEAS.md](../IDEAS.md); numbers below are its idea numbers (done ones are in [ideas_archive.md](ideas_archive.md)). This file says only the order and the reasons. Updated 2026-12-11, at the v1.0.0 release (first packaged as v0.34.0).
 
 ## Where we are
 
@@ -19,7 +19,7 @@ What they said: fun and well-rounded; early and mid game fast, late game fine; s
 
 In **v0.32.0** (`2026-11-27`, world `0.32.0`, mod `0.63.0`), we shipped the item pool pass (2 Ribbons, 13 enemy-only accessories, `extra_magicite`, `early_healing_vision`, Proofs of Victory out, Lid's airship line gone), `include_aileens_forge` (8 airship-deck forge locations), and the rounds 106 to 119 stabilization wave: the direct open start with no prologue or slot reload (52), held move input and the `ap_alive.txt` client heartbeat on the title screen (54), the key-item audit and logic fixes (51), lift/raft/Kolobos floor resets after fast travel out (53), walked-in fast travel (57), and the main-loop stutter pass (55).
 
-So the core loop and the opening are solid. **v0.33.0** (2026-11-30) followed up v0.32.0, finished the core logic with side quests on by default, and added the in-game UX and scaling controls. Three tester builds followed: v0.33.1 (2026-12-02), the v0.33.2 hotfix for the new-game crash on a slow load (idea 61, 2026-12-06), v0.33.3 (2026-12-06), which carries most of v0.34.0's Stages A to C, and v0.33.4 (2026-12-07), with the bosses and espers always in, `shuffle_summons`, and Bahamut, Ignis, Leviathan and Lazarov. v0.33.5 and v0.33.6 (2026-12-08 and 2026-12-09) brought the scaling to where testers like it, and the new yaml defaults. The next public release (v0.34.0) adds the rest of the bosses, the Mechabo quests and shops as locations, a Vision per party member in the boss tiers, and support for the game's first update (2026-12-10).
+So the core loop and the opening are solid. **v0.33.0** (2026-11-30) followed up v0.32.0, finished the core logic with side quests on by default, and added the in-game UX and scaling controls. Three tester builds followed: v0.33.1 (2026-12-02), the v0.33.2 hotfix for the new-game crash on a slow load (idea 61, 2026-12-06), v0.33.3 (2026-12-06), which carries most of v1.0.0's Stages A to C, and v0.33.4 (2026-12-07), with the bosses and espers always in, `shuffle_summons`, and Bahamut, Ignis, Leviathan and Lazarov. v0.33.5 and v0.33.6 (2026-12-08 and 2026-12-09) brought the scaling to where testers like it, and the new yaml defaults. v1.0.0, the first full release (2026-12-11, planned as v0.34.0), adds the rest of the bosses, the Mechabo quests and shops as locations, a Vision per party member in the boss tiers, and support for the game's first update (2026-12-10).
 
 ## The order
 
@@ -58,9 +58,9 @@ Ideas 49, 56, 58, 11, and 22, plus documentation updates. Most solve the same pr
 4. **Built in round 130 (passed); round 131 shows the seed's own settings (passed); round 132 spaces the lines (to test).** Show a one-time welcome window on a new Archipelago game (22) via `CPP_BFL_Dialog.OpenDialog` on an existing `CDT_DialogBox` row (`Map_FastTravel_CanNot`), covering scaling, continent unlocks, and the **Archipelago** menu entry.
 5. **Done (round 122, passed in round 124; idea 58 is in the archive).** Integrate Universal Tracker into Final Fantasy Resonance Client (58): subclass `TrackerGameContext` when `tracker.apworld` is installed (with a clean fallback to `CommonContext` when it is not) so players get the **Tracker** tab in the same client window instead of running two clients. Pure Python work in `client.py`, pairing with Stage B's logic completion.
 
-### 2. Next: v0.34.0 (world 0.34.0, mod 0.65.0) - the rest of the bosses, Mechabo, shops
+### 2. v1.0.0 (planned as v0.34.0) - the rest of the bosses, Mechabo, shops
 
-**Status 2026-12-11 (round 171): built and passed in game; ready for v0.34.0.** Round 169 passed the Colosseum's compensation spot hidden, the Vision pacing in play (the off-line numbers are in [boss_logic.md](boss_logic.md), section 7), Behemoth in tier D and the airship call. UE4SS v3 and v4 on the updated game passed in round 170. The Colosseum's rewards are drawn at once, from the receptionist's menu on (rounds 169 to 171, passed). Then the release steps: the version bump in its own commit, the template yaml, packaging, and the release notes since v0.33.0.
+**Status 2026-12-11 (round 171): built and passed in game; packaged as v1.0.0.** Round 169 passed the Colosseum's compensation spot hidden, the Vision pacing in play (the off-line numbers are in [boss_logic.md](boss_logic.md), section 7), Behemoth in tier D and the airship call. UE4SS v3 and v4 on the updated game passed in round 170. The Colosseum's rewards are drawn at once, from the receptionist's menu on (rounds 169 to 171, passed). Then the release steps: the version bump in its own commit, the template yaml, packaging, and the release notes since v0.33.0.
 
 Planned 2026-11-30 with the user. Three stages, with a tester build after each (world 0.33.x, mod 0.64.x). Two rules for the whole cycle:
 
@@ -111,7 +111,7 @@ Decided with the user (2026-11-30, after the survey):
 
 Round 151 renamed `include_shops` to `shopsanity`, in a new **Sanities** option group for this and later sanities.
 
-#### Also for v0.34.0 (the scratchpad)
+#### Also for v1.0.0 (the scratchpad)
 
 - ~~YAML: `"random"` as a choice and the default for the starting continent and each starting roster slot.~~ Done in round 166. (The story boss priority option already sits beside `priority_bosses`, since v0.33.1.)
 
@@ -121,9 +121,9 @@ Round 151 renamed `include_shops` to `shopsanity`, in a new **Sanities** option 
 - The game's first update (2026-12-10): the dump tool reads the patch pak, and the Colosseum's new compensation spot is hidden on seed saves (69).
 - The option text is the user's, and `shop_price_max` defaults to 5,000.
 
-#### Deferred to v0.35.0
+#### Deferred to the 1.1 line (was v0.35.0)
 
-Decided 2026-11-30: they need a filler design first, and they would make 0.34.0 too big to test.
+Decided 2026-11-30: they need a filler design first, and they would make v1.0.0 (then v0.34.0) too big to test.
 
 - Librasanity and enemysanity (30), and character abilities as checks (28). Hundreds of locations.
 - Character-quest stat bonuses as items (45). Still unknown what writes them.
@@ -171,7 +171,7 @@ Small items to pick up when a round has room:
 | Logic | 40, Tier C/D `BOSS_NEEDS`, side quests default on | the capability matrix and default seed pool |
 | Battle start | 20, 41 | the banked-effect hook and queue |
 | Bosses | Tier 2, Tier 3 leftovers, Twelve Arms, Arena | the boss survey, `G.STORY_BOSSES`, tiers and `BOSS_NEEDS` |
-| Big location counts | 28, 30, 45 | lots of filler (v0.35.0) |
+| Big location counts | 28, 30, 45 | lots of filler (the 1.1 line) |
 | Enemy data | 7, 8, boss logic | the logic must read the rolled weaknesses |
 | Names | 34, 47 | final location names before a pack |
 | Trackers | 47, 58 | `slot_data` rebuild (`take_slot_data`) and client/map tracking |

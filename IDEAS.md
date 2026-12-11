@@ -126,7 +126,7 @@ Boss fights as checks (all 72 bosses, including story bosses, cave masters, opti
 
 **Idea:** party member abilities (Fire, Provoke, etc.) are locked until found in the multiworld. When characters level up and would normal get one or more abilities on that level, instead we would send checks to the server.
 
-**Deferred to v0.35.0 (the user, 2026-11-30),** with 30 and 45: hundreds of locations need a filler design first ([docs/roadmap.md](docs/roadmap.md)).
+**Deferred to the 1.1 line (was v0.35.0) (the user, 2026-11-30),** with 30 and 45: hundreds of locations need a filler design first ([docs/roadmap.md](docs/roadmap.md)).
 
 **The user, round 133:** when abilities are shuffled, Lid's six Mechabo skills (from the Mechabo quests' rows' `AbilitySettings`) go in the pool too.
 
@@ -172,7 +172,7 @@ Step 1 needs none of the Vision answers and can ship alone.
 
 Along the same lines, I would also want an option for players to start with all enemies already scanned. If this option is enabled, it would need to disable Librasanity though, otherwise the player would send out hundreds of checks immediately - unless we could set it up where the game needed to "see" the enemy to trigger the check. That's probably more work, but probably doable. Eventually I think I would also want an Enemysanity option, very similar where you get a check for each time you defeat a unique enemy.
 
-**Deferred to v0.35.0 (the user, 2026-11-30),** with 28 and 45.
+**Deferred to the 1.1 line (was v0.35.0) (the user, 2026-11-30),** with 28 and 45.
 
 ## 41. Deathlink
 
@@ -252,7 +252,7 @@ Along the same lines, I would also want an option for players to start with all 
 
 ## 62. The jump rope minigame as locations
 
-**Idea (the user, the scratchpad, 2026-12-06):** the jump rope minigame's rewards as Archipelago locations, behind their own option, off by default. Deferred to v0.35.0 (the user, 2026-12-07).
+**Idea (the user, the scratchpad, 2026-12-06):** the jump rope minigame's rewards as Archipelago locations, behind their own option, off by default. Deferred to the 1.1 line (was v0.35.0) (the user, 2026-12-07).
 
 **To find out:** where the minigame is, what it rewards and at which scores, and which flag or counter records each reward.
 
