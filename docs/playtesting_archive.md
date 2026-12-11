@@ -2797,3 +2797,5 @@ The user: start the rest of the boss work (Evan, Lazarov, Gilgamesh, the charact
 **Built:**
 - On the Colosseum's map the mod loads the reward line's class itself (`G.LoadObject`) and puts the hook on it, so the hook is on before the receptionist's menu opens.
 - Nothing holds a class the mod loads, so it could be unloaded and loaded again, with a new `SetItemData` that has no hook. Once a second on the map, the class's address is checked; a class at another address, or one gone, is loaded and hooked again (`G.ArenaColorHook`).
+
+**Results (the user, 2026-12-11, mod 0d3c9a47):** passed. Talking to the receptionist, the menu's first battle shows the Archipelago item from the first frame, and every battle after it too. Nothing is left open for v0.34.0.
