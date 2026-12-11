@@ -1035,14 +1035,37 @@ assert L.eval("G.ArenaColorHook(function(lines) for _, l in ipairs(lines) do are
 assert L.eval("G.ArenaColorHook(function() end)") is False, "once"
 hook = f'arenaHooks["{ARENA_SET_ITEM}"]'
 L.execute(f"{hook}({{ get = function() return rewardLine end }})")
-assert list(L.eval("arenaLog").values()) == ["coloured: Potion (in a NamedSlot, in its place)"]
+assert list(L.eval("arenaLog").values()) == ["detail climb", "coloured: Potion (in a NamedSlot, in its place)"]
 assert L.eval("rewardSlot.content.kids[2].text") == "Hookshot", "coloured at once"
 L.execute('arenaName = "Brawler Battle 4"')
 L.execute(f"{hook}({{ get = function() return rewardLine end }})")
 assert L.eval("rewardSlot.content == rewardBlock") is True, "another battle shown: the game's line back at once"
-L.execute('arenaName = "Brawler Battle 3"; arenaMenu.GetOuter = function() return { GetOuter = function() return nil end } end; arenaLog = {}')
+# Round 170: the user's test coloured nothing from the hook. The reward list's PathMenu is a native
+# grid menu that makes its own entries, so the climb may not reach the detail: the line's path
+# (the widget tree it was made in) is tried next, then the detail on screen
+L.execute(r"""
+arenaName = "Brawler Battle 3"
+arenaMenu.GetOuter = function() return { GetOuter = function() return nil end } end
+arenaLog, rewardLine.path = {}, "/Engine/Transient.WBP_Coliseum_Detail_C_1.WidgetTree.WBP_Coliseum_RewardList.WidgetTree.WBP_Quest_Reward_Item_C_3"
+fakePaths["/Engine/Transient.WBP_Coliseum_Detail_C_1"] = arenaDetail
+pathOf170 = G.PathOf
+G.PathOf = function(o) if o == rewardLine then return rewardLine.path end return pathOf170(o) end
+""")
 L.execute(f"{hook}({{ get = function() return rewardLine end }})")
-assert L.eval("#arenaLog") == 0 and L.eval("rewardSlot.content == rewardBlock") is True, "a reward line on another screen: left alone"
+assert list(L.eval("arenaLog").values())[0] == "detail path" and L.eval("rewardSlot.content.kids[2].text") == "Hookshot"
+L.execute('arenaName = "Brawler Battle 4"; arenaLog, rewardLine.path = {}, "/Engine/Transient.WBP_Quest_Reward_Item_C_3"')
+L.execute(f"{hook}({{ get = function() return rewardLine end }})")
+assert list(L.eval("arenaLog").values())[0] == "detail screen", "the detail on screen"
+assert L.eval("rewardSlot.content == rewardBlock") is True, "battle 4 is no location: the game's line"
+L.execute(r"""
+arenaName, arenaLog = "Brawler Battle 3", {}
+local oldFAO12 = FindAllOf
+function FindAllOf(c) if c == "WBP_Coliseum_Detail_C" then return {} end return oldFAO12(c) end
+""")
+L.execute(f"{hook}({{ get = function() return rewardLine end }})")
+assert list(L.eval("arenaLog").values())[0].startswith("detail none (WBP_Quest_Reward_Text_C < ?"), list(L.eval("arenaLog").values())
+assert L.eval("rewardSlot.content == rewardBlock") is True, "a reward line on another screen: left alone"
+L.execute("G.PathOf = pathOf170")
 L.execute("G.ARENA_COLORS.instant = false; rewardLine.GetParent = nil")
 # Round 141 (the user): a merchant ship's offer with the item in its colour. The talk window's line
 # (m_pTextBlock, a rich text block) is hidden and our row goes after it in its VerticalBox.

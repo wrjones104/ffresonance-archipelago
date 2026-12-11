@@ -2772,3 +2772,16 @@ The user: start the rest of the boss work (Evan, Lazarov, Gilgamesh, the charact
 - The Colosseum's first-time reward is drawn as the game writes the line. A hook on the reward line's `SetItemData` (`WBP_Quest_Reward_Item_C`, a Blueprint function, so the hook runs after the name is written) colours that line at once, as the Quests screen's `SetText` hook has done since round 97. The dumped bytecode of `WBP_Coliseum_Detail_C`'s `Set Rank Battle Data` writes the battle's `Name` first, then the two reward lists (`WBP_Coliseum_RewardList_C`'s `SetItemList`, which calls `SetItemData` on each line), so the hook knows the battle. It finds the detail by going up from the line through its panels; a line on another screen (the class is the Quests screen's too) is left alone (`G.ArenaDetailOf`, `G.ArenaColorHook`).
 - The tick keeps the battles' items on the Colosseum's map on the field too, so the hook has them as the menu opens, and registers the hook once the menu is open. The tick still colours and tidies the lines as before. `ffrap_quest arena off` turns the hook off.
 - The Arena's colours now also need the seed's save (`sessionSave()`), as the hook does.
+
+## Round 170 (the user, 2026-12-11: round 169 tested on UE4SS v3.0.1 and v4.0.0; built: mod 0.64.7 build 9315e5bf, apworld unchanged)
+
+**Results (round 169 build, mod a0dce892):**
+- UE4SS v3 and v4 on the updated game: everything works.
+- The Colosseum's rewards: much faster, but the Potion still shows for a fraction of a second. The user is fine with that unless it can be fixed.
+- The log (v4) has "arena rewards: SetItemData hook registered" and then only the tick's lines: no "arena rewards (instant)" line, so the hook coloured nothing and the 0.1 s tick drew every reward. The hook registered 1.7 s after the save loaded in the Colosseum, before any menu, so the line's class loads with the map.
+
+**Cause (off-line):** the reward list's `PathMenu` is a `WBP_DirectionLayoutMenu_C`, whose parent is the native `CPP_EU_WBP_DirectionGridMenu` (EnhancedUI). It makes its own entries from `GridProperty.EntryClass` (`WBP_Quest_Reward_Item_C`), so going up from a line through its panels likely never reached the detail, and the hook let the line be. Not proven: the hook logged nothing.
+
+**Built:**
+- `G.ArenaDetailOf` tries three ways and says which worked: the climb, then the line's own path (the widget tree it was made in, up to `WBP_Coliseum_Detail_C_N`), then the detail on screen. The hook logs "detail climb", "detail path" or "detail screen" once each, or "detail none" with the classes it went through and the line's path.
+- The hook is tried on the Colosseum's map once a second, not only with the menu open, so it is in place before the first battle shows. In the menu it is still tried every tick.

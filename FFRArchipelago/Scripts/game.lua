@@ -3960,29 +3960,43 @@ function G.ArenaBattleByName(name)
     return A.byName[name]
 end
 -- The Colosseum detail that holds reward line `w`, or nil (the line class is the Quests screen's
--- too). The line sits in the reward list's PathMenu, in the detail: up through each panel, and
--- from the top of a widget tree to the widget that owns it.
+-- too), and how it was found, for the log. The line sits in the reward list's PathMenu, in the
+-- detail: up through each panel, and from the top of a widget tree to the widget that owns it.
+-- Round 170: the hook coloured nothing in the user's test. PathMenu is a native grid menu
+-- (CPP_EU_WBP_DirectionGridMenu) that makes its own entries, so the climb may not reach the
+-- detail: the line's path (the widget tree it was made in) is tried next, then the detail on screen.
 function G.ArenaDetailOf(w)
+    local C, at, chain = G.ARENA_COLORS, w, {}
     for _ = 1, 16 do
         local cls
-        pcall(function() cls = w:GetClass():GetFName():ToString() end)
-        if cls == G.ARENA_COLORS.DETAIL then return w end
+        pcall(function() cls = at:GetClass():GetFName():ToString() end)
+        chain[#chain + 1] = cls or "?"
+        if cls == C.DETAIL then return at, "climb" end
         local parent
-        pcall(function() parent = w:GetParent() end)
+        pcall(function() parent = at:GetParent() end)
         if not (parent and Alive(parent)) then
-            pcall(function() parent = w:GetOuter():GetOuter() end)
-            if not (parent and Alive(parent)) then return nil end
+            pcall(function() parent = at:GetOuter():GetOuter() end)
+            if not (parent and Alive(parent)) then break end
         end
-        w = parent
+        at = parent
     end
-    return nil
+    local path = G.PathOf(w)
+    local detailPath = path and path:match("^(.-" .. C.DETAIL .. "_%d+)%.")
+    local detail = detailPath and Find(detailPath)
+    if detail and Alive(detail) then return detail, "path" end
+    -- Not in a detail's widget tree: only a detail on screen says the line is the Colosseum's.
+    detail = ShownInstance(C.DETAIL)
+    if detail then return detail, "screen" end
+    return nil, "none (" .. table.concat(chain, " < ") .. "; " .. tostring(path) .. ")"
 end
 -- `line`: only that reward line, from the instant hook; else every line on screen, from the tick.
 function G.ArenaRewardColors(spans, say, line)
     local C, out, seen = G.ARENA_COLORS, {}, {}
     local detail, battle
     if line then
-        detail = G.ArenaDetailOf(line)
+        local how
+        detail, how = G.ArenaDetailOf(line)
+        out[#out + 1] = "detail " .. how
         if not detail then return out end
     else
         detail = ShownInstance(C.DETAIL)

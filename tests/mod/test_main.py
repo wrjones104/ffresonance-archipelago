@@ -4027,18 +4027,28 @@ inbox(b64_scout("arena:7", "Hookshot", "Alice", 2, 0), "a")
 tick(1)
 L.execute("G.onField = false; function G.OnField() return G.onField end; G.arenaSpans = nil; fastFn()")
 assert L.eval("G.arenaSpans[7].show") == "Alice's Hookshot" and L.eval("G.arenaSpans[7].text") == "Hookshot"
-# Round 169: the instant hook's spans are kept on the field too, and the hook registers once the
-# Colosseum's menu is open
+# Round 169: the instant hook's spans are kept on the field too. Round 170: the hook is tried on
+# the field once a second (the line's class loads with the map), and every tick in the menu
 L.execute(r"""
-G.ARENA_COLORS.instant, G.ARENA_COLORS.hooked, G.arenaHookTries = true, false, 0
-function G.ArenaColorHook(report) G.arenaHookTries = G.arenaHookTries + 1; G.ARENA_COLORS.hooked = true; return true end
-G.onField = true; fastFn()
+G.ARENA_COLORS.instant, G.ARENA_COLORS.hooked, G.arenaHookTries, G.classLoaded = true, false, 0, false
+function G.ArenaColorHook(report)
+  G.arenaHookTries = G.arenaHookTries + 1
+  G.ARENA_COLORS.hooked = G.classLoaded
+  return G.classLoaded
+end
+realClock, clockNow = os.clock, 100; os.clock = function() return clockNow end
+G.onField = true; fastFn(); fastFn()
 """)
-assert L.eval("G.ARENA_COLORS.spans[7].show") == "Alice's Hookshot" and L.eval("G.arenaHookTries") == 0, "on the field: spans, no try"
-L.execute(CAPTURE + "; G.onField = false; fastFn(); fastFn()")
-assert L.eval("G.arenaHookTries") == 1, "registered once"
+assert L.eval("G.ARENA_COLORS.spans[7].show") == "Alice's Hookshot", "on the field: the spans"
+assert L.eval("G.arenaHookTries") == 1, "on the field: one try a second"
+L.execute("clockNow = 101; fastFn()")
+assert L.eval("G.arenaHookTries") == 2
+L.execute("G.onField = false; fastFn(); fastFn()")
+assert L.eval("G.arenaHookTries") == 4, "in the menu: every tick"
+L.execute(CAPTURE + "; G.classLoaded = true; fastFn(); fastFn()")
+assert L.eval("G.arenaHookTries") == 5, "registered once"
 assert any("arena rewards: SetItemData hook registered" in l for l in logs()), logs()
-L.execute("G.ARENA_COLORS.instant, G.ARENA_COLORS.spans = nil, {}")
+L.execute("G.ARENA_COLORS.instant, G.ARENA_COLORS.spans, os.clock = nil, {}, realClock")
 # Clears won in the Colosseum stay once the player walks out
 L.execute(f"G.map = {KOLOBOS_RUINS}")
 tick(4)

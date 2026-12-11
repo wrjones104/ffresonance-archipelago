@@ -989,8 +989,12 @@ function state.talkColoursFast()
         end
     end
     C.spans = spans
-    if arena and C.instant and not C.hooked and game.ArenaColorHook(state.arenaHookReport) then
-        log("arena rewards: SetItemData hook registered")
+    -- Round 170: registered as the menu opened, the hook missed the first battle shown. The line's
+    -- class seems loaded with the map (the user's log), so it is tried on the field too, once a
+    -- second (a look-up of a class not loaded costs about 7 ms), and every tick in the menu.
+    if here and C.instant and not C.hooked and (arena or os.clock() - (state.arenaHookTried or -1) >= 1) then
+        state.arenaHookTried = os.clock()
+        if game.ArenaColorHook(state.arenaHookReport) then log("arena rewards: SetItemData hook registered") end
     end
     if arena or next(C.rows) ~= nil then
         state.mark("fast: arena rewards")
