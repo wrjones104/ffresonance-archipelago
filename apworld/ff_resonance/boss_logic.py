@@ -37,10 +37,9 @@ AWAKENING_COPIES = 2
 # Round 74 (a tester): a boss that acts twice a turn kills a small party before it can act. These
 # need one party member more than their tier, up to tier D's five (docs/boss_logic.md, section 1).
 # Tier D's bosses are at five already, Behemoth among them since round 167.
-# Tier B: Pyroviper, Salome, Tellus (Tower of Mysidia). Tier C: Jotunn, Malboro Varietas, Dad Bomb,
-# Test Rider, Dragon, Gelidus, Lux, Elfdrit, Tellus (Wandering Lands). Round 121 (the dump's
-# passive 1003, Double Action): Archaeoaevis and Yakhanati too.
-# Round 134 (Stage B): Byblos too.
+# Tier B: Pyroviper, Tellus (Tower of Mysidia), Byblos.
+# Tier C: Salome, Dad Bomb, Test Rider, Dragon, Gelidus, Lux, Elfdrit, Tellus (Wandering Lands),
+# Archaeoaevis, Yakhanati. Tier D (capped at 5): Jotunn, Malboro Varietas.
 MULTI_ACTION = {9093, 9109, 9038, 9110, 9111, 9074, 9073, 9076, 9044, 9039, 9040, 9048, 9075, 9072, 9035}
 MULTI_ACTION_MOST = TIER_NEEDS["D"][0]
 

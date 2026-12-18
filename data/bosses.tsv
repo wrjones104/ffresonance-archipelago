@@ -5,9 +5,9 @@ group	flag	map	kind	name	reward	win_row	round	note	area	tier	level
 9085	320	10054	cave	Mindflayer	25001	StrEne_C03_MindFlayer_Destroy	59	Cave master		B	28
 9094	433	10055	cave	Gogmagog	25001	StrEne_C04_HillGigas_Destroy	59	Cave master		B	34
 9093	434	10056	cave	Pyroviper	25001	StrEne_C04_FireHydra_Destroy	59	Cave master		B	37
-9109	548	10057	cave	Salome	25001	StrEne_C05_Media_Destroy	59	Cave master		B	39
-9110	549	10058	cave	Jotunn	25001	StrEne_C05_IceGigas_Destroy	59	Cave master		C	42
-9111	550	10059	cave	Malboro Varietas	25001	StrEne_C05_Morbol_Destroy	59	Cave master		C	45
+9109	548	10057	cave	Salome	25001	StrEne_C05_Media_Destroy	59	Cave master		C	39
+9110	549	10058	cave	Jotunn	25001	StrEne_C05_IceGigas_Destroy	59	Cave master		D	42
+9111	550	10059	cave	Malboro Varietas	25001	StrEne_C05_Morbol_Destroy	59	Cave master		D	45
 9112	551	10061	cave	Tartarosaurus	25002	StrEne_C05_Tyrannosaurus_Destroy	59	Cave master		D	50
 9113	552	10062	cave	Catacumba	25002	StrEne_C05_SkullDragon_Destroy	59	Cave master		D	54
 9114	614	10063	cave	Necromonarch	25002	StrEne_C06_Bloodysaurus_Destroy	59	Cave master		D	55
