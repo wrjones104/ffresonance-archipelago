@@ -1685,13 +1685,17 @@ python tools/crashstack.py &lt;crash_folder_or_dmp&gt;</code></pre>
     const counted = Math.min(lv, R.slowFrom + (lv - R.slowFrom) * R.slowRate);
     const over = Math.max(0, counted - R.taperFrom);
     const enemyTaper = Math.max(R.hpFloor, Math.exp(-R.hpTaper * over));
+    const enemyAttackTaper = Math.max(R.attackFloor, Math.exp(-R.attackTaper * over));
     const bossTaper = Math.max(R.bossHpFloor, Math.exp(-R.bossHpTaper * over));
+    const bossPowerTaper = Math.max(R.bossPowerFloor, Math.exp(-R.bossPowerTaper * over));
     hp = Math.floor(hp * enemyTaper + 0.5);
+    attack = Math.floor(attack * enemyAttackTaper + 0.5);
     bossHp = Math.floor(bossHp * cut * bossTaper + 0.5);
-    bossPower = Math.floor(bossPower * cut + 0.5);
+    bossPower = Math.floor(bossPower * cut * bossPowerTaper + 0.5);
 
-    const [a, b, cCenter] = levelBand(counted, R.below, at, s.above);
-    const [ba, bb, bc] = levelBand(counted, R.bossRange, bossAt);
+    const cap = Math.floor(counted / R.abovePer);
+    const [a, b, cCenter] = levelBand(counted, R.below, at, Math.min(s.above, cap));
+    const [ba, bb, bc] = levelBand(counted, R.bossRange, bossAt, Math.min(R.bossRange, cap));
     const [, , even] = levelBand(counted, 0, 100);
     const mrpLift = Math.max(0, even - cCenter);
     const bossMrpLift = Math.max(0, even - bc);
@@ -1730,7 +1734,7 @@ python tools/crashstack.py &lt;crash_folder_or_dmp&gt;</code></pre>
       Agility: Math.floor(want.Agility * dm.agi + 0.5),
     };
     return {
-      want, eff, isBoss, isOff, counted, over, enemyTaper, bossTaper, cut, empty,
+      want, eff, isBoss, isOff, counted, over, enemyTaper, enemyAttackTaper, bossTaper, bossPowerTaper, cut, empty,
       a, b, cCenter, ba, bb, bc, even, mrpLift, bossMrpLift, at, hp, attack, bossAt, bossHp, bossPower, mrpRatio,
       t: Math.min(1, Math.max(0, (lv - R.rampFrom) / (R.rampTo - R.rampFrom))),
     };
@@ -1763,7 +1767,7 @@ python tools/crashstack.py &lt;crash_folder_or_dmp&gt;</code></pre>
     $("#sc-steps").innerHTML = [
       `1. Ramp <code>t</code> (Lv ${SC.seed_ramp.rampFrom}->${SC.seed_ramp.rampTo}): <strong class="mono">${r.t.toFixed(2)}</strong> -> enemy <code>${r.at}%</code> lv, boss <code>${r.bossAt}%</code> lv`,
       `2. Late slowdown (&gt; ${SC.seed_ramp.slowFrom} @ ${SC.seed_ramp.slowRate}): counted Lv = <strong class="mono">${r.counted.toFixed(2)}</strong> (MRP baseline Lv <strong class="mono">${r.even}</strong>)`,
-      `3. Late HP taper (&gt; ${SC.seed_ramp.taperFrom}): enemy HP x<strong class="mono">${r.enemyTaper.toFixed(3)}</strong>, boss HP x<strong class="mono">${r.bossTaper.toFixed(3)}</strong>`,
+      `3. Late taper (&gt; ${SC.seed_ramp.taperFrom}): enemy HP x<strong class="mono">${r.enemyTaper.toFixed(3)}</strong> / ATK x<strong class="mono">${r.enemyAttackTaper.toFixed(3)}</strong>, boss HP x<strong class="mono">${r.bossTaper.toFixed(3)}</strong> / PWR x<strong class="mono">${r.bossPowerTaper.toFixed(3)}</strong>`,
       `4. Empty-slot boss cut (${r.empty} empty x ${SC.seed_ramp.emptySlotCut}%): boss power x<strong class="mono">${r.cut.toFixed(2)}</strong> -> boss HP <code>${r.bossHp}%</code>, ATK/INT <code>${r.bossPower}%</code>`,
       `5. Clamped band: enemies <strong class="mono">[${Math.max(1, r.a)}..${r.b}]</strong> (center ${r.cCenter}), bosses <strong class="mono">[${Math.max(1, r.ba)}..${r.bb}]</strong> (center ${r.bc})`,
       `6. Unit clamp: ${esc(unit.name)} Lv <strong class="mono">${unit.Level} -&gt; ${r.want.Level}</strong> (${r.isOff ? "scaling OFF" : unit.arena ? "min(BOSS_CURVE, ARENA_CURVE)" : r.isBoss ? "BOSS_CURVE HP" : "ENEMY_CURVE"})`,

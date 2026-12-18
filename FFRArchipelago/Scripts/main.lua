@@ -4535,9 +4535,14 @@ end)
 -- Round 159 (a tester on 0.33.5, level 3 in Grandshelt): Normal's enemies died in one or two hits
 -- and the first boss did nothing; Expert felt the way Normal should. Each strength moved up one:
 -- Casual is round 158's Normal, Normal its Expert, and Expert a new step over that.
+-- Round 213 (Lostii, a level 1 start in Mysidia): every enemy off Grandshelt was pulled to level 4
+-- by Normal's +3 band and nearly killed the party. That band was also the mid-game sponge: regions
+-- ahead sit at its top, 1.7 times a same-level enemy's HP at party level 25. Normal's band is +1
+-- again (round 101 found the same); its HP and power stay. Grandshelt's enemies sit inside the
+-- band, so only the percentages reach them, and round 159 found those too low at round 158's.
 local SEED_SCALES = {
     [0] = { at = { 95, 100 }, hp = { 85, 100 }, attack = { 85, 100 }, above = 1, bossAt = { 100, 103 }, bossHp = { 100, 105 }, bossPower = { 100, 105 } },
-    [1] = { at = { 100, 103 }, hp = { 95, 115 }, attack = { 95, 115 }, above = 3, bossAt = { 107, 112 }, bossHp = { 110, 115 }, bossPower = { 108, 112 } },
+    [1] = { at = { 100, 103 }, hp = { 95, 115 }, attack = { 95, 115 }, above = 1, bossAt = { 107, 112 }, bossHp = { 110, 115 }, bossPower = { 108, 112 } },
     [2] = { at = { 103, 106 }, hp = { 105, 125 }, attack = { 105, 125 }, above = 3, bossAt = { 110, 115 }, bossHp = { 115, 125 }, bossPower = { 112, 118 } },
 }
 -- Round 77: bosses lose `emptySlotCut` % power for each empty slot of the `slots` in the party.
@@ -4557,7 +4562,9 @@ local SEED_SCALES = {
 -- gap is about 1.5% a counted level. Power now loses `attackTaper` (enemies) or `bossPowerTaper`
 -- of itself for each counted level over `taperFrom`, down to its floor, so the threat stays about
 -- where it is at level 30. In the `scale:` line, power is after the taper.
-local SEED_RAMP = { below = 1, bossRange = 2, rampFrom = 5, rampTo = 25, slots = 4, emptySlotCut = 12,
+-- Round 213: a band's upper offset is at most `floor(counted / abovePer)`, so a level 1 or 2 party
+-- meets enemies and bosses ahead at its own level, not two or three over (Expert's +3, bosses' +2).
+local SEED_RAMP = { below = 1, bossRange = 2, abovePer = 3, rampFrom = 5, rampTo = 25, slots = 4, emptySlotCut = 12,
                     slowFrom = 30, slowRate = 0.75,
                     taperFrom = 30, hpTaper = 0.045, hpFloor = 0.2, bossHpTaper = 0.01, bossHpFloor = 0.5,
                     attackTaper = 0.015, attackFloor = 0.5, bossPowerTaper = 0.01, bossPowerFloor = 0.6 }
@@ -4634,8 +4641,9 @@ local function seedScaleToParty()
     local bossTaper = math.max(SEED_RAMP.bossHpFloor, math.exp(-SEED_RAMP.bossHpTaper * over))
     local bossPowerTaper = math.max(SEED_RAMP.bossPowerFloor, math.exp(-SEED_RAMP.bossPowerTaper * over))
     bossHp, bossPower = math.floor(bossHp * cut * bossTaper + 0.5), math.floor(bossPower * cut * bossPowerTaper + 0.5)
-    local a, b, c = game.LevelBand(counted, SEED_RAMP.below, at, s.above)
-    local ba, bb, bc = game.LevelBand(counted, SEED_RAMP.bossRange, bossAt)
+    local cap = math.floor(counted / SEED_RAMP.abovePer)
+    local a, b, c = game.LevelBand(counted, SEED_RAMP.below, at, math.min(s.above, cap))
+    local ba, bb, bc = game.LevelBand(counted, SEED_RAMP.bossRange, bossAt, math.min(SEED_RAMP.bossRange, cap))
     -- Round 101: MRP is paid as if the band's centre were the (counted) party level. A band under
     -- the party's level would otherwise cut MRP per battle by 12% to 27%, and the grind for
     -- visions would get longer as the fights got easier.

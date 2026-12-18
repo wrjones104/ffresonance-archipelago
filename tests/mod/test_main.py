@@ -2186,15 +2186,15 @@ assert calls() == [], "not before the open world start"
 G.story = 8000
 tick(10)
 # Normal by default. Round 159: Normal is round 158's Expert. Party level 10 is a quarter of the
-# way up the ramp: centre 101% (10), HP 100%, attack 100%, 1 under and 3 over; bosses 108% (11),
-# HP 111%, power 109%, 2 each way. MRP is paid as at level 10: no lift.
-NORMAL_10 = "clamp 9 13 true hp100 atk100 mag100; bosses 9 13 hp111 atk109; MRP +0/+0"
+# way up the ramp: centre 101% (10), HP 100%, attack 100%, 1 each way (round 213: +1, was +3);
+# bosses 108% (11), HP 111%, power 109%, 2 each way. MRP is paid as at level 10: no lift.
+NORMAL_10 = "clamp 9 11 true hp100 atk100 mag100; bosses 9 13 hp111 atk109; MRP +0/+0"
 assert calls() == [NORMAL_10], calls()
 tick(10)
 assert len(calls()) == 1, "once"
 G.partyLv = 30
 tick(10)
-assert calls()[-1] == "clamp 30 34 true hp115 atk115 mag115; bosses 32 36 hp115 atk112; MRP +0/+0", "the top of the ramp: centre 103% (31), HP 115%, attack 115%; bosses 112% (34), HP 115%, power 112%"
+assert calls()[-1] == "clamp 30 32 true hp115 atk115 mag115; bosses 32 36 hp115 atk112; MRP +0/+0", "the top of the ramp: centre 103% (31), HP 115%, attack 115%; bosses 112% (34), HP 115%, power 112%"
 # Round 100: above 30 the bands follow 3 levels for every 4 the party gains. Party level 40 counts
 # as 37.5: enemies centre 39 (103%), bosses 42 (112%). Round 158: past counted level 30 HP tapers,
 # enemies' by 4.5% a level and bosses' by 1%: 7.5 levels over leave enemies 115 x 0.714 = 82%,
@@ -2202,13 +2202,13 @@ assert calls()[-1] == "clamp 30 34 true hp115 atk115 mag115; bosses 32 36 hp115 
 # 115 x 0.894 = 103%, 112 x 0.928 = 104%.
 G.partyLv = 40
 tick(10)
-assert calls()[-1] == "clamp 38 42 true hp82 atk103 mag103; bosses 40 44 hp107 atk104; MRP +0/+0", calls()
+assert calls()[-1] == "clamp 38 40 true hp82 atk103 mag103; bosses 40 44 hp107 atk104; MRP +0/+0", calls()
 # Level 60 counts as 52.5: the final boss (Chaotic Darkness, level 55) meets the party at 59.
 # 22.5 levels over: enemies' HP 115 x 0.363 = 42%, bosses' 115 x 0.799 = 92%; power 115 x 0.714 = 82%,
 # 112 x 0.799 = 89%.
 G.partyLv = 60
 tick(10)
-assert calls()[-1] == "clamp 53 57 true hp42 atk82 mag82; bosses 57 61 hp92 atk89; MRP +0/+0", calls()
+assert calls()[-1] == "clamp 53 55 true hp42 atk82 mag82; bosses 57 61 hp92 atk89; MRP +0/+0", calls()
 L.execute('commands["ffrap_set"]("ffrap_set", {"strength", "casual"})')
 L.execute('commands["ffrap_set"]("ffrap_set", {"bossstrength", "casual"})')
 tick(10)
@@ -2216,19 +2216,30 @@ assert calls()[-1] == "clamp 52 54 true hp36 atk71 mag71; bosses 52 56 hp84; MRP
 L.execute('commands["ffrap_set"]("ffrap_set", {"reset"})')
 G.partyLv = 3
 tick(10)
-NORMAL_3 = "clamp 2 6 true hp95 atk95 mag95; bosses 1 5 hp110 atk108; MRP +0/+0"
-assert calls()[-1] == NORMAL_3, "below the ramp: centre 100% (3), HP 95%, attack 95%, 3 over; bosses 107%, HP 110%, power 108%"
+# Round 213: below counted level 9 a band's top is at most floor(level / 3) over its centre, so
+# bosses go 2 under and 1 over at level 3.
+NORMAL_3 = "clamp 2 4 true hp95 atk95 mag95; bosses 1 4 hp110 atk108; MRP +0/+0"
+assert calls()[-1] == NORMAL_3, "below the ramp: centre 100% (3), HP 95%, attack 95%, 1 over; bosses 107%, HP 110%, power 108%"
 # Round 56: a new strength rescales at once. Round 159: expert is a step over round 158's: centre
 # 103% (3), HP 105%, attack 105%; bosses 110%, HP 115%, power 112%. Casual is round 158's Normal:
 # centre 95% (3), HP 85%, attack 85%, 1 over; bosses 100%, 100%.
 L.execute('commands["ffrap_set"]("ffrap_set", {"strength", "expert"})')
 L.execute('commands["ffrap_set"]("ffrap_set", {"bossstrength", "expert"})')
 tick(10)
-assert calls()[-1] == "clamp 2 6 true hp105 atk105 mag105; bosses 1 5 hp115 atk112; MRP +0/+0", calls()
+assert calls()[-1] == "clamp 2 4 true hp105 atk105 mag105; bosses 1 4 hp115 atk112; MRP +0/+0", calls()
+# Round 213 (Lostii, a level 1 start in Mysidia): the cap keeps Expert's +3 band and the bosses' +2
+# at the party's own level for levels 1 and 2, +2 at 6 to 8, and lets the full band in from 9.
+for level, expected in ((1, "clamp 0 1 true hp105 atk105 mag105; bosses -1 1 hp115 atk112"),
+                        (6, "clamp 5 8 true hp106 atk106 mag106; bosses 5 9 hp116 atk112"),
+                        (9, "clamp 8 12 true hp109 atk109 mag109; bosses 8 12 hp117 atk113")):
+    G.partyLv = level
+    tick(10)
+    assert calls()[-1] == expected + "; MRP +0/+0", (level, calls()[-1])
+G.partyLv = 3
 L.execute('commands["ffrap_set"]("ffrap_set", {"strength", "casual"})')
 L.execute('commands["ffrap_set"]("ffrap_set", {"bossstrength", "casual"})')
 tick(10)
-assert calls()[-1] == "clamp 2 4 true hp85 atk85 mag85; bosses 1 5 hp100; MRP +0/+0", calls()
+assert calls()[-1] == "clamp 2 4 true hp85 atk85 mag85; bosses 1 4 hp100; MRP +0/+0", calls()
 L.execute('commands["ffrap_set"]("ffrap_set", {"reset"})')
 tick(10)
 assert calls()[-1] == NORMAL_3, "back to normal"
@@ -2238,12 +2249,12 @@ SET = lambda *a: L.execute('commands["ffrap_set"]("ffrap_set", {%s})' % ", ".joi
 SET("strength", "expert")
 SET("bossstrength", "normal")
 tick(10)
-assert calls()[-1] == "clamp 2 6 true hp105 atk105 mag105; bosses 1 5 hp110 atk108; MRP +0/+0", calls()
+assert calls()[-1] == "clamp 2 4 true hp105 atk105 mag105; bosses 1 4 hp110 atk108; MRP +0/+0", calls()
 # A player who has only ever set the one strength (before idea 56) keeps it for bosses too
 SET("reset")
 SET("strength", "expert")
 tick(10)
-assert calls()[-1] == "clamp 2 6 true hp105 atk105 mag105; bosses 1 5 hp115 atk112; MRP +0/+0", calls()
+assert calls()[-1] == "clamp 2 4 true hp105 atk105 mag105; bosses 1 4 hp115 atk112; MRP +0/+0", calls()
 SET("reset")
 L.execute(CAPTURE)
 SET("bossscaling", "off")
@@ -2264,7 +2275,7 @@ SET("reset")
 tick(10)
 assert calls()[-1] == NORMAL_3, calls()
 # Custom: each slider is its pair's level-25 end. At party level 30, enemies at 100% (30), HP and
-# power 100%, 3 over as Normal's band; bosses at 110% (33), HP 120% and power 90% (round 128: HP and
+# power 100%, 1 over as Normal's band; bosses at 110% (33), HP 120% and power 90% (round 128: HP and
 # power apart, as enemies').
 L.execute(CAPTURE)
 G.partyLv = 30
@@ -2272,7 +2283,7 @@ for key, value in (("custom", "on"), ("elevel", "100"), ("ehp", "100"), ("eatk",
                    ("bhp", "120"), ("bpower", "90")):
     SET(key, value)
 tick(10)
-assert calls()[-1] == "clamp 29 33 true hp100 atk100 mag100; bosses 31 35 hp120 atk90; MRP +0/+0", calls()
+assert calls()[-1] == "clamp 29 31 true hp100 atk100 mag100; bosses 31 35 hp120 atk90; MRP +0/+0", calls()
 assert any("strength custom 100/100/100/110/120/90:" in l for l in L.eval("logged").values()), "the scale line names the curve"
 assert "bosses centre 33 (110%), HP 120%, power 90%" in scale_line(), scale_line()
 # Round 126: the option save gives a slider back as 95.0; the line still reads whole numbers
@@ -2285,7 +2296,7 @@ G.menuValues = None
 # power 90 x 108/112 = 87%.
 G.partyLv = 3
 tick(10)
-assert calls()[-1] == "clamp 2 6 true hp83 atk83 mag83; bosses 1 5 hp115 atk87; MRP +0/+0", calls()
+assert calls()[-1] == "clamp 2 4 true hp83 atk83 mag83; bosses 1 4 hp115 atk87; MRP +0/+0", calls()
 SET("elevel", "500")
 assert any("elevel 120%" in l for l in L.eval("logged").values()), "a slider is held to its range"
 # Round 128: a Custom boss power set before Boss HP had its own slider keeps the bosses' HP too
@@ -2301,10 +2312,10 @@ assert calls()[-1] == NORMAL_3, calls()
 # power 108% x 76%.
 G.party = L.table_from([1001, 1002])
 tick(10)
-assert calls()[-1] == "clamp 2 6 true hp95 atk95 mag95; bosses 1 5 hp84 atk82; MRP +0/+0", calls()
+assert calls()[-1] == "clamp 2 4 true hp95 atk95 mag95; bosses 1 4 hp84 atk82; MRP +0/+0", calls()
 G.party = L.table_from([1001])
 tick(10)
-assert calls()[-1] == "clamp 2 6 true hp95 atk95 mag95; bosses 1 5 hp70 atk69; MRP +0/+0", "one in the party: x 64%"
+assert calls()[-1] == "clamp 2 4 true hp95 atk95 mag95; bosses 1 4 hp70 atk69; MRP +0/+0", "one in the party: x 64%"
 n = len(calls())
 tick(10)
 assert len(calls()) == n, "no rescale while nothing changes"
