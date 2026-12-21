@@ -32,7 +32,7 @@ Things to know, some still in progress:
 - With skills shuffled, the Level Up window after a battle lists what each skill check holds, with the Archipelago logo, in place of the skill's name.
 - The default yaml (since round 166) starts you on foot on a random continent with two random party members, and makes the Airship an item. The tower needs 14 visions, and story bosses are priority locations.
 - `starting_gil` sets the gil a new Archipelago game starts with: 5,000 by default, where the game gives you 1,000.
-- `shopsanity` turns every open shop slot into a location. Each slot's price is picked between `shop_price_min` and `shop_price_max` (500 to 5,000 gil by default). With `restock_shop` off, a slot you've bought from never sells its own item again.
+- `shopsanity` turns every open shop slot into a location. Each slot's price is picked between `shop_price_min` and `shop_price_max` (500 to 3,000 gil by default). With `restock_shop` off, a slot you've bought from never sells its own item again.
 - `arena_ranks` makes the Arena's ranks locations, `include_chamber_of_arms` adds up to eleven Chamber of Arms fights, and `include_merchant_ships` adds the merchant ships' sales. The first two Arena ranks are on by default (since round 166); the other two options are off. A ship's sale still costs its gil.
 
 ## Installing a release

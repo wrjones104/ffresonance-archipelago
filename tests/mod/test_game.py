@@ -2419,6 +2419,56 @@ added, removed = L.execute(f"return G.SyncPartySkills({MIXED}, {CUTOFF}, true)")
 assert len(added) == 0 and len(removed) == 0, "each once"
 assert "400350 Blade Dance" in L.eval(f"G.SkillLists({FINA})") and "1334 En Garde" in L.eval(f"G.SkillLists({FINA})")
 L.execute("G.SkillName = savedSkillName")
+# Round 215 (the user): En Garde showed nowhere. The equipment menu's Skill List shows it after
+# Fina's actives under her first command (Skills), redrawn on the fast tick, never from the hook.
+SKILLS_COMMAND, SUMMON_COMMAND = 1, 6
+L.execute(f"""
+function spArray(list)
+  return setmetatable({{ ForEach = function(self, f)
+    for i, e in ipairs(list) do f(i, {{ get = function() return e end }}) end end }},
+    {{ __index = function(_, i) return list[i] end, __len = function() return #list end }})
+end
+spHooks, spCalls, spMarks = {{}}, {{}}, {{}}
+spPanel = {{ UnitId = {FINA}, CommandId = {SKILLS_COMMAND}, CommandIdList = spArray({{ {SKILLS_COMMAND}, {SUMMON_COMMAND} }}),
+            ActionIdList = spArray({{ {CURE} }}) }}
+spList = {{ VM_UnitSkillPanel = spPanel,
+  IsValid = function() return true end, HasAnyInternalFlags = function() return false end,
+  HasAnyFlags = function() return false end,
+  GetFullName = function() return "WBP_UnitSkillPanel_ActionList_C /Engine/Transient.Menu.WidgetTree.SkillList" end }}
+spPath = G.PathOf(spList)
+function spGameCall(ids)
+  for _, fn in pairs(spHooks) do fn({{ get = function() return spList end }}, {{ get = function() return spArray(ids) end }}) end
+end
+function spList:SetActionIdList(ids)
+  spCalls[#spCalls + 1] = ids
+  spGameCall(ids)
+end
+spSaved = {{ StaticFindObject, RegisterHook, G.LoadObject }}
+StaticFindObject = function(p) return p == spPath and spList or nil end
+RegisterHook = function(p, fn) spHooks[p] = fn end
+G.LoadObject = function() return {{}} end
+function spMark(step) spMarks[#spMarks + 1] = step end
+""")
+assert L.eval("G.SkillPanelHook(spMark)") is True and L.eval("G.SkillPanelHook(spMark)") is None, "registered once"
+L.execute(f"spGameCall({{ {CURE} }})")
+assert L.eval("G.SKILL_PANEL.pending") is None, "off the seed's save: left alone"
+L.execute(f"G.SKILL_PANEL.on = true spGameCall({{ {CURE} }})")
+assert L.eval("G.SKILL_PANEL.pending == spPath") and L.eval("#spCalls") == 0
+assert L.eval("G.SkillPanelFill(spMark)") == "skill list: Fina shows 1 passives"
+assert list(L.eval("spCalls[1]").values()) == [CURE, EN_GARDE], "the passives after the actives"
+assert L.eval("G.SKILL_PANEL.pending") is None, "the list with En Garde is not marked again"
+assert L.eval("G.SkillPanelFill(spMark)") is None and L.eval("#spCalls") == 1
+L.execute(f"spGameCall({{ {CURE} }})")
+assert L.eval("G.SkillPanelFill(spMark)") is None and L.eval("#spCalls") == 2, "drawn again, logged once"
+L.execute(f"spPanel.CommandId = {SUMMON_COMMAND} spGameCall({{}})")
+assert L.eval("G.SKILL_PANEL.pending") is None, "no passives under another command"
+L.execute(f"spPanel.CommandId = {SKILLS_COMMAND} spList.VM_UnitSkillPanel.ActionIdList = spArray({{}}) spGameCall({{}})")
+assert L.eval("G.SkillPanelFill(spMark)") is None and list(L.eval("spCalls[3]").values()) == [EN_GARDE], "a member with only passives"
+assert "skill list" in list(L.eval("spMarks").values()), "each step is marked for ap_trace.txt"
+L.execute("""
+StaticFindObject, RegisterHook, G.LoadObject = spSaved[1], spSaved[2], spSaved[3]
+G.SKILL_PANEL.on, G.SKILL_PANEL.hooked = false, false
+""")
 
 reached = list(L.eval(f"G.SkillsReached({CUTOFF})").values())
 assert reached == [f"skill:{FINA}:{CURE}", f"skill:{FINA}:{SHINING_ARROW}"], reached

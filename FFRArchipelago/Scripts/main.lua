@@ -4754,6 +4754,12 @@ seedExtrasTick = function()
             if not okLearn then log("skills: " .. tostring(learned)) end
             state.sendReached("skills")
         end
+        -- Round 215 (the user): a learned passive shows in the Skills list (game.SKILL_PANEL).
+        game.SKILL_PANEL.on = seedSave and true or false
+        if seedSave and game.OnField() then
+            local okHook, hooked = pcall(game.SkillPanelHook, state.mark)
+            if okHook and hooked then log("skill list: SetActionIdList hook registered") end
+        end
         local okSkills, added = false, {}
         if seedSave then okSkills, added = pcall(game.GrantStoryAbilities, cutoff) end
         -- Round 137 (the user): the log only, not the item feed.
@@ -5834,6 +5840,12 @@ local function fastTick()
         state.bossSpriteLine = line
     end
     state.talkColoursFast()
+    if game.SKILL_PANEL.pending then
+        state.mark("fast: skill list")
+        local okFill, line = pcall(game.SkillPanelFill, state.mark)
+        if not okFill then line = "skill list: failed: " .. tostring(line) end
+        if line then log(line) end
+    end
     if (seedCfg.awaken or 0) >= 1 then
         state.mark("fast: moogle")
         pcall(state.moogleFast)

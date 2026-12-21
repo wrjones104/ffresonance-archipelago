@@ -1156,12 +1156,12 @@ class TestShopPrices(FFResonanceTestBase):
 
 
 class TestShopPriceDefaults(FFResonanceTestBase):
-    """Rounds 164, 165 and 168 (the user): 500 to 5,000 gil unless the yaml says otherwise."""
+    """Rounds 164, 165, 168 and 215 (the user): 500 to 3,000 gil unless the yaml says otherwise."""
     options = {"shopsanity": True}
 
     def test_prices_in_the_default_range(self) -> None:
         prices = self.world.fill_slot_data()["shop_prices"].values()
-        self.assertTrue(all(500 <= price <= 5000 for price in prices))
+        self.assertTrue(all(500 <= price <= 3000 for price in prices))
 
 
 class TestBossesNotPriority(FFResonanceTestBase):

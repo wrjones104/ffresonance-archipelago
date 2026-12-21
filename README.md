@@ -47,7 +47,7 @@ The template yaml explains every option. The rest, in short:
 | `start_with_chocobo` | on | Start with the Chocobo. |
 | `starting_gil` | 5000 | The gil a new Archipelago game starts with. |
 | `shopsanity` | off | About 430 shop slots in towns, on the airship and at the Colosseum become checks. Each slot names its Archipelago item. The Colosseum's slots need Proofs of Victory from the Arena. Logic doesn't count gil. |
-| `shop_price_min`, `shop_price_max` | 500, 5000 | The price range for shopsanity slots. |
+| `shop_price_min`, `shop_price_max` | 500, 3000 | The price range for shopsanity slots. |
 | `restock_shop` | on | A bought slot sells its own item again. When off, the slot stays empty, and logic counts that gear only once you've received it. |
 | `arena_ranks` | 2 | How many Arena ranks (0 to 4) are checks: each rank's first clear and its five first-time battle rewards. |
 | `include_chamber_of_arms` | off | Up to eleven Chamber of Arms fights become checks. Their base weapons become progression items. |

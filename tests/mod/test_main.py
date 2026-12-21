@@ -148,6 +148,8 @@ function G.SummonPopupClose(say)
   return "summon pop-up for " .. esper .. " closed (a dialog still open: false)"
 end
 G.QUEST_TRACKER = { was = {}, on = false, hooked = false }
+G.SKILL_PANEL = { on = false, hooked = false }
+function G.SkillPanelHook() G.SKILL_PANEL.hooked = true return true end
 G.CHARA_TROPHY = { values = {} }
 function G.CharaTrophyHold(on, load)
   G.trophyCalls = (G.trophyCalls or 0) + 1
@@ -4834,3 +4836,8 @@ assert len(deaths()) == 1, "off: nothing sent"
 assert any("deathlink: off" in m for m in logged()), logged()
 L.execute("G.battleParty = nil")
 print("deathlink: ok")
+
+# Round 215 (the user): on the seed's save, the skills tick registers the Skill List hook that shows
+# a character's learned passives (game.lua's G.SKILL_PANEL).
+assert L.eval("G.SKILL_PANEL.on") is True and L.eval("G.SKILL_PANEL.hooked") is True
+print("skill list: ok")

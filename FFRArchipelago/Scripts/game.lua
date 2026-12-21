@@ -6699,6 +6699,93 @@ function G.SetUnitSkill(unit, skill, give)
     return changed
 end
 
+-- Round 215 (the user): a passive that mixed chaos dealt to a member is on the member's
+-- passiveSkillIdList, and no screen showed it. The equipment menu's Skill List is filled by its
+-- Blueprint SetActionIdList from the ids of the picked command's skills, and each entry looks its
+-- skill up by id whatever its kind (the Resonance panel shows a master skill the same way). For the
+-- member's first command (Skills), the hook marks the list when the member has a passive it does not
+-- show, and the fast tick calls SetActionIdList again with the passives after the actives. That call
+-- is not made from the hook: it would run the hooked function again under UE4SS's Lua lock.
+G.SKILL_PANEL = {
+    CLASS = "/Game/UI/Common/Info/Unit/Skill/Widget/WBP_UnitSkillPanel_ActionList.WBP_UnitSkillPanel_ActionList_C",
+    on = false,
+    hooked = false,
+    pending = nil,      -- the marked list's path
+    logged = {},        -- a member's unit id: the line last logged for it
+}
+
+function G.UnitPassives(unit)
+    local sd = G.SaveData()
+    local entry = sd and UnitEntry(sd, unit)
+    local ids = {}
+    if not entry then return ids end
+    pcall(function()
+        local list = entry.passiveSkillIdList
+        for i = 1, #list do
+            local id = Int(list[i])
+            if id and id > 0 then ids[#ids + 1] = id end
+        end
+    end)
+    return ids
+end
+
+-- The ids the list should show: `shown` (an array of ids), then the member's passives not in it. Nil when the list's view
+-- model (`panel`) is on another command than the member's first, or nothing is missing.
+function G.SkillListWithPassives(panel, shown)
+    local commands, command, unit = panel.CommandIdList, Int(panel.CommandId), Int(panel.UnitId)
+    if #commands < 1 or Int(commands[1]) ~= command then return nil end
+    local have, full, added = {}, {}, 0
+    for i = 1, #shown do
+        local id = Int(shown[i])
+        have[id] = true
+        full[#full + 1] = id
+    end
+    for _, id in ipairs(G.UnitPassives(unit)) do
+        if not have[id] then
+            full[#full + 1] = id
+            added = added + 1
+        end
+    end
+    return added > 0 and full or nil, unit, added
+end
+
+-- Registers the hook once, loading the list's class. Run on a tick, never from a hook.
+function G.SkillPanelHook(mark)
+    local P = G.SKILL_PANEL
+    if P.hooked or not G.LoadObject(P.CLASS) then return nil end
+    P.hooked = pcall(RegisterHook, P.CLASS .. ":SetActionIdList", function(self, inList)
+        if not P.on then return end
+        mark("skill list")
+        G.inScriptHook = true
+        pcall(function()
+            local list = self:get()
+            if G.SkillListWithPassives(list.VM_UnitSkillPanel, inList:get()) then P.pending = G.PathOf(list) end
+        end)
+        G.inScriptHook = false
+        mark("skill list done")
+    end)
+    return P.hooked or nil
+end
+
+-- On the fast tick: shows the marked list's member's passives after the game's own ids. Returns a line
+-- for the log the first time a member's list changes, else nil.
+function G.SkillPanelFill(mark)
+    local P = G.SKILL_PANEL
+    local path = P.pending
+    P.pending = nil
+    local list = path and Find(path)
+    if not (list and Alive(list)) then return nil end
+    local panel = list.VM_UnitSkillPanel
+    local full, unit, added = G.SkillListWithPassives(panel, panel.ActionIdList)
+    if not full then return nil end
+    mark("skill list: SetActionIdList with " .. added .. " passives")
+    list:SetActionIdList(full)
+    local line = "skill list: " .. (UNIT_NAMES[unit] or unit) .. " shows " .. added .. " passives"
+    if P.logged[unit] == line then return nil end
+    P.logged[unit] = line
+    return line
+end
+
 -- Guard the moogle's Vision Enhancement shopkeeper talk rows: when no vision is owned, convert the
 -- three Blueprint rows to empty Sequence rows (no-ops) so the player cannot enter and get stuck.
 -- Writes only on state change; pass `force` after save loads in case tables reloaded. `guard` false

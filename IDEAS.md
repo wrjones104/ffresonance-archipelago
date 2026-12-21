@@ -245,6 +245,11 @@ More on synchro (2026-12-15, off-line, after round 204). The game calls the leve
 - `tools/gen_poptracker.py` (idea 47) reads `SKILL_CAPS` too, so the pack's logic knows what a Vision skill dealt to a character does.
 - 80 seeds over four sets of options kept every rule, and the 40 that were filled can all be won. About 3 in 10 of the members' skills are passives.
 
+**Round 215 (mod build 9f8071e0): learned passives in the Skills list (the user, 2026-12-21). To test.** The user's Archwitch Fina had HP +20% from mixed chaos, and no menu showed it.
+- The equipment menu's Skill List (`WBP_UnitSkillPanel_ActionList`) is filled by its Blueprint `SetActionIdList`, from the ids of the command picked on the left. Each entry (`WBP_ActionEntryBase`) looks its skill up by id with `FindActionData`, whatever its kind: the Resonance panel shows a master skill the same way. Passive rows have the same name, icon and description fields as active ones.
+- `G.SKILL_PANEL`: a hook on `SetActionIdList` marks the list when it is on the member's first command (Skills) and the member has a passive it does not show. The fast tick calls `SetActionIdList` again with the passives after the actives. The call is not made from the hook, as it would run the hooked function again under UE4SS's Lua lock.
+- Not known until it is tried: whether UE4SS turns the Lua table into the function's int array on both v3 and v4, and what the tooltip shows for a passive. A failed call is logged (`skill list: failed`).
+
 **Round 209 (mod build 4df92025): the awakening checks in the Awakening Level tab (the user's yes). Passed (2026-12-15).**
 - The star row above each level's skills (`WBP_VisionStatus_AwakeningLevel`, 500 by 50) has only its stars, 130 wide on the left. The check's item goes beside them, so the list has no more rows than before.
 - `awakening.Stars` draws it on the fast tick with the stars (`CheckLine`), so no hook is needed. `G.ShrinkToFit` puts the line in a ScaleBox, as the game does for its shop names.

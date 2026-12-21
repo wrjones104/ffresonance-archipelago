@@ -2,11 +2,23 @@
 
 Only open items that still need to be tested in game live here. Once tested, record the results in [docs/playtesting_archive.md](playtesting_archive.md) and remove completed items from this file. Automated suite tests are documented in [tests/README.md](../tests/README.md).
 
-Current builds: mod and world `1.1.5` (mod build `c54901ff`, apworld build `67e92685`), on the game as updated on 2026-12-10. The last release is v1.1.4 (tester pre-release, tag `1.1.4`, from 89ca35d, 2026-12-18: mod build `d2b7c333`, apworld build `67e92685`).
+Current builds: mod and world `1.1.5` (mod build `9f8071e0`, apworld build `6f668ecc`), on the game as updated on 2026-12-10. The last release is v1.1.4 (tester pre-release, tag `1.1.4`, from 89ca35d, 2026-12-18: mod build `d2b7c333`, apworld build `67e92685`).
 
 Install: copy `Scripts`, `Assets` and the apworld from `dist`. Send the `[FFRAP]` lines of `UE4SS.log`. If the game crashes, send `Mods/FFRArchipelago/ap_trace.txt`, the crash folder, and the log before starting the game again.
 
 ## Open
+
+### Round 215: learned passives in the Skills list, and shop prices up to 3,000
+
+Copy `Scripts` and the apworld. The first checks need a `mixed_skill_chaos` seed where a character has received a passive (such as "Archwitch Fina: HP +20%"). An existing seed works for them. The last one needs a new seed.
+
+- [ ] The log shows mod `1.1.5` (build `9f8071e0`), the client apworld build `6f668ecc`, and the line `skill list: SetActionIdList hook registered` once you are on the field.
+- [ ] Open Equipment & Abilities on that character and point at **Skills** on the left. The Skill List shows the passive after the active skills, with its name and icon. The log says `skill list: <name> shows 1 passives`.
+- [ ] Move to the other categories (the Vision, Limit Bursts, Summon Esper) and back. The passive shows only under Skills.
+- [ ] Move onto the passive in the Skill List. Say what the tooltip shows, and whether anything looks wrong.
+- [ ] A character with no passive has the same list as before.
+- [ ] If the game crashes or freezes in that menu, send `ap_trace.txt`: its last line names the step. If the passive is missing, send the `skill list:` lines.
+- [ ] A new seed with shopsanity and no `shop_price_max` in the yaml: no shop slot costs more than 3,000 gil.
 
 ### Round 214: shops and the Arena in another language
 
