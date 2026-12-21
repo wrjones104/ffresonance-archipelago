@@ -2382,6 +2382,63 @@ assert re.search(r"; bosses \d+ \d+ hp115 atk116; MRP", calls()[-1]), calls()
 SET("reset")
 tick(10)
 assert calls()[-1] == NORMAL_3, calls()
+# Round 216 (the user): one level cap for enemies and bosses. Each kind is scaled for the party level
+# at which its centre reaches the cap, so level, HP, power and MRP all stop there. On Normal with a
+# cap of 40 that is party level 42 for enemies (counted 39, 103%) and 38 for bosses (counted 36, 112%).
+CAPPED_40 = "clamp 39 40 true hp77 atk100 mag100; bosses 38 40 hp108 atk105; MRP +0/+0"
+G.partyLv = 60
+SET("levelcap", "40")
+L.execute(CAPTURE)
+tick(10)
+assert calls()[-1] == CAPPED_40, calls()
+assert "strength normal, level cap 40:" in scale_line() and "held since party level 42" in scale_line() \
+    and "held since party level 38" in scale_line() and "MRP as level 39 (bosses 36)" in scale_line(), scale_line()
+n = len(calls())
+G.partyLv = 99
+tick(10)
+assert len(calls()) == n + 1 and calls()[-1] == CAPPED_40, "a stronger party meets the same enemies"
+G.partyLv = 30
+tick(10)
+assert calls()[-1] == "clamp 30 32 true hp115 atk115 mag115; bosses 32 36 hp115 atk112; MRP +0/+0", "under the cap nothing changes"
+assert "held since" not in scale_line(), scale_line()
+# A band's top stops at the cap before its centre does
+SET("levelcap", "33")
+tick(10)
+assert calls()[-1].startswith("clamp 30 32 true hp115") and "bosses 31 33 hp115" in calls()[-1], calls()
+# Changed at any time, from the page's slider too (the option save gives a float)
+G.partyLv = 60
+G.menuValues = L.eval("{ levelcap = 40.0 }")
+tick(10)
+assert calls()[-1] == CAPPED_40, calls()
+G.menuValues = None
+# With Custom: enemies at 80% reach a cap of 25 at party level 31, and MRP stays that level's
+SET("custom", "on")
+SET("elevel", "80")
+SET("levelcap", "25")
+G.partyLv = 99
+tick(10)
+assert calls()[-1].startswith("clamp 24 25 true") and "; MRP +6/" in calls()[-1], calls()
+# A kind switched off keeps the game's levels whatever the cap; with both off nothing is scaled
+SET("reset")
+SET("levelcap", "40")
+G.partyLv = 60
+SET("scaling", "off")
+tick(10)
+assert calls()[-1] == CAPPED_40 + "; enemies off", calls()
+SET("bossscaling", "off")
+tick(10)
+n = len(calls())
+assert calls()[-1].startswith("off "), calls()
+SET("levelcap", "30")
+tick(10)
+assert len(calls()) == n, "the cap does nothing with scaling off"
+for asked, held in (("10", "levelcap 25"), ("120", "levelcap 99")):
+    SET("levelcap", asked)
+    assert any(l.rstrip().endswith(held) for l in L.eval("logged").values()), "held to 25 to 99, and not a percentage"
+SET("reset")
+G.partyLv = 3
+tick(10)
+assert calls()[-1] == NORMAL_3, "99 by default: no cap"
 # Round 77: bosses lose 12% power for each empty slot of four. Two in the party: HP 110% x 76%,
 # power 108% x 76%. Round 213: enemies lose 6% a slot: 95% x 88% = 84%.
 G.party = L.table_from([1001, 1002])
@@ -3964,6 +4021,8 @@ assert scaling_line(("custom", "on")) == "Scaling: on for enemies and bosses (Cu
 assert scaling_line(("bossscaling", "off"), ("strength", "expert")) == \
     "Scaling: on for enemies, off for bosses (Expert)"
 assert scaling_line(("scaling", "off")) == "Scaling: off for enemies, on for bosses (Normal)"
+assert scaling_line(("levelcap", "40")) == "Scaling: on for enemies and bosses (Normal, level cap 40)"
+assert scaling_line(("levelcap", "40"), ("scaling", "off"), ("bossscaling", "off")) == "Scaling: off for enemies and bosses"
 assert scaling_line(("scaling", "off"), ("bossscaling", "off")) == "Scaling: off for enemies and bosses"
 # Round 164 (idea 68): the scene skip's line follows its setting
 L.execute('commands["ffrap_set"]("ffrap_set", {"fastskip", "off"})')
@@ -4841,3 +4900,40 @@ print("deathlink: ok")
 # a character's learned passives (game.lua's G.SKILL_PANEL).
 assert L.eval("G.SKILL_PANEL.on") is True and L.eval("G.SKILL_PANEL.hooked") is True
 print("skill list: ok")
+
+# Round 216 (a tester's Lazarov was marked won with no fight): a boss's check says where the player
+# was and when the last battle was won, and an error in the extras pass is logged, once.
+LAZAROV, LAZAROV_FLAG, BALCONY = 9029, 1263, 5100
+inbox("seed\tS216:0:1\ncfg\topenworld\t1\ncfg\tbosses\t1\n", "w")
+L, G = boot5("SD_BOSSLOG", "0", {})
+L.globals().G = G
+L.execute(SCALE_STUB)
+L.execute(CAPTURE)
+L.execute("wonFlags = {}; function G.GetFlag(f) return wonFlags[f] == true end; function G.HeldCount() return 1 end")
+L.execute(f"G.BOSSES = {{ {{ group = {LAZAROV}, flag = {LAZAROV_FLAG} }}, {{ group = 9027, flag = 1255 }} }}")
+G.story, G.chests, G.map = 8000, L.table(), BALCONY
+tick(30)
+boss_lines = lambda group: [l for l in L.eval("logged").values() if f"check boss:{group}" in l]
+L.execute(f"wonFlags[{LAZAROV_FLAG}] = true")
+tick(10)
+assert len(boss_lines(LAZAROV)) == 1 and f"(map {BALCONY}, no battle won since the game started, boss rows for map nil)" \
+    in boss_lines(LAZAROV)[0], boss_lines(LAZAROV)
+# The last win counts with scaling off too
+L.execute('commands["ffrap_set"]("ffrap_set", {"scaling", "off"})')
+L.execute('commands["ffrap_set"]("ffrap_set", {"bossscaling", "off"})')
+tick(10)
+G.onField = False
+tick(4)
+G.wins = G.wins + 1
+G.onField = True
+tick(1)
+L.execute("wonFlags[1255] = true")
+tick(10)
+assert len(boss_lines(9027)) == 1 and re.search(rf"last battle won \d+ s ago on map {BALCONY}", boss_lines(9027)[0]), boss_lines(9027)
+extras_lines = lambda: [l for l in L.eval("logged").values() if "extras: failed at" in l]
+assert extras_lines() == [], extras_lines()
+L.execute("function G.DungeonFastTravel() error('no travel table') end")
+tick(20)
+assert len(extras_lines()) == 1 and 'failed at "extras: travel"' in extras_lines()[0] and "no travel table" in extras_lines()[0], \
+    extras_lines()
+print("boss check log: ok")

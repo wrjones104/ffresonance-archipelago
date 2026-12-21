@@ -1437,12 +1437,12 @@ class TestDefaultOptions(FFResonanceTestBase, real_defaults=True):
         self.assertEqual(Goal.default, Goal.option_final_boss)
         self.assertEqual(TabletShardsRequired.default, 50)
 
-    def test_the_final_boss_needs_34_fragments_by_default(self) -> None:
-        """Round 151 (the user): 34 Crystal Fragments, which a default seed's bosses all give, so the
-        number is not lowered."""
-        self.assertEqual(FinalBossFragments.default, 34)
-        self.assertGreaterEqual(len(chosen_bosses(self.world)), 34)
-        self.assertEqual(self.world.fill_slot_data()["final_boss_fragments"], 34)
+    def test_the_final_boss_needs_25_fragments_by_default(self) -> None:
+        """Round 216 (the user; 34 since round 151): 25 Crystal Fragments, which a default seed's
+        bosses all give, so the number is not lowered."""
+        self.assertEqual(FinalBossFragments.default, 25)
+        self.assertGreaterEqual(len(chosen_bosses(self.world)), 25)
+        self.assertEqual(self.world.fill_slot_data()["final_boss_fragments"], 25)
 
     def test_enemy_scaling_is_not_a_yaml_option(self) -> None:
         self.assertFalse([k for k in self.world.fill_slot_data() if k.startswith("enemy_")])

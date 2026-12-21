@@ -58,7 +58,7 @@ class FinalBossFragments(Range):
     display_name = "Final Boss Fragments"
     range_start = 0
     range_end = FRAGMENT_BOSSES
-    default = 34
+    default = 25
 
 
 class StartingContinent(Choice):

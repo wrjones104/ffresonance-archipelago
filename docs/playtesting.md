@@ -2,17 +2,33 @@
 
 Only open items that still need to be tested in game live here. Once tested, record the results in [docs/playtesting_archive.md](playtesting_archive.md) and remove completed items from this file. Automated suite tests are documented in [tests/README.md](../tests/README.md).
 
-Current builds: mod and world `1.1.5` (mod build `9f8071e0`, apworld build `6f668ecc`), on the game as updated on 2026-12-10. The last release is v1.1.4 (tester pre-release, tag `1.1.4`, from 89ca35d, 2026-12-18: mod build `d2b7c333`, apworld build `67e92685`).
+Current builds: mod and world `1.1.5` (mod build `21b49d32`, apworld build `f1ee6044`), on the game as updated on 2026-12-10. The last release is v1.1.4 (tester pre-release, tag `1.1.4`, from 89ca35d, 2026-12-18: mod build `d2b7c333`, apworld build `67e92685`).
 
 Install: copy `Scripts`, `Assets` and the apworld from `dist`. Send the `[FFRAP]` lines of `UE4SS.log`. If the game crashes, send `Mods/FFRArchipelago/ap_trace.txt`, the crash folder, and the log before starting the game again.
 
 ## Open
 
+### Round 216: a scaling level cap, 25 fragments, and more in the log
+
+Copy `Scripts` and the apworld. The level cap and the log lines work on an existing seed. The fragments check needs a new seed.
+
+- [ ] The log shows mod `1.1.5` (build `21b49d32`) and the client apworld build `f1ee6044`.
+- [ ] Archipelago, Settings tab: **AP: Scaling level cap** is there, from 25 to 99, and starts at 99. It stays there with **AP: Custom scaling** on and off.
+- [ ] Set it well under your party's level and go back to the field. The `scale:` line names the cap and says `held since party level N`, and no enemy or boss is over the cap. The Seed tab names the cap too.
+- [ ] Raise it again. The next `scale:` line has the higher levels.
+- [ ] Gain a level while over the cap. Enemies' levels, HP and power stay the same in the `scale:` line.
+- [ ] Turn enemy and boss scaling off with a cap set. Enemies have the game's own levels.
+- [ ] Say how the EXP, gil and MRP feel once you are past the cap: they stop growing with the levels.
+- [ ] Beat any boss. Its `check boss:` line says the map, `a battle just won` or how long ago the last one was, and `boss rows for map N`.
+- [ ] Any `extras: failed at` line is a bug. Send the log.
+- [ ] A new seed with no `final_boss_fragments` in its yaml: the Seed tab asks for 25 fragments.
+- [ ] Zoldaad Castle's balcony, before Lazarov is beaten: he stands there and the fight starts. If he is missing, send that session's log and the log of the session where the server says "Zoldaad Castle: Lazarov" was sent.
+
 ### Round 215: learned passives in the Skills list, and shop prices up to 3,000
 
 Copy `Scripts` and the apworld. The first checks need a `mixed_skill_chaos` seed where a character has received a passive (such as "Archwitch Fina: HP +20%"). An existing seed works for them. The last one needs a new seed.
 
-- [ ] The log shows mod `1.1.5` (build `9f8071e0`), the client apworld build `6f668ecc`, and the line `skill list: SetActionIdList hook registered` once you are on the field.
+- [ ] The log shows the line `skill list: SetActionIdList hook registered` once you are on the field.
 - [ ] Open Equipment & Abilities on that character and point at **Skills** on the left. The Skill List shows the passive after the active skills, with its name and icon. The log says `skill list: <name> shows 1 passives`.
 - [ ] Move to the other categories (the Vision, Limit Bursts, Summon Esper) and back. The passive shows only under Skills.
 - [ ] Move onto the passive in the Skill List. Say what the tooltip shows, and whether anything looks wrong.

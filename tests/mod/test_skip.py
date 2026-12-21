@@ -1032,10 +1032,10 @@ prevFFOseed = FindFirstOf
 function FindFirstOf(c) if c == "CPP_MuchaOptionSaveData" then return seedSave end return prevFFOseed(c) end""")
 ok, detail, added = L.execute("return G.AddOptionRows(say, { exp = 4, encounters = false, encounterrate = 9, strength = 2 })")
 # Ideas 49 and 56: with Custom scaling off, the page has the two strengths and not the sliders.
-# Round 126: all the rows (17 since round 160's instant skip) are in the table, the sliders hidden by their ShowType (TitleOnly), so a
+# Round 126: all the rows (18 since round 216's level cap) are in the table, the sliders hidden by their ShowType (TitleOnly), so a
 # flip of Custom adds or removes no row under the open list. Every row's save entry is seeded
 # (the Gil one was there).
-ALL_ROWS = 17
+ALL_ROWS = 18
 SHOW_ALL, SHOW_TITLE = 0, 1
 show_type = lambda row: lua(f"optRows.{row}.ShowCommandData.ShowType")
 assert added == ALL_ROWS, added
@@ -1052,6 +1052,9 @@ assert lua(tag("FFRAP_EnemyLevel") + ".Value") == 103 and lua(tag("FFRAP_EnemyLe
 assert show_type("FFRAP_EnemyLevel") == SHOW_TITLE and show_type("FFRAP_BossPower") == SHOW_TITLE, "the sliders hidden"
 assert show_type("FFRAP_BossStrength") == SHOW_ALL and show_type("FFRAP_CustomScaling") == SHOW_ALL
 assert lua("G.optionRowsCustom") is False
+# Round 216: the level cap shows with the strengths and with Custom, from 25 to 99 (no cap)
+assert show_type("FFRAP_LevelCap") == SHOW_ALL and lua(tag("FFRAP_LevelCap") + ".Value") == 99
+assert [lua(f"optRows.FFRAP_LevelCap.SliderInfo.{k}Value") for k in ("Min", "Max", "Default")] == [25, 99, 99]
 # The Custom sliders follow the strengths through their save entries, held to each slider's range
 wrote = L.execute("return G.SetOptionValues({ elevel = 88, ehp = 115, bpower = 500 })")
 assert wrote == 2 and lua(tag("FFRAP_EnemyLevel") + ".Value") == 88 and lua(tag("FFRAP_BossPower") + ".Value") == 200, wrote
@@ -1096,7 +1099,7 @@ L.execute(DROP_OURS)
 added = L.execute("return (G.EnsureOptionRows({ custom = true }))")
 assert added == ALL_ROWS and show_type("FFRAP_ScalingStrength") == SHOW_TITLE and show_type("FFRAP_BossStrength") == SHOW_TITLE, added
 assert all(show_type(r) == SHOW_ALL for r in ("FFRAP_EnemyLevel", "FFRAP_EnemyHp", "FFRAP_EnemyAttack", "FFRAP_BossLevel",
-                                              "FFRAP_BossHp", "FFRAP_BossPower"))
+                                              "FFRAP_BossHp", "FFRAP_BossPower", "FFRAP_LevelCap"))
 assert lua("optRows.FFRAP_EnemyAttack.DisplayText:ToString()") == "AP: Enemy power (%)", "round 128: HP and power for both"
 assert lua("optRows.FFRAP_BossHp.DisplayText:ToString()") == "AP: Boss HP (%)"
 assert lua("G.optionRowsCustom") is True
@@ -1107,7 +1110,7 @@ assert show_type("FFRAP_Exp") == SHOW_ALL and show_type("FFRAP_CustomScaling") =
 assert lua("optRows.FFRAP_EnemyLevel.SliderInfo.MaxValue") == 120 and lua("optRows.FFRAP_BossPower.SliderInfo.MinValue") == 30
 assert lua("optRows.FFRAP_BossLevel.DisplayText:ToString()") == "AP: Boss level (%)"
 assert all(len(lua(f"optRows.{r}.ItemDescription:ToString()")) <= 140 for r in
-           ("FFRAP_CustomScaling", "FFRAP_EnemyLevel", "FFRAP_EnemyAttack", "FFRAP_BossPower")), "round 103: help past 140 is cut"
+           ("FFRAP_CustomScaling", "FFRAP_EnemyLevel", "FFRAP_EnemyAttack", "FFRAP_BossPower", "FFRAP_LevelCap")), "round 103: help past 140 is cut"
 L.execute(DROP_OURS)
 L.execute("G.EnsureOptionRows({})")
 # Round 58: the shipyard's two stopped elevators are turned on, the others left alone

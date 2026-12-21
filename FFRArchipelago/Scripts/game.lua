@@ -9933,6 +9933,9 @@ G.OPTION_ROWS = {
       label = "AP: Boss HP (%)", help = "Bosses' HP as a % of the game's." },
     { key = "bpower", row = "FFRAP_BossPower", copy = OPTION_SLIDER, min = 30, max = 200, default = 112, when = "custom",
       label = "AP: Boss power (%)", help = "Bosses' Attack and Intelligence as a % of the game's." },
+    -- Round 216 (the user): one cap for both kinds, with the strengths and with Custom.
+    { key = "levelcap", row = "FFRAP_LevelCap", copy = OPTION_SLIDER, min = 25, max = 99, default = 99,
+      label = "AP: Scaling level cap", help = "Scaled enemies and bosses stop growing at this level. 99: no cap. It does nothing with scaling off." },
 }
 -- Whether row `o` belongs on the page for these settings.
 function G.OptionRowShown(o, current)

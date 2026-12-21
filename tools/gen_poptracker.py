@@ -1037,7 +1037,7 @@ SLOT_DATA = SLOT_DATA or {{
   starting_party = {{ 1001, 1002 }},
   final_boss_characters = 6,
   final_boss_visions = 14,
-  final_boss_fragments = 34,
+  final_boss_fragments = 25,
   tablet_shards_required = 50,
   start_with_airship = false,
   start_with_chocobo = true,
@@ -1479,7 +1479,7 @@ function can_goal()
   if not can_beat_boss(9051) then return false end
   if party_count() < (SLOT_DATA.final_boss_characters or 6) then return false end
   if vision_count() < (SLOT_DATA.final_boss_visions or 14) then return false end
-  if count_code("crystal_fragment") < (SLOT_DATA.final_boss_fragments or 34) then return false end
+  if count_code("crystal_fragment") < (SLOT_DATA.final_boss_fragments or 25) then return false end
   return true
 end
 
@@ -1670,7 +1670,7 @@ function onClear(slot_data)
   SLOT_DATA.starting_party = slot_data.starting_party or { 1001, 1002 }
   SLOT_DATA.final_boss_characters = tonumber(slot_data.final_boss_characters) or 6
   SLOT_DATA.final_boss_visions = tonumber(slot_data.final_boss_visions) or 14
-  SLOT_DATA.final_boss_fragments = tonumber(slot_data.final_boss_fragments) or 34
+  SLOT_DATA.final_boss_fragments = tonumber(slot_data.final_boss_fragments) or 25
   SLOT_DATA.tablet_shards_required = tonumber(slot_data.tablet_shards_required) or 50
 
   local bool_keys = {

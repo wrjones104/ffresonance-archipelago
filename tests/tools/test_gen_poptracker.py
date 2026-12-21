@@ -258,7 +258,7 @@ class TestGenPoptracker(unittest.TestCase):
                 "starting_party": [1001, 1002],
                 "final_boss_characters": 6,
                 "final_boss_visions": 14,
-                "final_boss_fragments": 34,
+                "final_boss_fragments": 25,
                 "tablet_shards_required": 50,
                 "start_with_airship": False,
                 "start_with_chocobo": True,

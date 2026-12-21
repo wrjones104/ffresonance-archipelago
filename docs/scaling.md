@@ -1,12 +1,12 @@
 # Enemy and boss scaling (live numbers)
 
-This file holds the scaling that is in the mod now, as of round 213 (mod 1.1.4). The history of how it got here, round by round, is in [open_world.md](open_world.md), section 5. Keep this file in step with `SEED_SCALES` and `SEED_RAMP` in `FFRArchipelago/Scripts/main.lua` and the curves in `game.lua`.
+This file holds the scaling that is in the mod now, as of round 216 (mod 1.1.5). The history of how it got here, round by round, is in [open_world.md](open_world.md), section 5. Keep this file in step with `SEED_SCALES` and `SEED_RAMP` in `FFRArchipelago/Scripts/main.lua` and the curves in `game.lua`.
 
 ## What it does
 
 On a seed's save, once the story is past the open-world start, the mod rewrites the enemy and boss rows of `DT_UnitParameter` to follow the party's level. It rewrites them again when the party's level changes, when a setting changes, and when the game loads the table again. A save that is not the seed's gets the game's own rows.
 
-The player picks it in the **Archipelago** entry (the Settings tab). Enemies and bosses each have a switch and a strength (Casual, Normal, Expert). **AP: Custom scaling** replaces the strengths with six sliders. A kind that is switched off keeps the game's own stats. The default is Normal for both.
+The player picks it in the **Archipelago** entry (the Settings tab). Enemies and bosses each have a switch and a strength (Casual, Normal, Expert). **AP: Custom scaling** replaces the strengths with six sliders. **AP: Scaling level cap** (25 to 99, round 216) is one cap for both kinds, with the strengths and with Custom. A kind that is switched off keeps the game's own stats, whatever the cap. The default is Normal for both, and 99, which is no cap.
 
 The game's own difficulty (`DT_GameDifficultyParam`) applies on top in battle. For example, the game's Expert gives enemies x1.6 HP and the party x1.4 damage taken.
 
@@ -20,6 +20,7 @@ The game's own difficulty (`DT_GameDifficultyParam`) applies on top in battle. F
 6. **Small parties.** For each empty slot of four, bosses lose 12% HP and power (`emptySlotCut`) and normal enemies 6% (`enemyEmptySlotCut`, round 213).
 7. **Late HP taper.** For each counted level over 30, enemies lose 4.5% of their HP, down to 20%. Bosses lose 1%, down to 50% (`taperFrom`, `hpTaper`, `bossHpTaper`, `hpFloor`, `bossHpFloor`). Since round 163 power tapers too: enemies lose 1.5% of it for each counted level over 30, down to 50%, and bosses 1%, down to 60% (`attackTaper`, `attackFloor`, `bossPowerTaper`, `bossPowerFloor`). The `scale:` line shows HP and power after the taper.
 8. **MRP.** Battles pay MRP as if the band's centre were the counted party level, so an easy band does not cut the vision grind (`mrpLift`). EXP and gil follow the enemies' real level.
+9. **Level cap.** Each kind is scaled for the party's level, or for the first party level whose band centre is at the cap (`state.heldLevel`). Everything above is worked out for that level: the ramp, the counted level, the taper and MRP. So levels, HP, power and rewards all stop together. Capping the level alone would let the late taper go on cutting HP and power, and enemies would get weaker as the party grew. The band's top never goes over the cap either. Bosses sit over enemies, so they reach the cap a few party levels earlier: with a cap of 40 on Normal, bosses stop at party level 38 and enemies at 42. The small-party cut still follows the party's size.
 
 ## The strengths
 
@@ -124,5 +125,7 @@ Each rescale logs one line:
 ```
 scale: party level 12 (1007:12 1008:12 1002:12), counted as 12, strength normal: enemies centre 12 (101%), 11 to 15, HP 102%, attack 102%; bosses centre 13 (109%), HP 99%, power 96%; MRP as level 12 (3 in the party)
 ```
+
+With a level cap under 99 the strength reads `normal, level cap 40`. A kind the cap holds ends with `held since party level 42`, and `MRP as level 39 (bosses 36)` shows both when they differ.
 
 Each battle won logs `battle: won (...), N s off the field; strength ..., party level ...`. Both name the strength, or the Custom values, so reports can be compared.

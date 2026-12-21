@@ -1348,7 +1348,7 @@ local function scanBosses()
         local won = (b.flag and game.GetFlag(b.flag) == true or b.progress and (game.ProgressValue(b.progress) or 0) >= b.value)
             and (not b.option or (seedCfg[b.option] or 0) >= b.need)
         if won and report("check", key) then
-            log("check " .. key)
+            log("check " .. key .. " (" .. state.bossCheckContext() .. ")")
             local s = state.scouts[key]
             if s and state.armsPopups[key] ~= save.obj then popup = { text = popupText(s), span = { text = s.item, flags = s.flags }, key = key, tries = BOSS_POPUP_TRIES } end
         end
@@ -2839,7 +2839,14 @@ local function tick()
             -- a stutter like a heartbeat on a laptop). The extras and the table patches run on the
             -- other tick now.
             state.mark("extras")
-            if state.ticks % LOCKS_EVERY == 1 then pcall(seedExtrasTick) end
+            if state.ticks % LOCKS_EVERY == 1 then
+                local okExtras, extrasError = pcall(seedExtrasTick)
+                -- Round 216: an error here also skips every step after it, the story boss sync last.
+                if not okExtras and tostring(extrasError) ~= state.extrasError then
+                    state.extrasError = tostring(extrasError)
+                    log("extras: failed at \"" .. tostring(state.perf.step) .. "\": " .. state.extrasError)
+                end
+            end
             state.mark("locks")
             if state.ticks % LOCKS_EVERY == 0 then pcall(locksTick) end
             -- Round 100: Rain went to level 55 in a new game of the game's own (Fina's prologue level).
@@ -3502,6 +3509,7 @@ state.apMenuPage = function()
         local how = c.custom and "Custom"
             or (c.scaling and c.bossscaling and (e == b and e or ("enemies " .. e .. ", bosses " .. b)))
             or (c.scaling and e) or b
+        how = how .. state.levelCapText()
         if c.scaling and c.bossscaling then
             lines[#lines + 1] = "Scaling: on for enemies and bosses (" .. how .. ")"
         elseif c.scaling then
@@ -4415,13 +4423,14 @@ local SETTINGS_FILE = MOD_DIR .. "settings.txt"
 -- its own). The six Custom sliders default to Normal's level-25 end. Round 128 (the user): enemies
 -- and bosses each have level, HP and power (Attack and Intelligence); `eatk` is the enemies' power.
 -- Idea 65: `fastskip` makes the scene skip fire on press (state.fastSkipTick).
+-- Round 216 (the user): `levelcap` is the highest level scaling gives an enemy or a boss.
 local SETTING_DEFAULTS = { exp = 1, gil = 1, mrp = 1, encounters = true, encounterrate = 1, scaling = true, strength = 1,
                            bossscaling = true, bossstrength = 1, custom = false, fastskip = true,
-                           elevel = 103, ehp = 115, eatk = 115, blevel = 112, bhp = 115, bpower = 112 }
+                           elevel = 103, ehp = 115, eatk = 115, blevel = 112, bhp = 115, bpower = 112, levelcap = 99 }
 state.SLIDER_KEYS = { "elevel", "ehp", "eatk", "blevel", "bhp", "bpower" }
 local SETTING_RANGES = { exp = { 0, 10 }, gil = { 0, 10 }, mrp = { 0, 10 }, encounterrate = { 0.1, 5 }, strength = { 0, 2 },
                          bossstrength = { 0, 2 }, elevel = { 50, 120 }, ehp = { 30, 150 }, eatk = { 30, 150 },
-                         blevel = { 70, 130 }, bhp = { 30, 200 }, bpower = { 30, 200 } }
+                         blevel = { 70, 130 }, bhp = { 30, 200 }, bpower = { 30, 200 }, levelcap = { 25, 99 } }
 -- Options row button labels match the game's difficulty preset names.
 local STRENGTH_NAMES = { [0] = "casual", [1] = "normal", [2] = "expert" }
 local settingsSet = {}   -- what the player has set
@@ -4459,10 +4468,11 @@ end
 local function settingsText()
     local parts = {}
     for _, k in ipairs({ "exp", "gil", "mrp", "encounters", "encounterrate", "fastskip", "scaling", "strength", "bossscaling",
-                         "bossstrength", "custom", "elevel", "ehp", "eatk", "blevel", "bhp", "bpower" }) do
+                         "bossstrength", "custom", "elevel", "ehp", "eatk", "blevel", "bhp", "bpower", "levelcap" }) do
         local v = setting(k)
         local text
         if k == "strength" or k == "bossstrength" then text = STRENGTH_NAMES[v] or tostring(v)
+        elseif k == "levelcap" then text = state.wholeSetting(k)
         elseif type(v) == "boolean" then text = v and "on" or "off"
         elseif SETTING_RANGES[k] and SETTING_RANGES[k][2] > 10 then text = tostring(v) .. "%"
         else text = "x" .. tostring(v) end
@@ -4972,7 +4982,7 @@ command("ffrap_set", function(p)
         local default = SETTING_DEFAULTS[key]
         if default == nil then
             notify("Usage: ffrap_set [exp|gil|mrp|encounterrate <number>] [encounters|fastskip|scaling|bossscaling|custom <on|off>] " ..
-                "[strength|bossstrength casual|normal|expert] [elevel|ehp|eatk|blevel|bhp|bpower <percent>] [reset]")
+                "[strength|bossstrength casual|normal|expert] [elevel|ehp|eatk|blevel|bhp|bpower <percent>] [levelcap <25-99>] [reset]")
             return
         end
         if type(default) == "boolean" then
@@ -5099,20 +5109,26 @@ function state.presetSliders()
 end
 -- A slider's value as a whole number: the option save gives 88.0 where the mod wrote 88.
 function state.wholeSetting(k) return string.format("%d", math.floor(setting(k) + 0.5)) end
+function state.levelCap() return tonumber(state.wholeSetting("levelcap")) end
+-- ", level cap 40", or "" at the slider's top, where no scaled level is held back.
+function state.levelCapText()
+    local cap = state.levelCap()
+    return cap < SETTING_RANGES.levelcap[2] and ", level cap " .. cap or ""
+end
 -- The scaling in force, for the log lines: "normal", "enemies casual, bosses expert",
--- "custom 103/115/115/112/115/112", "enemies off, bosses normal".
+-- "custom 103/115/115/112/115/112", "enemies off, bosses normal", each with ", level cap 40" when set.
 function state.scaleName()
-    local enemies, bosses = setting("scaling"), setting("bossscaling")
+    local enemies, bosses, cap = setting("scaling"), setting("bossscaling"), state.levelCapText()
     if setting("custom") then
         local v = {}
         for _, k in ipairs(state.SLIDER_KEYS) do v[#v + 1] = state.wholeSetting(k) end
         local name = "custom " .. table.concat(v, "/")
-        if enemies and bosses then return name end
-        return name .. (enemies and ", bosses off" or ", enemies off")
+        if enemies and bosses then return name .. cap end
+        return name .. (enemies and ", bosses off" or ", enemies off") .. cap
     end
     local e, b = STRENGTH_NAMES[setting("strength")] or "?", STRENGTH_NAMES[setting("bossstrength")] or "?"
-    if enemies and bosses and e == b then return e end
-    return "enemies " .. (enemies and e or "off") .. ", bosses " .. (bosses and b or "off")
+    if enemies and bosses and e == b then return e .. cap end
+    return "enemies " .. (enemies and e or "off") .. ", bosses " .. (bosses and b or "off") .. cap
 end
 -- Everything the seed's scaling reads from the settings; a change rescales at once. The sliders
 -- count only with Custom on: off, the page moves them to follow the strengths.
@@ -5122,6 +5138,7 @@ function state.scaleKey()
     if setting("custom") then
         for _, k in ipairs(state.SLIDER_KEYS) do parts[#parts + 1] = state.wholeSetting(k) end
     end
+    parts[#parts + 1] = state.wholeSetting("levelcap")
     return table.concat(parts, " ")
 end
 
@@ -5130,38 +5147,62 @@ local function ramp(pair, lv)
     return math.floor(pair[1] + (pair[2] - pair[1]) * t + 0.5)
 end
 
+-- The level the bands are taken from for a party level (SEED_RAMP.slowFrom).
+function state.countedLevel(lv)
+    return math.min(lv, SEED_RAMP.slowFrom + (lv - SEED_RAMP.slowFrom) * SEED_RAMP.slowRate)
+end
+-- Round 216 (the user): the party level a kind is scaled for under the level cap: the party's own, or
+-- the first at which the band's centre (`at`) is at the cap. Capping the level alone would let the
+-- late taper go on cutting HP and power, so enemies would get weaker as the party grew.
+function state.heldLevel(at, lv)
+    local cap = state.levelCap()
+    for n = 1, lv do
+        local _, _, centre = game.LevelBand(state.countedLevel(n), 0, ramp(at, n))
+        if centre >= cap then return n end
+    end
+    return lv
+end
+
 local function seedScaleToParty()
     local lv, detail = game.PartyLevel()
     if not lv then return nil, "party level unknown (" .. tostring(detail) .. ")" end
     local s = seedScale()
-    local at, hp, attack = ramp(s.at, lv), ramp(s.hp, lv), ramp(s.attack, lv)
-    local bossAt, bossHp, bossPower = ramp(s.bossAt, lv), ramp(s.bossHp, lv), ramp(s.bossPower, lv)
+    local enemyLv, bossLv = state.heldLevel(s.at, lv), state.heldLevel(s.bossAt, lv)
+    local at, hp, attack = ramp(s.at, enemyLv), ramp(s.hp, enemyLv), ramp(s.attack, enemyLv)
+    local bossAt, bossHp, bossPower = ramp(s.bossAt, bossLv), ramp(s.bossHp, bossLv), ramp(s.bossPower, bossLv)
     local size = #(game.PartyIds() or {})
     local empty = math.max(0, SEED_RAMP.slots - size)
     local cut = (100 - SEED_RAMP.emptySlotCut * empty) / 100
     local enemyCut = (100 - SEED_RAMP.enemyEmptySlotCut * empty) / 100
-    local counted = math.min(lv, SEED_RAMP.slowFrom + (lv - SEED_RAMP.slowFrom) * SEED_RAMP.slowRate)
-    local over = math.max(0, counted - SEED_RAMP.taperFrom)
+    local counted, bossCounted = state.countedLevel(enemyLv), state.countedLevel(bossLv)
+    local over, bossOver = math.max(0, counted - SEED_RAMP.taperFrom), math.max(0, bossCounted - SEED_RAMP.taperFrom)
     hp = math.floor(hp * enemyCut * math.max(SEED_RAMP.hpFloor, math.exp(-SEED_RAMP.hpTaper * over)) + 0.5)
     attack = math.floor(attack * enemyCut * math.max(SEED_RAMP.attackFloor, math.exp(-SEED_RAMP.attackTaper * over)) + 0.5)
-    local bossTaper = math.max(SEED_RAMP.bossHpFloor, math.exp(-SEED_RAMP.bossHpTaper * over))
-    local bossPowerTaper = math.max(SEED_RAMP.bossPowerFloor, math.exp(-SEED_RAMP.bossPowerTaper * over))
+    local bossTaper = math.max(SEED_RAMP.bossHpFloor, math.exp(-SEED_RAMP.bossHpTaper * bossOver))
+    local bossPowerTaper = math.max(SEED_RAMP.bossPowerFloor, math.exp(-SEED_RAMP.bossPowerTaper * bossOver))
     bossHp, bossPower = math.floor(bossHp * cut * bossTaper + 0.5), math.floor(bossPower * cut * bossPowerTaper + 0.5)
-    local cap = math.floor(counted / SEED_RAMP.abovePer)
-    local a, b, c = game.LevelBand(counted, SEED_RAMP.below, at, math.min(s.above, cap))
-    local ba, bb, bc = game.LevelBand(counted, SEED_RAMP.bossRange, bossAt, math.min(SEED_RAMP.bossRange, cap))
+    local a, b, c = game.LevelBand(counted, SEED_RAMP.below, at, math.min(s.above, math.floor(counted / SEED_RAMP.abovePer)))
+    local ba, bb, bc = game.LevelBand(bossCounted, SEED_RAMP.bossRange, bossAt,
+        math.min(SEED_RAMP.bossRange, math.floor(bossCounted / SEED_RAMP.abovePer)))
+    local cap = state.levelCap()
+    a, b, c = math.min(a, cap - SEED_RAMP.below), math.min(b, cap), math.min(c, cap)
+    ba, bb, bc = math.min(ba, cap - SEED_RAMP.bossRange), math.min(bb, cap), math.min(bc, cap)
     -- Round 101: MRP is paid as if the band's centre were the (counted) party level. A band under
     -- the party's level would otherwise cut MRP per battle by 12% to 27%, and the grind for
-    -- visions would get longer as the fights got easier.
+    -- visions would get longer as the fights got easier. At the level cap MRP stops with the levels,
+    -- as EXP and gil do.
     local _, _, even = game.LevelBand(counted, 0, 100)
-    local mrpLift, bossMrpLift = math.max(0, even - c), math.max(0, even - bc)
+    local _, _, bossEven = game.LevelBand(bossCounted, 0, 100)
+    local mrpLift, bossMrpLift = math.max(0, even - c), math.max(0, bossEven - bc)
+    local function held(since) return since < lv and ", held since party level " .. since or "" end
     -- Round 126: a kind switched off keeps the game's stats, so its numbers would mislead.
     local enemyPart = setting("scaling") and string.format("enemies centre %d (%d%%), %d to %d, HP %d%%, attack %d%%",
-        c, at, math.max(1, a), b, hp, attack) or "enemies off"
+        c, at, math.max(1, a), b, hp, attack) .. held(enemyLv) or "enemies off"
     local bossPart = setting("bossscaling") and string.format("bosses centre %d (%d%%), HP %d%%, power %d%%", bc, bossAt, bossHp, bossPower)
-        or "bosses off"
-    log(string.format("scale: party level %d (%s), counted as %g, strength %s: %s; %s; MRP as level %d (%d in the party)",
-        lv, detail, counted, state.scaleName(), enemyPart, bossPart, even, size))
+        .. held(bossLv) or "bosses off"
+    log(string.format("scale: party level %d (%s), counted as %g, strength %s: %s; %s; MRP as level %d%s (%d in the party)",
+        lv, detail, state.countedLevel(lv), state.scaleName(), enemyPart, bossPart, even,
+        bossEven ~= even and " (bosses " .. bossEven .. ")" or "", size))
     local knobs = { hp = hp, attack = attack, magic = attack, mrpLift = mrpLift, off = not setting("scaling") }
     local bossKnobs = { hp = bossHp, attack = bossPower, magic = bossPower, mrpLift = bossMrpLift, off = not setting("bossscaling") }
     local n, err = applyScale("clamp", a, b, true, knobs, { a = ba, b = bb, knobs = bossKnobs })
@@ -5210,7 +5251,7 @@ end
 state.fight = {}
 state.fightTick = function()
     local f = state.fight
-    if not (seedCfg.openworld and sessionSave() and seedScaleOn) then
+    if not (seedCfg.openworld and sessionSave()) then
         f.since, f.wins = nil, nil
         return
     end
@@ -5220,11 +5261,26 @@ state.fightTick = function()
     end
     local wins = game.WinCount()
     if f.since and wins and f.wins and wins > f.wins then
-        log(string.format("battle: won (save's win count %d), %.1f s off the field; strength %s, party level %s",
-            wins, (state.ticks - f.since) * TICK_MS / 1000, state.scaleName(),
-            tostring(scaleFollow and scaleFollow.last)))
+        f.wonAt, f.wonMap = state.ticks, game.CurrentMap()
+        if seedScaleOn then
+            log(string.format("battle: won (save's win count %d), %.1f s off the field; strength %s, party level %s",
+                wins, (state.ticks - f.since) * TICK_MS / 1000, state.scaleName(),
+                tostring(scaleFollow and scaleFollow.last)))
+        end
     end
     f.since, f.wins = nil, wins
+end
+-- Round 216 (a tester's Lazarov was marked won with no fight): what was going on when a boss's win
+-- flag was first seen. No live object holds the battle's group, so this says when and where the last
+-- battle was won, and which map's boss the shared fight and win rows were last written for.
+function state.bossCheckContext()
+    local f, wins = state.fight, game.WinCount()
+    local fought = "no battle won since the game started"
+    if wins and f.wins and wins > f.wins then fought = "a battle just won"
+    elseif f.wonAt then
+        fought = string.format("last battle won %.0f s ago on map %s", (state.ticks - f.wonAt) * TICK_MS / 1000, tostring(f.wonMap))
+    end
+    return "map " .. tostring(game.CurrentMap()) .. ", " .. fought .. ", boss rows for map " .. tostring(game.BOSS_SPRITE.synced)
 end
 
 scaleTick = function()

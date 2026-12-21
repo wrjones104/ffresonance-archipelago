@@ -541,3 +541,11 @@ Along the same lines, I would also want an option for players to start with all 
 **Built (round 214, mod 1.1.5 build c54901ff, after the v1.1.4 release):** `G.ConsumableTexts` reads every consumable's name and description from `DT_ConsumablesItemData` on the tick, in the game's language, and `G.ConsumableText` gives them to the shop view and the Arena line. The English ones are used until the text is read. It is read again after a map load. The log names Potion's text once.
 
 **Known:** the mod's own text (the item feed, pop-ups, the Archipelago page, the merchant ships' offer lines, quest reward lines) is English, and Archipelago item names are English. Each place the mod matches the game's text matches text it wrote itself or read from the game's tables (the ships' own lines, the Arena's battle names, skill names). Not yet tested in game in another language. The user will ask for that test with the next release.
+
+## 75. A level cap for scaling
+
+**The user (2026-12-21):** a cap where scaled enemies and bosses stop growing, 25 to 99, on the Archipelago page with the other scaling settings, changed at any time. One cap for both. It does nothing with scaling off.
+
+**Built (round 216, mod 1.1.5 build 21b49d32):** `levelcap` (row `FFRAP_LevelCap`, default 99, no cap), or `ffrap_set levelcap <25-99>`. How it works is in [docs/scaling.md](docs/scaling.md), step 9. It is a setting of the player's, not a yaml option, as the rest of scaling is. Not yet tested in game.
+
+**To find out:** which caps feel right, and whether EXP, gil and MRP stopping at the cap slows a run too much.

@@ -198,7 +198,7 @@ These run in the UE4SS console (`ConsoleEnablerMod`). They're for development an
 | `ffrap_story [value]` | Set the loaded save's story counter (save and reload to apply; use on an unlinked save) |
 | `ffrap_airship [condition\|off\|state\|home]` | Inspect or rewrite `DT_MapAirShip` spawn condition, or park a seed's airship at its start (`home`) |
 | `ffrap_bossfight <battle group> [quiet]\|sword\|off\|watch [class ...]` | Experimental boss trigger / talk event hook test |
-| `ffrap_set [exp\|gil\|mrp\|encounterrate <number>] [encounters\|fastskip\|scaling <on\|off>] [strength casual\|normal\|expert] [reset]` | View or set player gameplay settings in `settings.txt` |
+| `ffrap_set [exp\|gil\|mrp\|encounterrate <number>] [encounters\|fastskip\|scaling <on\|off>] [strength casual\|normal\|expert] [levelcap <25-99>] [reset]` | View or set player gameplay settings in `settings.txt` |
 | `ffrap_fastskip` | Log every Enhanced Input hold trigger (threshold, one-shot, held time) and each talk event screen (shown, `CanSkip`) for the instant skip (idea 65) |
 | `ffrap_menu add\|dump` | Manually add `AP:` rows to Options > Gameplay, or dump option save entries |
 | `ffrap_gate <subcommand>` | Experimental blocker probe and world-map bridge crossing placement (`mark`, `unmark`, `crossings`, `move`, `turn`, `size`) |

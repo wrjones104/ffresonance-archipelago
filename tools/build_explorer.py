@@ -1331,6 +1331,10 @@ tr:hover td { background: color-mix(in srgb, var(--accent) 5%, transparent); }
             <option value="expert">Expert (HP x1.6, Brk x1.6, AGI x1.4, Dmg x1.4/x0.8)</option>
           </select>
         </label>
+        <label class="ctrl">
+          <span>AP: Scaling level cap: <strong id="sc-cap-val" class="mono">99</strong></span>
+          <input id="sc-cap" type="range" min="25" max="99" value="99">
+        </label>
       </div>
 
       <div class="mt-12 row-between">
@@ -1815,6 +1819,19 @@ python tools/crashstack.py &lt;crash_folder_or_dmp&gt;</code></pre>
     return Math.floor(pair[0] + (pair[1] - pair[0]) * t + 0.5);
   }
 
+  function countedLevel(lv) {
+    const R = SC.seed_ramp;
+    return Math.min(lv, R.slowFrom + (lv - R.slowFrom) * R.slowRate);
+  }
+
+  // The party level a kind is scaled for: the first whose band centre is at the level cap.
+  function heldLevel(at, lv, cap) {
+    for (let n = 1; n <= lv; n++) {
+      if (levelBand(countedLevel(n), 0, rampVal(at, n))[2] >= cap) return n;
+    }
+    return lv;
+  }
+
   function scaledStats(orig, level, knobs, curves) {
     const order = ["MaxHitPoint", "MaxBreakPoint", "Attack", "Defence", "Intelligence", "Mind", "Agility", "Experience", "Money"];
     const knobMap = { MaxHitPoint: "hp", Attack: "attack", Intelligence: "magic" };
@@ -1846,28 +1863,30 @@ python tools/crashstack.py &lt;crash_folder_or_dmp&gt;</code></pre>
       bossPower: cfg.custom ? topPair(bPreset.bossPower, cfg.sliders.bpower) : bPreset.bossPower,
     };
     const lv = cfg.partyLv;
-    let at = rampVal(s.at, lv), hp = rampVal(s.hp, lv), attack = rampVal(s.attack, lv);
-    let bossAt = rampVal(s.bossAt, lv), bossHp = rampVal(s.bossHp, lv), bossPower = rampVal(s.bossPower, lv);
+    const enemyLv = heldLevel(s.at, lv, cfg.levelCap), bossLv = heldLevel(s.bossAt, lv, cfg.levelCap);
+    let at = rampVal(s.at, enemyLv), hp = rampVal(s.hp, enemyLv), attack = rampVal(s.attack, enemyLv);
+    let bossAt = rampVal(s.bossAt, bossLv), bossHp = rampVal(s.bossHp, bossLv), bossPower = rampVal(s.bossPower, bossLv);
     const empty = Math.max(0, R.slots - cfg.partySize);
     const cut = (100 - R.emptySlotCut * empty) / 100;
     const enemyCut = (100 - R.enemyEmptySlotCut * empty) / 100;
-    const counted = Math.min(lv, R.slowFrom + (lv - R.slowFrom) * R.slowRate);
-    const over = Math.max(0, counted - R.taperFrom);
+    const counted = countedLevel(enemyLv), bossCounted = countedLevel(bossLv);
+    const over = Math.max(0, counted - R.taperFrom), bossOver = Math.max(0, bossCounted - R.taperFrom);
     const enemyTaper = Math.max(R.hpFloor, Math.exp(-R.hpTaper * over));
     const enemyAttackTaper = Math.max(R.attackFloor, Math.exp(-R.attackTaper * over));
-    const bossTaper = Math.max(R.bossHpFloor, Math.exp(-R.bossHpTaper * over));
-    const bossPowerTaper = Math.max(R.bossPowerFloor, Math.exp(-R.bossPowerTaper * over));
+    const bossTaper = Math.max(R.bossHpFloor, Math.exp(-R.bossHpTaper * bossOver));
+    const bossPowerTaper = Math.max(R.bossPowerFloor, Math.exp(-R.bossPowerTaper * bossOver));
     hp = Math.floor(hp * enemyCut * enemyTaper + 0.5);
     attack = Math.floor(attack * enemyCut * enemyAttackTaper + 0.5);
     bossHp = Math.floor(bossHp * cut * bossTaper + 0.5);
     bossPower = Math.floor(bossPower * cut * bossPowerTaper + 0.5);
 
-    const cap = Math.floor(counted / R.abovePer);
-    const [a, b, cCenter] = levelBand(counted, R.below, at, Math.min(s.above, cap));
-    const [ba, bb, bc] = levelBand(counted, R.bossRange, bossAt, Math.min(R.bossRange, cap));
+    const capped = ([lo, hi, mid]) => [lo, hi, mid].map((v, i) => Math.min(v, cfg.levelCap - (i === 0 ? mid - lo : 0)));
+    const [a, b, cCenter] = capped(levelBand(counted, R.below, at, Math.min(s.above, Math.floor(counted / R.abovePer))));
+    const [ba, bb, bc] = capped(levelBand(bossCounted, R.bossRange, bossAt, Math.min(R.bossRange, Math.floor(bossCounted / R.abovePer))));
     const [, , even] = levelBand(counted, 0, 100);
+    const [, , bossEven] = levelBand(bossCounted, 0, 100);
     const mrpLift = Math.max(0, even - cCenter);
-    const bossMrpLift = Math.max(0, even - bc);
+    const bossMrpLift = Math.max(0, bossEven - bc);
 
     const isBoss = unit.category === "Boss";
     const isOff = isBoss ? cfg.bossPreset === "off" : cfg.enemyPreset === "off";
@@ -1903,8 +1922,8 @@ python tools/crashstack.py &lt;crash_folder_or_dmp&gt;</code></pre>
       Agility: Math.floor(want.Agility * dm.agi + 0.5),
     };
     return {
-      want, eff, isBoss, isOff, counted, over, enemyTaper, enemyAttackTaper, bossTaper, bossPowerTaper, cut, enemyCut, empty,
-      a, b, cCenter, ba, bb, bc, even, mrpLift, bossMrpLift, at, hp, attack, bossAt, bossHp, bossPower, mrpRatio,
+      want, eff, isBoss, isOff, counted: countedLevel(lv), heldLv: isBoss ? bossLv : enemyLv, over, enemyTaper, enemyAttackTaper, bossTaper, bossPowerTaper, cut, enemyCut, empty,
+      a, b, cCenter, ba, bb, bc, even: isBoss ? bossEven : even, mrpLift, bossMrpLift, at, hp, attack, bossAt, bossHp, bossPower, mrpRatio,
       t: Math.min(1, Math.max(0, (lv - R.rampFrom) / (R.rampTo - R.rampFrom))),
     };
   }
@@ -1918,6 +1937,7 @@ python tools/crashstack.py &lt;crash_folder_or_dmp&gt;</code></pre>
       enemyPreset: $("#sc-enemy-preset").value,
       bossPreset: $("#sc-boss-preset").value,
       diff: $("#sc-diff").value,
+      levelCap: Number($("#sc-cap").value),
       custom: $("#sc-custom").checked,
       sliders,
     };
@@ -1927,6 +1947,7 @@ python tools/crashstack.py &lt;crash_folder_or_dmp&gt;</code></pre>
     const cfg = currentScaleCfg();
     $("#sc-lv-val").textContent = cfg.partyLv;
     $("#sc-size-val").textContent = cfg.partySize;
+    $("#sc-cap-val").textContent = cfg.levelCap;
     $("#sc-custom-panel").style.display = cfg.custom ? "grid" : "none";
     for (const [k] of SLIDER_META) $("#sc-sl-" + k + "-v").textContent = cfg.sliders[k] + "%";
 
@@ -1938,7 +1959,7 @@ python tools/crashstack.py &lt;crash_folder_or_dmp&gt;</code></pre>
       `2. Late slowdown (&gt; ${SC.seed_ramp.slowFrom} @ ${SC.seed_ramp.slowRate}): counted Lv = <strong class="mono">${r.counted.toFixed(2)}</strong> (MRP baseline Lv <strong class="mono">${r.even}</strong>)`,
       `3. Late taper (&gt; ${SC.seed_ramp.taperFrom}): enemy HP x<strong class="mono">${r.enemyTaper.toFixed(3)}</strong> / ATK x<strong class="mono">${r.enemyAttackTaper.toFixed(3)}</strong>, boss HP x<strong class="mono">${r.bossTaper.toFixed(3)}</strong> / PWR x<strong class="mono">${r.bossPowerTaper.toFixed(3)}</strong>`,
       `4. Empty-slot cut (${r.empty} empty): bosses x<strong class="mono">${r.cut.toFixed(2)}</strong> (${SC.seed_ramp.emptySlotCut}% each) -> HP <code>${r.bossHp}%</code>, ATK/INT <code>${r.bossPower}%</code>; enemies x<strong class="mono">${r.enemyCut.toFixed(2)}</strong> (${SC.seed_ramp.enemyEmptySlotCut}% each) -> HP <code>${r.hp}%</code>, ATK/INT <code>${r.attack}%</code>`,
-      `5. Clamped band: enemies <strong class="mono">[${Math.max(1, r.a)}..${r.b}]</strong> (center ${r.cCenter}), bosses <strong class="mono">[${Math.max(1, r.ba)}..${r.bb}]</strong> (center ${r.bc})`,
+      `5. Clamped band: enemies <strong class="mono">[${Math.max(1, r.a)}..${r.b}]</strong> (center ${r.cCenter}), bosses <strong class="mono">[${Math.max(1, r.ba)}..${r.bb}]</strong> (center ${r.bc})${r.heldLv < cfg.partyLv ? `, held at the level cap since party Lv <strong class="mono">${r.heldLv}</strong>` : ""}`,
       `6. Unit clamp: ${esc(unit.name)} Lv <strong class="mono">${unit.Level} -&gt; ${r.want.Level}</strong> (${r.isOff ? "scaling OFF" : unit.arena ? "min(BOSS_CURVE, ARENA_CURVE)" : r.isBoss ? "BOSS_CURVE HP" : "ENEMY_CURVE"})`,
       `7. Battle MRP multiplier: <strong class="mono">x${r.mrpRatio.toFixed(2)}</strong> (${r.isBoss ? `boss mrpLift +${r.bossMrpLift}` : `enemy mrpLift +${r.mrpLift}`})`,
     ].map((x) => `<div style="margin-bottom:5px;">${x}</div>`).join("");
@@ -1991,7 +2012,7 @@ python tools/crashstack.py &lt;crash_folder_or_dmp&gt;</code></pre>
     `;
   }
 
-  ["#sc-lv", "#sc-size", "#sc-unit", "#sc-enemy-preset", "#sc-boss-preset", "#sc-diff", "#sc-custom"].forEach((s) => $(s).addEventListener("input", renderScaling));
+  ["#sc-lv", "#sc-size", "#sc-unit", "#sc-enemy-preset", "#sc-boss-preset", "#sc-diff", "#sc-cap", "#sc-custom"].forEach((s) => $(s).addEventListener("input", renderScaling));
   SLIDER_META.forEach(([k]) => $("#sc-sl-" + k).addEventListener("input", renderScaling));
   $("#sc-sync-sliders").addEventListener("click", () => {
     const e = SC.seed_scales[$("#sc-enemy-preset").value === "off" ? "1" : $("#sc-enemy-preset").value];
@@ -2480,14 +2501,14 @@ python tools/crashstack.py &lt;crash_folder_or_dmp&gt;</code></pre>
     } else {
       const behemoth = DATA.ap.bosses.find((b) => b.group === 9051);
       const bRes = behemoth ? evalBoss(behemoth, reachable, airship, awk) : { ok: true };
-      const goalOk = lg.unlocks.size === 9 && airship && bRes.ok && lg.party.size >= 6 && lg.visions.size >= 12 && lg.frags >= 34;
+      const goalOk = lg.unlocks.size === 9 && airship && bRes.ok && lg.party.size >= 6 && lg.visions.size >= 12 && lg.frags >= 25;
       $("#lg-goal-status").innerHTML = `
         <div class="row-between"><strong>Goal: final_boss (default seal)</strong><span class="tag ${goalOk ? "tag-ok" : "tag-bad"}">${goalOk ? "Tower unsealed" : "Sealed"}</span></div>
         <div class="flex-wrap mt-8 small">
           <span class="tag ${lg.unlocks.size === 9 ? "tag-ok" : "tag-bad"}">Continents ${lg.unlocks.size}/9</span>
           <span class="tag ${lg.party.size >= 6 ? "tag-ok" : "tag-bad"}">Party ${lg.party.size}/6</span>
           <span class="tag ${lg.visions.size >= 12 ? "tag-ok" : "tag-bad"}">Visions ${lg.visions.size}/12</span>
-          <span class="tag ${lg.frags >= 34 ? "tag-ok" : "tag-bad"}">Fragments ${lg.frags}/34</span>
+          <span class="tag ${lg.frags >= 25 ? "tag-ok" : "tag-bad"}">Fragments ${lg.frags}/25</span>
           <span class="tag ${bRes.ok ? "tag-ok" : "tag-bad"}">Behemoth: ${bRes.ok ? "OK" : "Blocked"}</span>
         </div>`;
     }

@@ -127,7 +127,7 @@ Scripted fights need care one by one. The first Umbra and the Ignis and Evan due
 **Decided (round 59 and round 61, the user):**
 - A story boss holds a locked Crystal Fragment and no shuffled item.
 - A cave master holds a shuffled item. Its own Magicite goes into the pool.
-- The tower's last climb needs `final_boss_fragments` fragments, beside `final_boss_characters` and `final_boss_visions`. Round 73 (world 0.27.0): the default is 14 of the 21 (the user). Round 151 (world 0.33.4): 34 (the user); a default seed has more than that.
+- The tower's last climb needs `final_boss_fragments` fragments, beside `final_boss_characters` and `final_boss_visions`. Round 73 (world 0.27.0): the default is 14 of the 21 (the user). Round 151 (world 0.33.4): 34 (the user); a default seed has more than that. Round 216 (world 1.1.5): 25 (the user).
 - Siren and Leviathan both hold Crystal Fragments as story bosses.
 
 **Newly introduced idea:**
@@ -262,6 +262,8 @@ So only Ignis has a ready host on his own map. The others need a host chosen wit
 **Round 156 (the user):** `SEQ_CommonEncount` did not launch battle 9028 during map startup on `5100`, and chest testing group `9028` showed Evan is immune to damage outside his scripted duel. Evan (9028) is left out. Lazarov (9029) stands alone on the castle balcony (`5100`, `kind = "spot"` at `1384, 0, 102`, battle sprite `415`) and starts via `CPP_BFL_TalkEvent:PlayEvent("SubEv_C02_SymbolEnemy_Encount", 0)` when the player walks within `250` units. 72 bosses total (32 story).
 
 **Round 157:** the boss sprites and Lazarov's spot run on main.lua's fast tick (0.1 s), from 0.5 s after the field is up, once the boss sync has written the map's rows. `SetActorHiddenInGame` did not hide a sprite behind its battle (Lazarov, Wave Lopros), so the sprites are destroyed while the field is away and spawned again on return.
+
+**Round 216 (a tester, v1.1.4 world with a mod build that is not v1.1.4's):** Lazarov was not on the balcony, and the tracker had him beaten with no fight. The two go together: the tracker lights a boss only from a sent check, the mod sends his only when flag 1263 is on, and his sprite and spot are left out once it is on. The game's data holds nothing that sets or tests flag 1263. The mod writes it only through the shared win row, and only while the sync runs on map 5100. The log sent starts after the flag was set, so the cause is not found. Each `check boss:` line now says where the player was, when and where the last battle was won, and which map's boss the shared rows were last written for. No live object holds the last battle's group (every class in the usmap was searched), so the line cannot name it.
 
 **Round 135 survey: fights seen by a flag or a counter.** These need no trigger rewrite, as their own chains run at story 8000. Like the Arena (built in round 135), each can be a boss location checked by what its win writes, with logic for its chain's places:
 - The espers: Ramuh (flag 92), Titan (96), Ifrit (94), Shiva (95), Bahamut (98), and Odin's Shadow by counter 17 at 30 (his win sets no flag). Their first steps are the rumour NPCs in the table below.
