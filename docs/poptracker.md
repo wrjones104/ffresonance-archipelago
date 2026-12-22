@@ -7,7 +7,7 @@ key items.
 ## What you need
 
 - PopTracker 0.31 or newer (the gold Vision stars need 0.31; tested on 0.36.0).
-- Mod and apworld **1.1.4** or newer. The map following and the save's Vision stars come from the
+- Mod and apworld from the same release as the pack. The map following and the save's Vision stars come from the
   mod and the client. With 1.1.3 the pack still tracks items and checks, but the map never switches.
 - A seed made with that apworld.
 
@@ -23,7 +23,7 @@ key items.
    - **Map Tracker, compact (1080p)**: smaller pictures for 1080p screens and laptops.
 5. Click **AP** at the top, enter the server, your slot name and password, and connect.
 
-The title bar shows the build, for example `Map Tracker, compact (1080p), v1.1.4 build 360d3eb9`.
+The title bar shows the build, for example `Map Tracker, compact (1080p), v1.1.5 build 6130aae7`.
 Say which build you have when you report something.
 
 ## What it shows
@@ -33,7 +33,7 @@ Say which build you have when you report something.
   tab for each. A world map pin holds every check inside its place, its shops too. Side quests sit
   where you get the reward, a shop at its shopkeeper, a boss where the fight starts. A check that
   Archipelago has hinted is marked. The tab follows you as you move in the game.
-- **Colours.** Green: in logic. Red: out of logic, for example past a boss the logic does not think
+- **Colors.** Green: in logic. Red: out of logic, for example past a boss the logic does not think
   you can beat yet. You can still take a red check if you get there; it counts as normal.
 - **Check counters.** At the top of the Items tab: how many checks are in logic and not done, and
   how many are done of all. Once connected, "all" is your seed's checks; before that, every check
@@ -46,7 +46,7 @@ Say which build you have when you report something.
 ## Known limits
 
 - Three radar treasures lie out at sea, off every world map picture. Their pins sit on the edge of the nearest picture, on the side the treasure lies.
-- Bosses, sanctum crystals and Crystal Fragments are in lists, not pinned on the maps yet.
+- The three Mog Tag quests, Aileen's Forge, the merchant ships and the skill checks are in lists, with no pin on a map.
 - Siren, Aether and Leviathan show their face, not a full sprite: their sheets have no whole frame.
 - The radar and Tablet Shard icons are stand-ins: the game has no icon for either.
 
