@@ -50,10 +50,10 @@ The template yaml explains every option. The rest, in short:
 | `shop_price_min`, `shop_price_max` | 500, 3000 | The price range for shopsanity slots. |
 | `restock_shop` | on | A bought slot sells its own item again. When off, the slot stays empty, and logic counts that gear only once you've received it. |
 | `arena_ranks` | 2 | How many Arena ranks (0 to 4) are checks: each rank's first clear and its five first-time battle rewards. |
-| `include_chamber_of_arms` | off | Up to eleven Chamber of Arms fights become checks. Their base weapons become progression items. |
+| `include_chamber_of_arms` | off | Up to twelve Chamber of Arms fights become checks. Their base weapons become progression items. |
 | `include_merchant_ships` | off | The four one-time merchant ship sales become checks. They need the Airship and still cost their gil (35,000 to 60,000). |
 | `include_aileens_forge` | off | Adds 8 checks at Aileen's forge on the airship. |
-| `include_side_quests`, `hide_quest_rewards` | on, off | The quest-log rewards are checks. `hide_quest_rewards` shows them as ??? on the Quests screen. |
+| `include_side_quests`, `hide_quest_rewards` | on, off | The quest-log rewards and Chloe's weapon event are checks. `hide_quest_rewards` shows them as ??? on the Quests screen. |
 | `include_radar_treasures` | on | The 13 sea radar treasures are checks, with 3 Progressive Radars in the pool. They need the Airship. |
 | `shuffle_party_members`, `shuffle_visions`, `shuffle_key_items`, `shuffle_summons` | on | Party members, Visions, key items and summons are items. When off, you get them as in the base game. |
 | `early_healing_vision` | on | Puts a heal early in your own world: a Vision with Cure or Esuna, or a healing skill for a starting character. |

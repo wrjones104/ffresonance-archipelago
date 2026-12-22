@@ -195,6 +195,7 @@ Each boss's tier, its logic level (the level its capabilities are counted at, no
 | 9940 | Brachium | arms | 3290 Chamber of Arms | 50 | 5 | `light` |
 | 9943 | Shaula | arms | 3290 Chamber of Arms | 50 | 5 | `wind` |
 | 9945 | Nunki | arms | 3290 Chamber of Arms | 50 | 5 | `fire` |
+| 9952 | Dabih | arms | 3290 Chamber of Arms | 50 | 5 | `ice or light` |
 | 9954 | Sadalsuud | arms | 3290 Chamber of Arms | 50 | 5 | none (no weakness) |
 | 9957 | Alpherg | arms | 3290 Chamber of Arms | 50 | 5 | `ice or wind` |
 | 9051 | Behemoth | story | 3280 Crystal Tower | 52 | 5 | `wind or light` |

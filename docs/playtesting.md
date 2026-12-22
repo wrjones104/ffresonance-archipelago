@@ -2,19 +2,21 @@
 
 Only open items that still need to be tested in game live here. Once tested, record the results in [docs/playtesting_archive.md](playtesting_archive.md) and remove completed items from this file. Automated suite tests are documented in [tests/README.md](../tests/README.md).
 
-Current builds: mod and world `1.1.5` (mod build `1513238c`, apworld build `f1ee6044`), on the game as updated on 2026-12-10. The last release is v1.1.4 (tester pre-release, tag `1.1.4`, from 89ca35d, 2026-12-18: mod build `d2b7c333`, apworld build `67e92685`).
+Current builds: mod and world `1.1.5` (mod build `d768d986`, apworld build `fa2ecaa3`), on the game as updated on 2026-12-10. The last release is v1.1.4 (tester pre-release, tag `1.1.4`, from 89ca35d, 2026-12-18: mod build `d2b7c333`, apworld build `67e92685`).
 
 Install: copy `Scripts`, `Assets` and the apworld from `dist`. Send the `[FFRAP]` lines of `UE4SS.log`. If the game crashes, send `Mods/FFRArchipelago/ap_trace.txt`, the crash folder, and the log before starting the game again.
 
 ## Open
 
-### Round 215: Chloe's weapon event and the Bow's pedestal
+### Round 218: Chloe's weapon event and the Bow's pedestal (PR #4)
 
 Chloe's weapon event is a check now ("Quest: Chloe's Weapon"), and its Ancient Bow opens Dabih's pedestal in the Chamber of Arms, a check with `include_chamber_of_arms` on. Copy `Scripts` and the apworld, and generate a new seed with `include_side_quests` and `include_chamber_of_arms` on.
 
+- [ ] The log shows mod `1.1.5` (build `d768d986`) and the client apworld build `fa2ecaa3`.
 - [ ] After Secrets Unearthed, Chloe in Felicitas starts the event, and in the Chamber of Arms she gives the Archipelago item: the pop-up names it, and the check goes out (`quest:100` in the log). No Ancient Bow comes with it.
 - [ ] With the Ancient Bow received, Dabih's pedestal starts the fight, and the win sends `boss:9952` and its Crystal Fragment. The window after it names the check's item, not the Artemis Bow.
-- [ ] Say how hard Dabih is at your level: his weakness is not known yet, so the logic asks only for tier D at level 50.
+- [ ] Say how hard Dabih is at your level. He is weak to ice and light, and the logic asks for one of them.
+- [ ] On a seed made before this build, with the side quests on (a 1.0.1 or 1.1.4 seed): Chloe gives the real Ancient Bow, and no `check quest:100` line comes.
 
 ### Round 217: the bosses' new flags
 
@@ -27,7 +29,6 @@ Lazarov and Archwitch Fina came back and were beaten on 2026-12-22. Two checks a
 
 The cap itself passed on 2026-12-22. Copy `Scripts` and the apworld.
 
-- [ ] The client's log shows apworld build `f1ee6044`.
 - [ ] A new seed with no `final_boss_fragments` in its yaml: the Seed tab asks for 25 fragments.
 - [ ] Raise a cap you had set. The next `scale:` line has the higher levels.
 - [ ] Say how the EXP, gil and MRP feel once you are past the cap: they stop growing with the levels.
@@ -69,10 +70,15 @@ Copy `Scripts` and the apworld, and generate a new seed. Play on vanilla skills 
 
 ### PopTracker map tracker beta (idea 47)
 
-Pack v1.1.4, mod and apworld 1.1.4. The pack's build is in PopTracker's title bar after the layout's name. Install and use: [docs/poptracker.md](poptracker.md). Say which layout you use (1440p or compact) and send a screenshot with anything that looks wrong.
+Pack v1.1.5, mod and apworld 1.1.5. The pack's build is in PopTracker's title bar after the layout's name. Install and use: [docs/poptracker.md](poptracker.md). Say which layout you use (1440p or compact) and send a screenshot with anything that looks wrong.
 
-- [ ] The title bar shows the pack's build (`v1.1.4 build <hash>`) after loading it. Say which build you have.
-- [ ] The map tab follows you: walk into a town, a dungeon, and back to the world map.
+- [ ] The title bar shows the pack's build (`v1.1.5 build <hash>`) after loading it. Say which build you have.
+- [ ] The map tab follows you: walk into a town, a dungeon, and back to the world map. It should switch within about a second.
+- [ ] Each continent unlock has its own color and short name.
+- [ ] The counters at the top of the Items tab: "Done" matches the client's count, and PopTracker does not stutter while they update.
+- [ ] Bosses, side quests and shops have pins in the right places, and a place's world map pin turns green when a check inside is in logic.
+- [ ] A hinted check is marked on the map until it is found.
+- [ ] With `include_chamber_of_arms` and the side quests on, Dabih is listed in the Chamber of Arms.
 - [ ] Green and red checks match what you can reach. Name any check that is red but reachable, or green but locked, and how you got there.
 - [ ] Each check's pin sits where the chest, shiny or shard is in the game. Name any that are off.
 - [ ] Party members, Visions and key items light up when received.

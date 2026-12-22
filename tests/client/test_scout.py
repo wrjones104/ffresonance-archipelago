@@ -74,6 +74,11 @@ async def main():
     ctx2.scout_locations()
     await asyncio.sleep(0)
     check("no second request on reconnect", sent == [], sent)
+    # Round 218: `cfg chloe` says whether the seed holds Chloe's check, whatever its options say
+    ctx2.server_locations = set(ids) | {LOCATION_KEY_TO_ID["quest:100"]}
+    ctx2.write_config({"include_side_quests": True})
+    with open(os.path.join(folder, "ap_in.txt"), encoding="utf-8") as f:
+        check("a seed with Chloe's check says so", "cfg\tchloe\t1" in f.read().splitlines())
     check("LOCATION_ID_TO_KEY reverses the table", LOCATION_ID_TO_KEY[ids[0]] == keys[0])
     for c in (ctx, ctx2):
         if c.keep_alive_task:

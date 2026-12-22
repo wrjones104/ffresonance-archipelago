@@ -268,7 +268,9 @@ G.QUESTS = { { key = "quest:13", counter = 28, value = 40, map = 2030, before = 
                key2 = "quest2:13", item2 = -1 },
              { key = "quest:6", counter = 7, value = 60, map = 3160, before = 50, rows = { "ChrEv_0070_006_01" } },
              { key = "quest:34", counter = 44, value = 20, rows = { "SubEv_C05_MogChase_06_NPC01_01" } } }
-function G.QuestsPatch(second) G.questPatches = (G.questPatches or 0) + 1; G.questSecond = second; return 2 end
+G.CHLOE_QUEST = "quest:100"
+function G.QuestsPatch(second, chloe)
+  G.questPatches = (G.questPatches or 0) + 1; G.questSecond, G.questChloe = second, chloe; return 2 end
 G.MECHABO = { counter = 16, start = 10, delivered = 219, lid = 1004, tackle = 404110, requests = { 17, 26 }, hunt = 1001 }
 function G.BoardQuest(id) return G.board or "not on the board" end
 function G.OrderRequestQuests(ids) local out = G.toOrder or {}; G.toOrder = nil; return out end
@@ -3419,6 +3421,22 @@ assert any("quest 17 done, quest 26 open" in s for s in logs()), "round 93: the 
 n = len([s for s in logs() if s.startswith("mechabo: progress")])
 tick(4)
 assert len([s for s in logs() if s.startswith("mechabo: progress")]) == n, "logged once per change"
+
+# Round 218: Chloe's weapon event is a check only in a seed that holds it (`cfg chloe`)
+CHLOE_COUNTER, CHLOE_REWARD = 50, 20
+for seed, chloe in (("S218old", ""), ("S218new", "cfg\tchloe\t1\n")):
+    inbox(f"seed\t{seed}:0:1\ncfg\topenworld\t1\ncfg\tquests\t1\n{chloe}", "w")
+    L, G = boot5("SD_" + seed.upper(), "0", {})
+    L.globals().G = G
+    L.execute(SCALE_STUB)
+    G.chests = L.table()
+    G.story = 8000
+    L.execute(f"""
+      G.QUESTS[#G.QUESTS + 1] = {{ key = G.CHLOE_QUEST, counter = {CHLOE_COUNTER}, value = {CHLOE_REWARD}, rows = {{ "SubEv_C01_Chloe_Weapon_02" }} }}
+      G.progress[{CHLOE_COUNTER}] = {CHLOE_REWARD}""")
+    tick(12)
+    assert G.questPatches and bool(G.questChloe) == bool(chloe), "the row patch is told whether she is in the seed"
+    assert ("check\tquest:100\n" in read("ap_out.txt")) == bool(chloe), (seed, read("ap_out.txt")[-200:])
 
 inbox("seed\tS78n:0:1\ncfg\topenworld\t1\ncfg\tquests\t0\n", "w")
 L, G = boot5("SD_NOQUESTS", "0", {})

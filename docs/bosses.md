@@ -311,7 +311,7 @@ Each esper's chain runs on its own counter. Every first step holds at story 8000
 - A first awakening's win also sets flags 1237 and 944, and its pedestal is shown while the final weapon (`{item:10N97}`) is not held.
 - **Round 136:** with `include_merchant_ships` on as well, Elnath (Tome, 905) and Shaula (Cloak, 911) are locations too, as ships 3 and 2 sell their weapons. Their rules: lightning and wind.
 - **Built in round 135:** `include_chamber_of_arms` (off by default) makes the first awakenings boss locations, each with a Crystal Fragment, checked by its flag. Only the seven whose base weapon a location holds: Aldhafera (Katana, 902), Tegmine (Hammer, 904), Alhena (Firearm, 906), Sheratan (Rod, 907), Nunki (Whip, 908), Vindemiatrix (Garment, 910) and Brachium (Accessory, 912). The Hammer and the Garment are radar treasures, so their two need `include_radar_treasures`. Each fight needs its base weapon, which is a progression item while the option is on, and its rule is tier D at level 50 with the weakness from the dump. The other five (Alpherg, Dabih, Elnath, Sadalsuud, Shaula) wait: their weapons come from an enemy, Chloe's event or a merchant ship, none a location. The mod sends a fight's check only with the seed's `cfg arms`, and leaves the fights' scaling as it was. The win still gives the awakened weapon.
-- **Round 215 (the user, 2026-12-21):** Chloe's weapon event is a side quest location ("Quest: Chloe's Weapon", `quest:100`), so the Ancient Bow is in the pool, and with `include_side_quests` on Dabih (Bow, 903) is a location too, with its fragment. His weakness is not read from the dump yet, so his rule is tier D at level 50 alone. His win row gives the stand-in for the Artemis Bow (10399), only with the side quests on.
+- **Round 218 (PR #4, SoriiOnABudget):** Chloe's weapon event is a side quest location ("Quest: Chloe's Weapon", `quest:100`), so the Ancient Bow is in the pool, and with `include_side_quests` on Dabih (Bow, 903) is a location too, with its fragment. He is weak to ice and light in both his forms (`DT_UnitParameter`, 601 and 602), so his rule is tier D at level 50 with one of them. Seeds made before v1.1.5 do not have Chloe's check. The client writes `cfg chloe 1` only when the server lists it. Without it Chloe gives the Ancient Bow and Dabih's win the Artemis Bow (10399), as in the base game.
 - Each pedestal also has one to six more groups with no start of their own. They are likely the fight's later waves.
 
 Where the base weapons come from:
@@ -320,7 +320,7 @@ Where the base weapons come from:
 |---|---|
 | Ancient Katana (10298), Firearm (10798), Rod (10898), Whip (10697), Accessory (12098) | chests: Crystal Tower, Oblivion Palace (two, behind Tablet Shards), Pharm, a Zoldaad dungeon |
 | Ancient Hammer (10497), Garment (11098) | radar treasures 6 and 2 |
-| Ancient Bow (10398) | Chloe's weapon event (`SubEv_C01_Chloe_Weapon_02`, after Secrets Unearthed); a location with `include_side_quests` (round 215) |
+| Ancient Bow (10398) | Chloe's weapon event (`SubEv_C01_Chloe_Weapon_02`, after Secrets Unearthed); a location with `include_side_quests` (round 218) |
 | Ancient Cloak (11598), Tome (10598) | the merchant ships, 40,000 and 45,000 gil; locations with `include_merchant_ships` (round 136) |
 | Ancient Greatsword (10198), Cuirass (11398) | the Arena's Fledgling Battle 3 and Brawler Battle 5 first-time rewards; locations with `arena_ranks` (round 137) |
 
@@ -368,5 +368,5 @@ Used to check names, levels and places. The game data wins where they differ.
 ## Round 137: the Arena's battles and the Chamber of Arms' weapons
 
 - **The Arena's battles** (the user): with `arena_ranks` N, each battle of ranks 1 to N is a location holding its first-time reward (`data/arena_battles.tsv`), checked by its `Status` 3 in the save's `colosseumProgress.RankBattle`. The rank locations stay, with their fragments. Fledgling Battle 5's first-time reward is the Gaia Hammer, which leg 2 met as a second hammer: with the espers on it always gives the stand-in.
-- **The Chamber of Arms** (the user): the awakened weapons are in the pool, and each awakening's win gives the stand-in. Alpherg (Greatsword) and Sadalsuud (Cuirass) are locations too, as the Arena holds their base weapons (ranks 1 and 2). Dabih (Bow) waited for Chloe's event, which round 215 made a location.
+- **The Chamber of Arms** (the user): the awakened weapons are in the pool, and each awakening's win gives the stand-in. Alpherg (Greatsword) and Sadalsuud (Cuirass) are locations too, as the Arena holds their base weapons (ranks 1 and 2). Dabih (Bow) waited for Chloe's event, which round 218 made a location.
 

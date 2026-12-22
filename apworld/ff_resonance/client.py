@@ -397,6 +397,9 @@ class FFResonanceContext(BaseContext):
         wanted.append(("cfg", "chocobo", int(bool(slot_data.get("start_with_chocobo", True)))))
         wanted.append(("cfg", "radar", int(bool(slot_data.get("include_radar_treasures")))))
         wanted.append(("cfg", "quests", int(bool(slot_data.get("include_side_quests")))))
+        # Round 218: Chloe's weapon event became a location after v1.1.4. In an older seed she keeps
+        # her Ancient Bow, so ask the server's own location list, not the side quests' option.
+        wanted.append(("cfg", "chloe", int(LOCATION_KEY_TO_ID["quest:100"] in self.server_locations)))
         wanted.append(("cfg", "gifts", int(bool(slot_data.get("npc_gifts")))))
         wanted.append(("cfg", "quest2", int(bool(slot_data.get("quest_second_rewards")))))
         wanted.append(("cfg", "adamantite", int(bool(slot_data.get("adamantite_chests")))))

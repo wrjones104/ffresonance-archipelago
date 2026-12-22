@@ -47,6 +47,7 @@ TITAN, ODIN, GAIA_HAMMER = 9909, 9913, "Gaia Hammer"
 ESPER_NAMES = ("Siren", "Ramuh", "Titan", "Ifrit", "Shiva", "Odin", "Carbuncle", "Leviathan", "Bahamut")
 CARBUNCLE_QUEST = "Ruby Cave: Carbuncle"
 ELNATH, SHAULA = 9924, 9943   # the Tome's and the Cloak's pedestals
+DABIH = 9952                  # the Bow's
 SHIP_SALES = 4   # ship 5's radar part is left out
 TEGMINE, ANCIENT_HAMMER, SHERATAN = 9929, "Ancient Hammer", 9922   # a radar treasure's weapon, and a chest's
 ARENA_RANK_1, ARENA_RANK_2, ARENA_RANK_3 = 9704, 9709, 9715   # each rank's last fight keys it
@@ -1037,6 +1038,11 @@ class TestBossCapabilities(FFResonanceTestBase):
         self.assertFalse(boss.can_reach(self.multiworld.state))
         self.collect_by_name(["Fina"])
         self.assertTrue(boss.can_reach(self.multiworld.state))
+
+    def test_dabih_needs_one_of_his_weaknesses(self) -> None:
+        """Round 218: ice or light, from the dump."""
+        for elements, beatable in (({"ice"}, True), ({"light"}, True), ({"fire", "lightning"}, False)):
+            self.assertEqual(BOSS_NEEDS[DABIH](elements.__contains__), beatable, elements)
 
     def test_every_late_boss_has_needs_of_its_own(self) -> None:
         """Round 121: tiers C and D have per-boss rules from the dump, and each rule asks only for

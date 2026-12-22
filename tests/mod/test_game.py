@@ -3377,6 +3377,7 @@ questRows = {
   ChrEv_0420_005_01 = { ObtainItemList = itemList({ { 13051, 1 }, { 25002, 1 } }) },
   SubEv_C01_Chloe_04 = { ObtainItemList = itemList({ { 12032, 1 }, { 25000, 1 } }) },
   SubEv_C05_MogChase_06_NPC01_01 = { ObtainItemList = itemList({ { 33, 1 } }) },
+  SubEv_C01_Chloe_Weapon_02 = { ObtainItemList = itemList({ { 10398, 1 } }) },
   FEV_Town_01Gra_05_981_01 = { ObtainItemList = itemList({ { 10113, 1 }, { 11014, 1 } }) },
   FEV_Town_08Gro_01_1540_01 = { ObtainItemList = itemList({ { 27006, 1 } }) },
   GimEv_MerchantShip_Buy_02 = { ObtainItemList = itemList({ { 11598, 1 } }) },
@@ -3413,6 +3414,10 @@ assert L.eval("G.QuestsPatch(true)") == 2
 assert L.eval("rewards('SubEv_C01_Zairu_04')") == STAND_IN_POTION, "the gil goes"
 assert L.eval("rewards('SubEv_C01_Chloe_04')") == STAND_IN_POTION, "the Shard goes"
 assert L.eval("G.QuestsPatch(true)") == 0
+# Round 218: a seed made before v1.1.5 has the side quests but not Chloe's check: she keeps her bow
+assert L.eval("rewards('SubEv_C01_Chloe_Weapon_02')") == "10398x1", "an older seed: the Ancient Bow is hers to give"
+assert L.eval("G.QuestsPatch(true, true)") == 1
+assert L.eval("rewards('SubEv_C01_Chloe_Weapon_02')") == STAND_IN_POTION, "her check is in the seed"
 # Round 97 (the user): an NPC gift's row gives the stand-in in place of both its items; the
 # Magi-tenna's only with the radar treasures
 GIFT_ROWS = 7   # round 98: 1407 and 1409 left out; 1403 unreachable at story 8000
@@ -3457,9 +3462,9 @@ assert L.eval("G.QUESTS[32].key") == "quest:100" and L.eval("G.QUESTS[32].counte
 assert L.eval("G.QUESTS[32].value") == 20 and L.eval("G.QUESTS[32].item") == 10398, "Chloe gives the Ancient Bow"
 assert L.eval("G.QUESTS[32].map") == 3290 and L.eval("G.QUESTS[32].before") == 10, "in the Chamber of Arms"
 # The Bow's pedestal (Dabih) is a location once its weapon is: sent by its flag, its win row gives
-# the stand-in only with the side quests on.
+# the stand-in only in a seed that holds Chloe's check (round 218).
 assert L.eval("G.ARMS_REWARDS['12Arms_03Bow_1stAwake_Victory'].item") == 10399
-assert L.eval("G.ARMS_REWARDS['12Arms_03Bow_1stAwake_Victory'].needs[1]") == "quests"
+assert L.eval("G.ARMS_REWARDS['12Arms_03Bow_1stAwake_Victory'].needs[1]") == "chloe"
 assert L.eval("G.ARMS_POPUP.weapons['Ancient Bow']") == "boss:9952"
 assert L.eval("G.QUESTS[1].key") == "quest:0" and L.eval("G.QUESTS[1].counter") == 1 and L.eval("G.QUESTS[1].value") == 50
 assert L.eval("G.MECHABO.counter") == 16 and L.eval("G.MECHABO.start") == 10

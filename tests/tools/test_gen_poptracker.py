@@ -326,6 +326,15 @@ class TestGenPoptracker(unittest.TestCase):
 
         clear()
         fn = L.globals()
+        # Round 218: every pedestal's weapon has a source, and Dabih's (the Bow) is a side quest.
+        dabih = 9952
+        self.assertEqual(L.eval("""(function() local out = {}
+          for id, src in pairs(LOGIC_DATA.ARMS_SOURCES) do if src.kind == "never" then out[#out + 1] = id end end
+          return table.concat(out, " ") end)()"""), "")
+        for quests in (True, False):
+            clear({"include_chamber_of_arms": True, "include_side_quests": quests})
+            self.assertEqual(bool(fn.arms_boss_visible(dabih)), quests)
+        clear()
         # The check counters (the user, 2026-12-20): in logic and not done, done of the seed's.
         L.execute('''
         AccessibilityLevel = { None = 0, Partial = 1, Normal = 6 }

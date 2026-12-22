@@ -577,6 +577,7 @@ local function newSession(key)
     state.slots, state.slotItems, state.bindPending, state.live = {}, {}, false, nil
     state.scouts, state.walked, state.walkMap = {}, nil, nil
     seedCfg.party, seedCfg.finalboss, seedCfg.chocobo, seedCfg.airship, seedCfg.continent, seedCfg.radar = nil, nil, nil, nil, nil, nil
+    seedCfg.chloe = nil
     seedCfg.quests, seedCfg.quest2, seedCfg.goal, seedCfg.checks, seedCfg.hidequests = nil, nil, nil, nil, nil
     seedCfg.forge, seedCfg.keyitems, seedCfg.server, seedCfg.player = nil, nil, nil, nil
     seedCfg.partymembers, seedCfg.visions, seedCfg.arena, seedCfg.arms, seedCfg.shops = nil, nil, nil, nil, nil
@@ -630,6 +631,8 @@ local function readInbox(initial)
             game.blankAdamantite = f[3] == "1"
         elseif f[1] == "cfg" and f[2] == "quests" then
             seedCfg.quests = f[3] == "1"
+        elseif f[1] == "cfg" and f[2] == "chloe" then
+            seedCfg.chloe = f[3] == "1"
         elseif f[1] == "cfg" and f[2] == "gifts" then
             seedCfg.gifts = f[3] == "1"
         elseif f[1] == "cfg" and f[2] == "quest2" then
@@ -1312,7 +1315,7 @@ local function scanBosses()
         for _, q in ipairs(game.QUESTS) do
             local done = (game.ProgressValue(q.counter) or 0) >= q.value
             if done and seedCfg.quest2 and q.key2 and report("check", q.key2) then log("check " .. q.key2) end
-            if done and report("check", q.key) then
+            if done and (q.key ~= game.CHLOE_QUEST or seedCfg.chloe) and report("check", q.key) then
                 log("check " .. q.key)
                 local text, span = state.questPopup(q)
                 if text and state.questPopups[q.key] ~= save.obj then
@@ -2891,7 +2894,7 @@ local function tick()
                     log("radar: " .. tostring(written) .. " treasure rewards set to the pop-up's stand-in" .. (okRadar and "" or " (failed)"))
                 end
                 if newSave and seedCfg.quests then
-                    local okQuests, written = pcall(game.QuestsPatch, seedCfg.quest2)
+                    local okQuests, written = pcall(game.QuestsPatch, seedCfg.quest2, seedCfg.chloe)
                     log("quests: " .. tostring(written) .. " reward rows without the location's item" .. (okQuests and "" or " (failed: " .. tostring(written) .. ")"))
                 end
                 if newSave and seedCfg.keyitems then

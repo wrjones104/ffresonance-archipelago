@@ -1161,6 +1161,7 @@ def build_logic_data_lua(data: Any, boss_ast: dict[str, Any], lookups: dict[str,
     radar_weapons = {loc["vanilla"] for loc in data.RADAR}
     ship_weapons = {loc["vanilla"] for loc in data.SHIPS}
     arena_weapons = {b["vanilla"]: b["arena"] for b in data.ARENA_BATTLES}
+    quest_weapons = {loc["vanilla"] for loc in data.SIDE_QUESTS}
     for boss_id, weap in arms_weapons.items():
         if weap in chest_weapons:
             weapon_sources[boss_id] = {"kind": "always"}
@@ -1170,6 +1171,8 @@ def build_logic_data_lua(data: Any, boss_ast: dict[str, Any], lookups: dict[str,
             weapon_sources[boss_id] = {"kind": "ship"}
         elif weap in arena_weapons:
             weapon_sources[boss_id] = {"kind": "arena", "rank": arena_weapons[weap]}
+        elif weap in quest_weapons:
+            weapon_sources[boss_id] = {"kind": "quest"}
         else:
             weapon_sources[boss_id] = {"kind": "never"}
 
@@ -1726,6 +1729,7 @@ function arms_boss_visible(boss_id)
   if src.kind == "radar" then return SLOT_DATA.include_radar_treasures end
   if src.kind == "ship" then return SLOT_DATA.include_merchant_ships end
   if src.kind == "arena" then return arena_rank_enabled(src.rank) end
+  if src.kind == "quest" then return SLOT_DATA.include_side_quests end
   return false
 end
 

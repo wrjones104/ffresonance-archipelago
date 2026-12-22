@@ -3655,7 +3655,7 @@ G.BOSSES = {
     { group = 9924, flag = 905, option = "arms", need = 1 }, { group = 9943, flag = 911, option = "arms", need = 1 },
     -- Round 137: the Greatsword's (Alpherg) and the Cuirass's (Sadalsuud), from the Arena's battles.
     { group = 9957, flag = 901, option = "arms", need = 1 }, { group = 9954, flag = 909, option = "arms", need = 1 },
-    -- 2026-12-21: the Bow's (Dabih), from Chloe's weapon event, a side quest location.
+    -- Round 218: the Bow's (Dabih), from Chloe's weapon event, a side quest location.
     { group = 9952, flag = 903, option = "arms", need = 1 },
     -- Round 136: the espers. Odin's Shadow's win only moves counter 17 to 30.
     { group = 9908, flag = 92, option = "espers", need = 1 }, { group = 9909, flag = 96, option = "espers", need = 1 },
@@ -4182,6 +4182,7 @@ end
 -- Round 78: side quests that are locations (quests.lua, from data/quests.tsv; docs/side_quests.md).
 -- A quest's check is its counter at or past the value its reward row writes.
 G.QUESTS = require("quests")
+G.CHLOE_QUEST = "quest:100"   -- in seeds from v1.1.5 on (`cfg chloe`, round 218)
 -- Round 97 (the user): the one-time NPC gifts, locations by their flags (gifts.lua).
 G.GIFTS = require("gifts")
 -- The Mechabo quests run on progress 16, which the story's repair request (C02_219_02, at story
@@ -4931,7 +4932,8 @@ end
 -- Round 137 (the user): the Chamber of Arms' awakened weapons are in the pool, so a first
 -- awakening's win row gives the stand-in in place of its weapon. Only for fights that are
 -- locations: a fight whose base weapon comes from a location (`needs`: the seed's cfg line and the
--- value it must reach; none for the chests' weapons, which are always locations).
+-- value it must reach; none for the chests' weapons, which are always locations). The Bow's needs
+-- Chloe's check, which seeds made before v1.1.5 do not have (round 218).
 G.ARMS_REWARDS = {
     ["12Arms_02Blade_1stAwake_Victory"] = { item = 10299 }, ["12Arms_06Gun_1stAwake_Victory"] = { item = 10799 },
     ["12Arms_07Rod_1stAwake_Victory"] = { item = 10899 }, ["12Arms_08Whip_1stAwake_Victory"] = { item = 10698 },
@@ -4942,7 +4944,7 @@ G.ARMS_REWARDS = {
     ["12Arms_11Cloak_1stAwake_Victory"] = { item = 11599, needs = { "ships", 1 } },
     ["12Arms_01Sword_1stAwake_Victory"] = { item = 10199, needs = { "arena", 1 } },
     ["12Arms_09HeavyArmor_1stAwake_Victory"] = { item = 11399, needs = { "arena", 2 } },
-    ["12Arms_03Bow_1stAwake_Victory"] = { item = 10399, needs = { "quests", 1 } },
+    ["12Arms_03Bow_1stAwake_Victory"] = { item = 10399, needs = { "chloe", 1 } },
 }
 -- `cfg` holds the seed's numbers (radar, ships, arena). Returns the entries written.
 -- Round 154 (the user): the stand-in's count is 0, so no Potion goes into the bag; its window shows
@@ -5341,12 +5343,15 @@ end
 -- rows hold only the location's item, and left empty they showed "You obtained a vision!", which
 -- the mod did not find to write into. A quest with no `before` (no pop-up armed ahead of its
 -- check) keeps the stand-in Potion in a row that would be left empty. Safe to run again: a row
--- without the item is left alone. Returns the rows written.
+-- without the item is left alone. Without `chloe` (a seed that does not hold her check, round 218)
+-- Chloe's row keeps the Ancient Bow. Returns the rows written.
 G.VISION_IDS = { first = 13000, last = 13999 }
-function G.QuestsPatch(second)
+function G.QuestsPatch(second, chloe)
     local quests = {}
     for _, q in ipairs(G.QUESTS) do
-        for _, r in ipairs(q.rows) do quests[r] = q end
+        if chloe or q.key ~= G.CHLOE_QUEST then
+            for _, r in ipairs(q.rows) do quests[r] = q end
+        end
     end
     local written = 0
     EachTalkRow(function(key, row)

@@ -2800,6 +2800,17 @@ The user: start the rest of the boss work (Evan, Lazarov, Gilgamesh, the charact
 
 **Results (the user, 2026-12-11, mod 0d3c9a47):** passed. Talking to the receptionist, the menu's first battle shows the Archipelago item from the first frame, and every battle after it too. Nothing is left open for v0.34.0.
 
+## Round 218 (2026-12-22: PR #4 by SoriiOnABudget merged; built: mod 1.1.5 build d768d986, apworld build fa2ecaa3)
+
+**Merged:** the PopTracker maps, pins, counters and hint marks (idea 47), Chloe's weapon event as "Quest: Chloe's Weapon" (`quest:100`), and Dabih, the Bow's pedestal, as a Chamber of Arms location. The PR's own notes called this round 215.
+
+**Fixed on top:**
+- The mod took Chloe's Ancient Bow out of every seed with the side quests on, and the Artemis Bow with the Chamber of Arms on, also in seeds made before the check existed. The client now writes `cfg chloe` from the server's own location list, and without it both rewards stay the game's.
+- Dabih had no rule of his own. The dump gives him ice and light as weaknesses, in both forms.
+- The pack had no source for the Ancient Bow, so its logic never showed Dabih. A side quest is a source now.
+
+Not tested in game yet: the checks are in [playtesting.md](playtesting.md).
+
 ## Round 217 (the user, 2026-12-21: no Lazarov on the balcony; built: mod 1.1.5 build 1513238c, apworld unchanged, f1ee6044)
 
 **Results (the user, on mod build 9f8071e0, a finished seed's save):**

@@ -88,7 +88,7 @@ All 33 from the quest log. "Done" is the test that reports the check: the counte
 | 37 | Battle at the Big Bridge | 54 | | Genji Gloves (twice), Genji Armor | Lanzelt, Olderion, Zoldaad | Gilgamesh's fights | no: bosses.md tier 2 |
 | 38 | Iron Splitter | 17 | | Odin | Gronoa, Mysidia | Odin's Shadow | no: bosses.md tier 2 |
 
-That is 31 locations: 28 from round 78, and the three Mechabo quests from round 133.
+That is 31 locations: 28 from round 78, and the three Mechabo quests from round 133. Round 218 added a 32nd from outside the log, Chloe's weapon event (below).
 
 **Notes from the data:**
 - **Every accept test holds at story 8000** (`{progress:0}>=N`), except Arise, Mechabo!. Its start row `C02_219_02` tests `{progress:0}==2120` (idea 33).
@@ -104,7 +104,7 @@ That is 31 locations: 28 from round 78, and the three Mechabo quests from round 
 - **Character quests also give stat bonuses** ("Attribute Bonus: Rain"), from the row's unit settings. They stay vanilla.
 
 **Also with rewards, outside the quest log** (a later pass):
-- Chloe's weapon (`SubEv_C01_Chloe_Weapon_02`, Ancient Bow, counter 50, Chamber of Arms). It starts after Secrets Unearthed. **A location since round 215** (the user, 2026-12-21): "Quest: Chloe's Weapon", `quest:100` in `data/quests.tsv`. It has no quest log entry, so the id is ours (100, past the log's last, 38), its name comes from the note, and the Quests screen shows no Rewards for it. Chloe starts it in Felicitas (`SubEv_C01_Chloe_Weapon_01`, counter 50 to 10), and her reward row in the Chamber of Arms sets 20. The mod checks counter 50 at 20 or more, and writes the pop-up early on map 3290 while the counter reads 10. Its Ancient Bow opens Dabih's pedestal (docs/bosses.md).
+- Chloe's weapon (`SubEv_C01_Chloe_Weapon_02`, Ancient Bow, counter 50, Chamber of Arms). It starts after Secrets Unearthed. **A location since round 218** (PR #4), in seeds made with v1.1.5 or later: "Quest: Chloe's Weapon", `quest:100` in `data/quests.tsv`. It has no quest log entry, so the id is ours (100, past the log's last, 38), its name comes from the note, and the Quests screen shows no Rewards for it. Chloe starts it in Felicitas (`SubEv_C01_Chloe_Weapon_01`, counter 50 to 10), and her reward row in the Chamber of Arms sets 20. The mod checks counter 50 at 20 or more, and writes the pop-up early on map 3290 while the counter reads 10. Its Ancient Bow opens Dabih's pedestal (docs/bosses.md).
 - The Kol moogle (`SubEv_C01_Moogle_01`, Magicite Shard).
 - Zoldaad Castle's events (`SubEv_Dng_06Zol_44_GimEv_04` Turbo Ether, `_06` Hairpin of Grace).
 - The Stone Statue (`SubEv_StoneStatue_Peace_LightUp`, Tyr's Armor). No map actor runs it directly, so something else (a sequence or Blueprint) does.

@@ -292,8 +292,8 @@ BOSS_NEEDS: dict[int, Callable[[Callable[[str], bool]], bool]] = {
     9943: lambda has: has("wind"),                                                          # Shaula
     9957: lambda has: has("ice") or has("wind"),                                            # Alpherg
     9954: lambda has: True,                                                                 # Sadalsuud: no weakness
-    # 2026-12-21: Dabih's weakness is not read from the dump yet; tier D at level 50 is the rule.
-    9952: lambda has: True,                                                                 # Dabih
+    # Round 218, from the dump. His Cultist is weak to fire and his Warlock to lightning.
+    9952: lambda has: has("ice") or has("light"),                                           # Dabih
     # Round 136: the espers, from the dump's weaknesses.
     # Lightning does nothing to it.
     9908: lambda has: has("earth"),                                                         # Ramuh
