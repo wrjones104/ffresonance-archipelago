@@ -700,7 +700,7 @@ L.execute('commands["ffrap_status"]("ffrap_status", {})')
 print("main: ok")
 
 # Idea 47 (PR #3 review): the PopTracker pack's `where` and `stars` lines. `where` is written on a
-# map change and after a move of PLACE.whereStep (400) units, never for a smaller move; `stars`
+# map change and after a move of PLACE.whereStep (200) units, never for a smaller move; `stars`
 # only when a Vision's stars change, and `-` when no Vision is owned.
 def lines(kind):
     return [l for l in read("ap_out.txt").splitlines() if l.startswith(kind + "\t")]
@@ -712,16 +712,17 @@ L.execute('package.loaded.game.PlayerPose = function() return { x = PX or 0, y =
 G.map = 2002
 tick(14)
 wheres = len(lines("where"))
-L.execute("PX, PY = 300, 0")                               # 300 units: under the step
+L.execute("PX, PY = 150, 0")                               # 150 units: under the step
 tick(2)
 assert len(lines("where")) == wheres, lines("where")
-L.execute("PX, PY = 300, 500")                             # 500 more: past it
+L.execute("PX, PY = 150, 250")                             # 250 more: past it
 tick(2)
-assert lines("where")[-1] == "where\t2002\t300\t500\t0", lines("where")
+assert lines("where")[-1] == "where\t2002\t150\t250\t0", lines("where")
 assert len(lines("where")) == wheres + 1
 G.map = 2003                                               # a map change, standing still
-tick(14)
-assert lines("where")[-1] == "where\t2003\t300\t500\t0", lines("where")
+tick(4)                                                    # out soon, not after the map settles
+assert lines("where")[-1] == "where\t2003\t150\t250\t0", lines("where")
+tick(11)
 assert lines("stars")[-1:] == ["stars\t-"], lines("stars")  # no Vision owned
 stars = len(lines("stars"))
 tick(3)

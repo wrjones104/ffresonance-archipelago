@@ -30,3 +30,4 @@ quest	counter	value	rows	needs	party	note
 34	44	20	SubEv_C05_MogChase_06_NPC01_01,SubEv_C05_MogChase_06_NPC02_01,SubEv_C05_MogChase_06_NPC03_01,SubEv_C05_MogChase_06_NPC01_01_loot,SubEv_C05_MogChase_06_NPC02_01_loot,SubEv_C05_MogChase_06_NPC03_01_loot			Mog Tag: one catch, any moogle
 35	44	40	SubEv_C05_MogChase_06_NPC01_02,SubEv_C05_MogChase_06_NPC02_02,SubEv_C05_MogChase_06_NPC03_02,SubEv_C05_MogChase_06_NPC01_02_loot,SubEv_C05_MogChase_06_NPC02_02_loot,SubEv_C05_MogChase_06_NPC03_02_loot			More Mog Tag
 36	44	60	SubEv_C05_MogChase_06_NPC01_03,SubEv_C05_MogChase_06_NPC02_03,SubEv_C05_MogChase_06_NPC03_03,SubEv_C05_MogChase_06_NPC01_03_loot,SubEv_C05_MogChase_06_NPC02_03_loot,SubEv_C05_MogChase_06_NPC03_03_loot			Even More Mog Tag
+100	50	20	SubEv_C01_Chloe_Weapon_02	16		Chloe's Weapon: no quest log entry (id 100 is ours); Chloe gives the Ancient Bow in the Chamber of Arms after Secrets Unearthed, and its pedestal (Dabih) needs it

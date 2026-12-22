@@ -29,9 +29,15 @@ Say which build you have when you report something.
 ## What it shows
 
 - **Maps.** The world map is split by continent ("World Map - Grandshelt" and so on). Towns and
-  dungeons have their own tabs. The tab follows you as you move in the game.
+  dungeons have their own tabs, under their continent; a place with several floors or parts has a
+  tab for each. A world map pin holds every check inside its place, its shops too. Side quests sit
+  where you get the reward, a shop at its shopkeeper, a boss where the fight starts. A check that
+  Archipelago has hinted is marked. The tab follows you as you move in the game.
 - **Colours.** Green: in logic. Red: out of logic, for example past a boss the logic does not think
   you can beat yet. You can still take a red check if you get there; it counts as normal.
+- **Check counters.** At the top of the Items tab: how many checks are in logic and not done, and
+  how many are done of all. Once connected, "all" is your seed's checks; before that, every check
+  the pack knows. They update about once a second.
 - **Items tab.** The continent unlocks and progression items, the party, the Visions with their
   stars (0 to 3, from the save or from awakening items), key items, and the story and cave bosses.
   A boss lights up once its check is sent, and a lit boss counts as passed for the logic.
@@ -39,7 +45,7 @@ Say which build you have when you report something.
 
 ## Known limits
 
-- 6 checks have no map pin: 3 on the Crystal Tower's invisible path and 3 radar treasures at sea.
+- Three radar treasures lie out at sea, off every world map picture. Their pins sit on the edge of the nearest picture, on the side the treasure lies.
 - Bosses, sanctum crystals and Crystal Fragments are in lists, not pinned on the maps yet.
 - Siren, Aether and Leviathan show their face, not a full sprite: their sheets have no whole frame.
 - The radar and Tablet Shard icons are stand-ins: the game has no icon for either.

@@ -104,7 +104,7 @@ That is 31 locations: 28 from round 78, and the three Mechabo quests from round 
 - **Character quests also give stat bonuses** ("Attribute Bonus: Rain"), from the row's unit settings. They stay vanilla.
 
 **Also with rewards, outside the quest log** (a later pass):
-- Chloe's weapon (`SubEv_C01_Chloe_Weapon_02`, Ancient Bow, counter 50, Chamber of Arms). It starts after Secrets Unearthed.
+- Chloe's weapon (`SubEv_C01_Chloe_Weapon_02`, Ancient Bow, counter 50, Chamber of Arms). It starts after Secrets Unearthed. **A location since round 215** (the user, 2026-12-21): "Quest: Chloe's Weapon", `quest:100` in `data/quests.tsv`. It has no quest log entry, so the id is ours (100, past the log's last, 38), its name comes from the note, and the Quests screen shows no Rewards for it. Chloe starts it in Felicitas (`SubEv_C01_Chloe_Weapon_01`, counter 50 to 10), and her reward row in the Chamber of Arms sets 20. The mod checks counter 50 at 20 or more, and writes the pop-up early on map 3290 while the counter reads 10. Its Ancient Bow opens Dabih's pedestal (docs/bosses.md).
 - The Kol moogle (`SubEv_C01_Moogle_01`, Magicite Shard).
 - Zoldaad Castle's events (`SubEv_Dng_06Zol_44_GimEv_04` Turbo Ether, `_06` Hairpin of Grace).
 - The Stone Statue (`SubEv_StoneStatue_Peace_LightUp`, Tyr's Armor). No map actor runs it directly, so something else (a sequence or Blueprint) does.

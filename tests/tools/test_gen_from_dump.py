@@ -353,6 +353,9 @@ def main():
         assert npcs == [("BP_MapUnit_NPC_C_19", str(ARMOR_COUNTER), str(ARMOR_LIST), ""),
                         ("BP_MapUnit_NPC_C_19", str(ARMOR_COUNTER), str(ACCESSORY_LIST), ""),
                         ("BP_MapUnit_NPC_C_5", "14", "14", "{progress:0}<4250")], npcs
+        # Where each shopkeeper and fight trigger stands, for the PopTracker pins (2026-12-20).
+        assert {"x", "y", "z"} <= set(tsv(game / "shop_npcs.tsv")[0]), "shop_npcs has positions"
+        assert {"x", "y", "z"} <= set(tsv(game / "event_fights.tsv")[0]), "event_fights has positions"
         # Round 56: Oblivion Palace's chests, in chest order, with the shards each needs in all
         shard_rows = tsv(game / "shard_chests.tsv")
         assert [(r["map"], r["chest"], r["shards"]) for r in shard_rows] == [("2031", "0", "3"), ("2031", "1", "6")], shard_rows

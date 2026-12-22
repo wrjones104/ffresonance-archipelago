@@ -28,7 +28,7 @@ LAST_PALACE_CHEST = "chest:2031:24"   # Oblivion Palace's 4-Star Chamber: all 99
 PALACE_SHARDS = 99
 MARAUDER, LIQUID_THUNDER, ANTLION = 9079, 9083, 9060   # battle groups: a cave master, a story boss, an optional boss
 TARTAROSAURUS, BELMODAR, THE_HUNGER = 9112, 9004, 9012   # tier D, and two tier A with no needs
-QUEST_LOCATIONS = 31    # the quest log's 33, less two boss quests (round 133: the Mechabo three are in)
+QUEST_LOCATIONS = 32    # the quest log's 33, less two boss quests (round 133: the Mechabo three are in), and Chloe's weapon event (2026-12-21)
 QUEST_SECOND_REWARDS = 17   # round 98: 9 quests give a second item or a vision, 8 give gil
 # Quest items the game never tests (docs/side_quests.md, section 2): out of the pool.
 QUEST_ONLY_ITEMS = (20020, 20023, 20024, 20025, 20026, 20027, 20028, 20029, 20030, 20031, 20032)
@@ -36,7 +36,7 @@ CAVE_MASTERS, STORY_BOSSES, OPTIONAL_BOSSES = 15, 33, 4   # round 71: ten more; 
 ARENA_RANKS = 4   # round 135: one location per rank, behind arena_ranks
 # Round 135: the Chamber of Arms pedestals whose base weapon a location holds; round 136: two more,
 # whose weapons the merchant ships sell.
-ARMS_FIGHTS = 11   # round 137: Alpherg and Sadalsuud, from the Arena's battles
+ARMS_FIGHTS = 12   # round 137: Alpherg and Sadalsuud, from the Arena's battles; 2026-12-21: Dabih, from Chloe's event
 ESPERS = 6        # round 136: Ramuh, Titan, Ifrit, Shiva, Odin's Shadow; round 153: Bahamut
 FRAGMENT_BOSSES = CAVE_MASTERS + STORY_BOSSES + OPTIONAL_BOSSES + ARENA_RANKS + ARMS_FIGHTS + ESPERS
 ESPER_GROUPS = {int(b["key"].split(":")[1]) for b in BOSSES if b["kind"] == "esper"}
@@ -1819,6 +1819,31 @@ class TestChamberOfArms(FFResonanceTestBase):
         self.assertNotIn(tegmine, names, "the Ancient Hammer is a radar treasure, which this seed leaves out")
         self.assertIn(self.fight(SHERATAN).name, names)
         self.assertEqual(self.world.fill_slot_data()["include_chamber_of_arms"], 1)
+
+
+class TestChamberOfArmsBow(FFResonanceTestBase):
+    """2026-12-21 (the user): Chloe's weapon event is a side quest location, and it gives the
+    Ancient Bow, so the Bow's pedestal (Dabih) is a location with the side quests on."""
+    options = {"include_bosses": True, "include_chamber_of_arms": True, "include_side_quests": True}
+
+    def test_dabih_needs_the_ancient_bow(self) -> None:
+        names = {loc.name for loc in self.multiworld.get_locations(self.player)}
+        self.assertIn("Quest: Chloe's Weapon", names)
+        self.assertIn("Chamber of Arms: Dabih", names)
+        dabih = self.multiworld.get_location("Chamber of Arms: Dabih", self.player)
+        self.collect_all_but(["Ancient Bow"])
+        self.assertFalse(dabih.can_reach(self.multiworld.state))
+        self.collect_by_name(["Ancient Bow"])
+        self.assertTrue(dabih.can_reach(self.multiworld.state))
+
+
+class TestChamberOfArmsBowNoQuests(FFResonanceTestBase):
+    options = {"include_bosses": True, "include_chamber_of_arms": True, "include_side_quests": False}
+
+    def test_no_bow_pedestal_without_chloe(self) -> None:
+        names = {loc.name for loc in self.multiworld.get_locations(self.player)}
+        self.assertNotIn("Chamber of Arms: Dabih", names)
+        self.assertNotIn("Quest: Chloe's Weapon", names)
 
 
 class TestChamberOfArmsOff(FFResonanceTestBase):

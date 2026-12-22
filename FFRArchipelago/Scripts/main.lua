@@ -1662,8 +1662,12 @@ end
 
 -- Idea 47: the player's map and position for a tracker. The client puts the `where` line in data
 -- storage and the PopTracker pack opens the map tab the player stands on. Written on each map
--- change, then only after a move of PLACE.whereStep units, so the file stays small.
-PLACE.whereStep = 400
+-- change, then only after a move of PLACE.whereStep units, so the file stays small. The step was
+-- 400 and the map change waited for the map to settle (4 ticks, 2 s): the tracker felt slow to
+-- switch tabs (the user, 2026-12-20). Now 200 units (at most one line a tick, 0.5 s), and the
+-- first line goes out one tick after a map change.
+PLACE.whereStep = 200
+PLACE.whereSettle = 1
 function PLACE.reportWhere(mapId)
     if not sessionSave() then return end
     local pose = game.PlayerPose()
@@ -1723,8 +1727,8 @@ local function scanLoot()
         end
     end
     visit.scans = visit.scans + 1
+    if visit.scans > PLACE.whereSettle then PLACE.reportWhere(mapId) end
     if visit.scans <= MAP_SETTLE_SCANS then return end
-    PLACE.reportWhere(mapId)
     PLACE.reportStars()
     scanChests(mapId)
     scanShinies(mapId)

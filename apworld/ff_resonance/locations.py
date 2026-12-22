@@ -99,6 +99,9 @@ def chosen_bosses(world: FFResonanceWorld) -> list[dict]:
         weapons |= {loc["vanilla"] for loc in RADAR}
     if world.options.include_merchant_ships:
         weapons |= {loc["vanilla"] for loc in SHIPS}
+    # 2026-12-21: Chloe's weapon event (a side quest) gives the Ancient Bow, Dabih's base weapon.
+    if world.options.include_side_quests:
+        weapons |= {loc["vanilla"] for loc in SIDE_QUESTS}
     arms = world.options.include_chamber_of_arms
     return [b for b in BOSSES if b.get("arena", 0) <= ranks
             and ("weapon" not in b or (arms and b["weapon"] in weapons))]

@@ -548,11 +548,11 @@ QUEST_ONLY_ITEMS = {20020, 20023, 20024, 20025, 20026, 20027, 20028, 20029, 2003
 COLOSSEUM_PROOFS = {29000, 29001, 29002, 29003}
 ARENA_FIRST_CLEAR = 115                  # rank N's first clear sets flag 115 + N
 # Round 135: the Chamber of Arms' first awakenings a seed can hold the base weapon for: battle group
-# -> base weapon. Round 136: the Tome's and the Cloak's, which the merchant ships sell. The other
-# three (the Ancient Greatsword, Bow and Cuirass) come from no location: an enemy or Chloe's event
-# (docs/bosses.md, Chamber of Arms).
+# -> base weapon. Round 136: the Tome's and the Cloak's, which the merchant ships sell. Round 137:
+# the Greatsword and the Cuirass, from the Arena. 2026-12-21: the Bow (Dabih), from Chloe's event,
+# a side quest location (docs/bosses.md, Chamber of Arms).
 TWELVE_ARMS = {9932: 10298, 9929: 10497, 9927: 10798, 9922: 10898, 9945: 10697, 9934: 11098, 9940: 12098,
-               9924: 10598, 9943: 11598, 9957: 10198, 9954: 11398}
+               9924: 10598, 9943: 11598, 9957: 10198, 9954: 11398, 9952: 10398}
 # Round 137 (the user): each Arena battle's first-time reward is a location (data/arena_battles.tsv),
 # with the ranks up to arena_ranks. The Greatsword and the Cuirass come from there.
 ARENA_BATTLE_BASE = 8_600_000_000        # + the battle's ID (0 to 19)
@@ -1285,7 +1285,10 @@ def main() -> None:
         past = set(groups_of[quest][1]).union(*(groups_of[n][1] for n in needs))
         assert len(past) <= 1, f"quests.tsv: quest {quest} is past two bosses on foot"
         gifts_of = next(s["gifts"] for s in quest_steps if s["row"] == rows[0])
-        entry = {"key": f"quest:{quest}", "name": quest_name(log[quest]["name"]), "region": "Side Quests",
+        # 2026-12-21 (the user): Chloe's weapon event has no quest log entry. An id the log does not
+        # have takes its name from the note, up to the colon, and has no Rewards on the Quests screen.
+        title = log[quest]["name"] if quest in log else r["note"].split(":")[0]
+        entry = {"key": f"quest:{quest}", "name": quest_name(title), "region": "Side Quests",
                  "area": OPEN_AREA, "open_world": True, "id": QUEST_LOCATION_BASE + quest, "vanilla": None,
                  "counter": counter, "value": value, "rows": rows, "steps": sorted(groups),
                  "after": [f"quest:{n}" for n in needs]}

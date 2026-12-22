@@ -495,7 +495,7 @@ def actors(by_key):
             entry = (props.get("ShopEntry") or {}).get("ShopID")
             if entry is not None:
                 for shop in counters.get(entry, [entry]):
-                    shop_npcs.append([mid, stem, a.get("Name", ""), entry, shop, visible])
+                    shop_npcs.append([mid, stem, a.get("Name", ""), entry, shop, visible] + where)
             for cond, event in entries:
                 starts.append({"map": mid, "level": stem, "actor": cls, "uid": uid, "visible": visible,
                                "condition": cond, "event": event, "where": where})
@@ -536,7 +536,8 @@ def actors(by_key):
               sorted(transitions, key=sort))
     write_tsv("gimmicks.tsv", ["map", "level", "uid", "class", "id", "description", "condition", "events"] + xyz,
               sorted(gimmicks, key=sort))
-    write_tsv("shop_npcs.tsv", ["map", "level", "actor", "entry", "shop", "visible"],
+    # x, y, z: where the shopkeeper stands, for the PopTracker pins (2026-12-20).
+    write_tsv("shop_npcs.tsv", ["map", "level", "actor", "entry", "shop", "visible", "x", "y", "z"],
               sorted(shop_npcs, key=lambda r: (str(r[1]), r[2], r[4])))
     return fields, boxes, starts
 
@@ -733,8 +734,8 @@ def event_fights(starts, random_groups):
             reached.add((gid, event))
             key = (gid, event, s["map"], s["uid"], s["level"], s["event"])
             out.setdefault(key, bosses[gid] + [event, party(row), s["map"], s["level"], s["actor"], s["uid"], s["event"],
-                                               s["visible"], s["condition"], " ".join(conds), at])
-    no_actor = ["", "", "", "", "", "", "", "", ""]
+                                               s["visible"], s["condition"], " ".join(conds), at] + s["where"])
+    no_actor = ["", "", "", "", "", "", "", "", "", "", "", ""]
     for event, row in rows.items():
         gid = row.get("encountGroupId", -1)
         if gid in bosses and (gid, event) not in reached:
@@ -745,7 +746,7 @@ def event_fights(starts, random_groups):
             out[(gid,)] = boss + ["", ""] + no_actor
     write_tsv("event_fights.tsv", ["group", "units", "boss", "level", "battle_event", "win", "lose", "escape",
                                    "win_flags", "win_progress", "win_items", "row", "party", "map", "level_name", "actor", "uid",
-                                   "start", "visible", "condition", "chain", "at"],
+                                   "start", "visible", "condition", "chain", "at", "x", "y", "z"],
               sorted(out.values(), key=lambda r: (r[0], r[11], str(r[13]), str(r[16]), r[17])))
 
 

@@ -8,6 +8,14 @@ Install: copy `Scripts`, `Assets` and the apworld from `dist`. Send the `[FFRAP]
 
 ## Open
 
+### Round 215: Chloe's weapon event and the Bow's pedestal
+
+Chloe's weapon event is a check now ("Quest: Chloe's Weapon"), and its Ancient Bow opens Dabih's pedestal in the Chamber of Arms, a check with `include_chamber_of_arms` on. Copy `Scripts` and the apworld, and generate a new seed with `include_side_quests` and `include_chamber_of_arms` on.
+
+- [ ] After Secrets Unearthed, Chloe in Felicitas starts the event, and in the Chamber of Arms she gives the Archipelago item: the pop-up names it, and the check goes out (`quest:100` in the log). No Ancient Bow comes with it.
+- [ ] With the Ancient Bow received, Dabih's pedestal starts the fight, and the win sends `boss:9952` and its Crystal Fragment. The window after it names the check's item, not the Artemis Bow.
+- [ ] Say how hard Dabih is at your level: his weakness is not known yet, so the logic asks only for tier D at level 50.
+
 ### Round 217: the bosses' new flags
 
 Lazarov and Archwitch Fina came back and were beaten on 2026-12-22. Two checks are left. Copy `Scripts` only.

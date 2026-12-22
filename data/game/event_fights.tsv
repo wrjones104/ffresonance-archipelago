@@ -1,312 +1,312 @@
-group	units	boss	level	battle_event	win	lose	escape	win_flags	win_progress	win_items	row	party	map	level_name	actor	uid	start	visible	condition	chain	at
-7042	Intangir	true	52	-1	SubEv_C09_01Gra_41_Delete_01	None	false	928			SubEv_C09_01Gra_41_Encount_01		3010	Dng_01Gra_41	BP_MapUnit_NPC_C	0	SubEv_C09_01Gra_41_Encount_01	!{flag:928}	!{flag:928}		3010
-7057	Rogue Magitek Weapon	true	63	-1	SubEv_C09_01Gra_41_Delete_02	None	false	929			SubEv_C09_01Gra_41_Encount_02		3010	Dng_01Gra_41	BP_MapUnit_NPC_C	0	SubEv_C09_01Gra_41_Encount_02	!{flag:929}	!{flag:929}		3010
-9001	Umbra	true	17	1210	C01_021_01_B	C01_021_01_B	false		0=1120		C01_021_01_A		3020	Dng_01Gra_42_01	BP_MapTransitionTrigger_C	0	C01_019_01		{progress:0}==1110		2010
-9004	Belmodar	true	4	1080	C01_009_01	None	false	1223 102 40	0=1050		C01_008_02		3000	Dng_01Gra_40	BP_MapGimmick_EventTrigger_C	1	C01_008_02		{progress:0}==1040		3000
-9004	Belmodar	true	4	1080	C01_009_01	None	false	1223 102 40	0=1050		C01_008_02		3000	Dng_01Gra_40	BP_MapGimmick_EventTrigger_C	10	C01_008_02		{progress:0}==1040		3000
-9004	Belmodar	true	4	1080	C01_009_01	None	false	1223 102 40	0=1050		C01_008_02		3000	Dng_01Gra_40	BP_MapGimmick_EventTrigger_C	7	C01_008_02		{progress:0}==1040		3000
-9007	Dark Skeleton / Hell’s Rider	false	6	10001	SubEv_C01_Castle_06	None	false		15=40		SubEv_C01_Castle_05		3020	Dng_01Gra_42_01	BP_MapGimmick_EventTrigger_C	6	SubEv_C01_Castle_05		{progress:15}==30		3020
-9008	Skeleton	false	4	-1	SubEv_C01_Castle_02	None	false		15=20	4:3	SubEv_C01_Castle_01		3020	Dng_01Gra_42_01	BP_MapGimmick_EventTrigger_C	15	SubEv_C01_Castle_01		{progress:15}==10		3020
-9010	Wraith Soldier	false	5	1280	c01_029_01	None	false				C01_027_01										
-9011	Goblin	false	6	-1	C01_025_01	None	false		0=1170		C01_024_02		1000	Wld_01Gra	BP_MapGimmick_EventTrigger_C	13	C01_024_02_Fade		{progress:0}==1160		5200
-9012	The Hunger	false	9	1310	C01_032_01	None	false	103 112	0=1200 0=1205		C01_030_01		3040	Dng_03Kol_40_11	BP_MapTransitionTrigger_C	0	C01_030_01		{progress:0}==1190		3040
-9013	Siren	true	11	-1	C01_037_01	None	false	28 90 1175	0=1240		C01_036_MV		3030	Dng_02Lan_40_01	BP_MapTransitionTrigger_C	0	C01_036_01		{progress:0}==1230		3030
-9014	Mom Bomb	true	14	-1	C02_209_01	None	false		0=2070		C02_208_01		2050	Town_04Dir_20_01	BP_MapUnit_NPC_C	13	C02_208_01	{progress:0}<=2060	{progress:0}==2060		2050
-9015	Security Eye	false	14	-1	C02_213_01	None	false		0=2090		C02_211_01										
-9016	Adrastea	true	16	2170	C02_218_01	None	false		0=2110 0=2120		C02_216_MV		3060	Dng_04Dir_41_01	BP_MapGimmick_EventTrigger_C	47	C02_Moburizu_006_01		{flag:210}&!{flag:211}&{progress:0}==2095		5040
-9017	Aether	true	18	-1	C02_223_01	None	false	203 40	0=2140		C02_221_01		3070	Dng_04Dir_42_01	BP_MapTransitionTrigger_C	3	C02_221_01		{progress:0}==2130		3070
-9018	Wave Lopros / Azure Snapper / Land Snapper	false	20	-1	C03_308_01	None	false		0=3040		C03_307_01		3080	Dng_05Old_40_01	BP_MapTransitionTrigger_C	14	C03_307_01		{progress:0}==3030		3080
-9019	Ribosome / Green Soul	false	21	-1	C03_312_01	None	false		0=3070		C03_311_01		3090	Dng_05Old_41_01	BP_MapGimmick_EventTrigger_C	1	C03_311_01		{progress:0}==3060		3090
-9020	Water Dragon	false	21	-1	C03_314_01	None	false	13	0=3085		C03_313_01		3090	Dng_05Old_41_01	BP_MapGimmick_EventTrigger_C	4	C03_313_01		{progress:0}==3070		3090
-9021	Leviathan / Orbs of Light	true	23	3170	C03_318_01	None	false	40	0=3110		C03_317_01										
-9021	Leviathan / Orbs of Light	true	23	3170	C03_318_01	None	false	40	0=3110		C03_317_01_Nama										
-9022	Zoldaadian Soldier	false	28	4060	None	None	false				C04_406_Battle										
-9023	Ignis	true	27	4190	C04_420_01	None	false		0=4140		C04_418_02										
-9024	Ignis	true	27	4220	C04_422_02	C04_422_02	false				C04_421_01		3130	Dng_06Zol_41_01	CPP_MapGimmick_EventTrigger	28	C04_421_01		{progress:0}==4140		3130
-9025	Ignis	true	27	4230	C04_424_01	None	false		0=4150		C04_422_04		3130	Dng_06Zol_41_01	CPP_MapGimmick_EventTrigger	28	C04_421_01		{progress:0}==4140		3130
-9027	Emperor of Zoldaad / Wraith Praetorian	true	30	4330	C04_434_01	None	false		0=4220		C04_432_01		3160	Dng_06Zol_44_01	BP_MapTransitionTrigger_C	1	C04_432_01		{item:20021}==1&{flag:422}&{progress:0}==4210		3160
-9028	Evan	true	30	4360	C04_437_01	None	false		0=4230 0=4240		C04_435_01	1004									
-9029	Lazarov	true	30	4400	C04_441_01	None	false	13	0=4250 0=4250		C04_440_01										
-9030	Slagworm	false	33	-1	C05_507_01	None	false		0=5050		C05_506_01		3170	Dng_07Mys_40_01	BP_MapGimmick_EventTrigger_C	0	C05_506_01		{progress:0}==5040		3170
-9031	Tellus	true	39	5110	C05_512_01	None	false	40 12 35 12	0=5080 0=5080		C05_510_01		3180	Dng_07Mys_41_01	BP_MapTransitionTrigger_C	3	C05_510_01		{progress:0}==5070		3180
-9032	Mage / Page 32	false	35	-1	C05_Library_CountCheck	None	false		0=5108 0=5106 0=5104 0=5102 0=5100		C05_Library_EncountE		3190	Dng_07Mys_42_01	BP_MapGimmick_InteractEventTrigger_C	31	C05_Library_Bookshelf_E	{progress:0}>=5090&{progress:0}<5108&!{flag:534}	{progress:0}>=5090&{progress:0}<5108&!{flag:534}		3190
-9033	Page 64	false	35	-1	C05_Library_CountCheck	None	false		0=5108 0=5106 0=5104 0=5102 0=5100		C05_Library_EncountA		3190	Dng_07Mys_42_01	BP_MapGimmick_InteractEventTrigger_C	5	C05_Library_Bookshelf_A	{progress:0}>=5090&{progress:0}<5108&!{flag:530}	{progress:0}>=5090&{progress:0}<5108&!{flag:530}		3190
-9034	Giant / Page 256	false	35	-1	C05_Library_CountCheck	None	false		0=5108 0=5106 0=5104 0=5102 0=5100		C05_Library_EncountC		3190	Dng_07Mys_42_01	BP_MapGimmick_InteractEventTrigger_C	9	C05_Library_Bookshelf_C	{progress:0}>=5090&{progress:0}<5108&!{flag:532}	{progress:0}>=5090&{progress:0}<5108&!{flag:532}		3190
-9035	Byblos	true	36	-1	C05_517_01	None	false		0=5110 0=5120		C05_Library_Bookshelf_Boss		3190	Dng_07Mys_42_01	BP_MapGimmick_InteractEventTrigger_C	34	C05_Library_Bookshelf_Boss	{progress:0}==5108	{progress:0}==5108		3190
-9036	Malboro	false	35	-1	C05_532_01	None	false		0=5220		C05_531_01		3212	Dng_07Mys_46	CPP_MapGimmick_EventTrigger	19	C05_531_01		{progress:0}==5210		3212
-9037	Archwitch Fina	true	38	5380	C05_539_01	None	false	35	0=5280 0=5290		C05_537_01		10041	Com_00Com_46_01	CPP_MapGimmick_EventTrigger	6	C05_537_Trigger		{progress:0}==5270		5010
-9037	Archwitch Fina	true	38	5380	C05_539_01	None	false	35	0=5280 0=5290		C05_537_01		10042	Com_00Com_47_01	CPP_MapGimmick_EventTrigger	6	C05_537_Trigger		{progress:0}==5270		5010
-9038	Tellus	true	39	5410	C05_542_01	None	false		0=5300		C05_540_Encount		3200	Dng_07Mys_43_01	BP_MapUnit_NPC_C	1	C05_540_Retry	{progress:0}==5290			3200
-9038	Tellus	true	39	5410	C05_542_01	None	false		0=5300		C05_540_Encount		3200	Dng_07Mys_43_01	BP_MapGimmick_EventTrigger_C	8	C05_540_Retry		{progress:0}==5290		3200
-9039	Lux	true	41	6120	C06_613_01	None	false		0=6090		C06_611_03		3230	Dng_08Gro_41_01	BP_MapGimmick_EventTrigger_C	5	C06_611_01		{progress:0}==6080		3230
-9040	Elfdrit	true	42	-1	C06_617_01	None	false		0=6120		C06_616_01		3240	Dng_08Gro_42_01	CPP_MapGimmick_EventTrigger	25	C06_616_01		{progress:0}==6110		3240
-9042	Lasswell	true	43	-1	C06_624_01	None	false				C06_623_01	1001	3250	Dng_08Gro_43_01	BP_MapTransitionTrigger_C	8	C06_622_01		{progress:0}==6140		3250
-9042	Lasswell	true	43	-1	C06_624_01	None	false				C06_623_01	1001	3250	Dng_08Gro_43_01	BP_MapUnit_NPC_C	8	C06_623_01	{progress:0}==6150			3250
-9043	Lasswell	true	43	-1	C06_626_01	None	false		0=6160		C06_624_01	1001	3250	Dng_08Gro_43_01	BP_MapTransitionTrigger_C	8	C06_622_01		{progress:0}==6140		3250
-9043	Lasswell	true	43	-1	C06_626_01	None	false		0=6160		C06_624_01	1001	3250	Dng_08Gro_43_01	BP_MapUnit_NPC_C	8	C06_623_01	{progress:0}==6150			3250
-9043	Lasswell	true	43	-1	C06_626_01	None	false		0=6160		C06_624_01_B_Nama	1001									
-9044	Gelidus	true	43	6280	C06_629_01	None	false		0=6170		C06_627_01		3250	Dng_08Gro_43_01	BP_MapTransitionTrigger_C	3	C06_627_01		{progress:0}==6160		3250
-9045	Aether	true	46	-1	C07_703_01	None	false		0=7005		C07_701_01										
-9046	Ignis	true	47	7080	C07_709_01	None	false		0=7040		C07_707_03		3260	Dng_09Pha_40_01	BP_MapGimmick_EventTrigger_C	5	C07_707_01		{progress:0}==7030		3260
-9047	Alluvion	true	48	7110	C07_712_01	None	false		0=7050		C07_710_01		1000	Wld	BP_MapTransitionTrigger_C	30	C07_710_01		{progress:0}==7040		1000
-9047	Alluvion	true	48	7110	C07_712_01	None	false		0=7050		C07_710_01		3260	Dng_09Pha_40_01	BP_MapTransitionTrigger_C	0	C07_710_01		({progress:0}==7040)&({progress:0}==7040)		3260
-9048	Tellus	true	49	7140	C07_715_01	None	false		0=7060		C07_713_01		3270	Dng_09Pha_41_01	BP_MapGimmick_EventTrigger_C	0	C07_713_01		{progress:0}==7060		3270
-9048	Tellus	true	49	7140	C07_715_01	None	false		0=7060		C07_713_01		3271	Dng_09Pha_42_01	BP_MapGimmick_EventTrigger_C	6	C07_713_01		{progress:0}==7050		3271
-9049	Umbra	true	50	7180	C07_719_01	None	false	1363 1364	0=7090		C07_717_01		3272	Dng_09Pha_43_01	BP_MapTransitionTrigger_C	3	C07_717_01	{progress:0}<7090	{progress:0}==7080		3272
-9050	Dante / Specter	false	50	-1	C08_806_01	None	false		0=8020		C08_803_01		3280	Dng_10Cry_40_01	BP_MapTransitionTrigger_C	2	C08_803_01		({progress:0}==8010)&({progress:0}==8010)		3280
-9051	Behemoth	true	52	8080	C08_811_01	None	false		0=8030		C08_807_01		3280	Dng_10Cry_40_01	BP_MapTransitionTrigger_C	11	C08_807_01		{progress:0}==8020		3280
-9053	Sol	true	52	8130	C08_813_02	None	false		0=8050		C08_812_01		3280	Dng_10Cry_40_01	BP_MapGimmick_InteractEventTrigger_C	133	C08_Dng_10Cry_41_CanNotRetrun_01				5190
-9054	Left Hand / Chaotic Darkness / Right Hand	true	55	8160	C08_817_01	None	false				C08_815_01		3281	Dng_10Cry_41_01	BP_MapTransitionTrigger_C	1	C08_815_01		{progress:0}==8050		3281
-9054	Left Hand / Chaotic Darkness / Right Hand	true	55	8160	C08_817_01	None	false				C08_815_01_Nama										
-9055	Chaotic Darkness / The Keen of Fury / The Leer of Envy / The Stagnant Sloth / The Swooping Greed / The Patronizing Pride / The Unsatiable Gluttony / The Hollow Intimacy	true	55	8170	C08_819_01	None	false				C08_817_01		3281	Dng_10Cry_41_01	BP_MapTransitionTrigger_C	1	C08_815_01		{progress:0}==8050		3281
-9055	Chaotic Darkness / The Keen of Fury / The Leer of Envy / The Stagnant Sloth / The Swooping Greed / The Patronizing Pride / The Unsatiable Gluttony / The Hollow Intimacy	true	55	8170	C08_819_01	None	false				C08_817_01_H_Nama										
-9056	Sol	true	55	8200	C08_821_01	None	false	3 3 812	0=9000 0=8040 0=8040		C08_819_04	1001	3281	Dng_10Cry_41_01	BP_MapTransitionTrigger_C	1	C08_815_01		{progress:0}==8050		5153
-9056	Sol	true	55	8200	C08_821_01	None	false	3 3 812	0=9000 0=8040 0=8040		C08_819_04_B_Nama	1001									
-9057	Soldier / Shock Trooper	false	33	1011	C01_001B_02	None	false				C01_001B		10040	Com_00Com_45_01	CPP_MapGimmick_EventTrigger	0	C01_001B		C01_001B		10040
-9058	Magitek Armor	false	30	1013	C01_001D_End	None	false	108			C01_001D_Encount		10040	Com_00Com_45_01	CPP_MapGimmick_EventTrigger	1	C01_001D_Encount		C01_001D		10040
-9059	Iron Giant	true	40	1016	C01_002_01	None	false	14 15 19 23 32	0=1010 0=1020		C01_001F_Encount		10040	Com_00Com_45_01	CPP_MapGimmick_EventTrigger	2	C01_001F_Encount		C01_001F		10040
-9059	Iron Giant	true	40	1016	C01_002_01	None	false	14 15 19 23 32	0=1010 0=1020		C01_001F_Encount		10041	Com_00Com_46_01	CPP_MapGimmick_EventTrigger	6	C01_001F_Encount		C01_001F		10041
-9059	Iron Giant	true	40	1016	C01_002_01	None	false	14 15 19 23 32	0=1010 0=1020		C01_001F_Encount		10042	Com_00Com_47_01	CPP_MapGimmick_EventTrigger	6	C01_001F_Encount		C01_001F		10042
-9060	Antlion	true	20	100	C01_ArijigokuWin	None	true	113			C01_ArijigokuEncount		1000	Wld_01Gra	BP_MapGimmick_EventTrigger_C	131	C01_ArijigokuEncount		!{ride}&!{flag:113}		1000
-9061	Alluvion	true	26	3270	C03_328_01	None	false		0=3190		C03_326_01		3110	Dng_05Old_44_01	BP_MapTransitionTrigger_C	17	C03_326_01		{progress:0}==3180		3110
-9061	Alluvion	true	26	3270	C03_328_01	None	false		0=3190		C03_326_01_Nama										
-9062	Enhanced Wraith Soldier	false	9	-1	C01_ColobosBridge_02	None	false	111			C01_ColobosBridge_01		3040	Dng_03Kol_40_01	BP_MapGimmick_EventTrigger_C	13	C01_ColobosBridge_Trigger		!{flag:111}		3040
-9067	Ogre Mage / Goblin Mage	false	21	-1	C03_312_B_02	None	false	306			C03_312_B_01		3090	Dng_05Old_41_01	BP_MapGimmick_EventTrigger_C	3	C03_312_B_01		!{flag:306}&{progress:0}==3070		3090
-9068	Gigas Worm	false	21	-1	C03_312_C_02	None	false	307			C03_312_C_01		3090	Dng_05Old_41_01	BP_MapGimmick_EventTrigger_C	2	C03_312_C_01		!{flag:307}&{progress:0}==3070		3090
-9069	Gigas Worm / Worgen	false	21	-1	C03_312_A_02	None	false	305			C03_312_A_01		3090	Dng_05Old_41_01	BP_MapGimmick_EventTrigger_C	0	C03_312_A_01		!{flag:305}&{progress:0}==3070		3090
-9070	Ribosome / Goblin Mage	false	21	-1	C03_312_D_02	None	false	308			C03_312_D_01		3090	Dng_05Old_41_01	BP_MapGimmick_EventTrigger_C	5	C03_312_D_01		!{flag:308}&{progress:0}==3070		3090
-9071	Arch Gargoyle	false	40	-1	Dng_08Gro_43_BattleEnd_05	None	false	612			Dng_08Gro_43_Encount_05		3250	Dng_08Gro_43_01	BP_MapGimmick_EventTrigger_C	76	Dng_08Gro_43_Encount_05		!{flag:612}		3250
-9072	Yakhanati	false	40	-1	Dng_08Gro_43_BattleEnd_04	None	false	611			Dng_08Gro_43_Encount_04		3250	Dng_08Gro_43_01	BP_MapGimmick_EventTrigger_C	75	Dng_08Gro_43_Encount_04		!{flag:611}		3250
-9073	Test Rider	false	40	-1	Dng_08Gro_43_BattleEnd_03	None	false	610			Dng_08Gro_43_Encount_03		3250	Dng_08Gro_43_01	BP_MapGimmick_EventTrigger_C	74	Dng_08Gro_43_Encount_03		!{flag:610}		3250
-9074	Dad Bomb	true	40	-1	Dng_08Gro_43_BattleEnd_02	None	false	609			Dng_08Gro_43_Encount_02		3250	Dng_08Gro_43_01	BP_MapGimmick_EventTrigger_C	73	Dng_08Gro_43_Encount_02		!{flag:609}		3250
-9075	Archaeoaevis	true	40	-1	Dng_08Gro_43_BattleEnd_01	None	false	608	0=6123		Dng_08Gro_43_Encount_01		3250	Dng_08Gro_43_01	BP_MapGimmick_EventTrigger_C	72	Dng_08Gro_43_Encount_01		!{flag:608}		3250
-9076	Dragon	true	42	-1	Dng_08Gro_43_BattleEnd_06	None	false	613			Dng_08Gro_43_Encount_06		3250	Dng_08Gro_43_01	BP_MapGimmick_EventTrigger_C	77	Dng_08Gro_43_Encount_06		!{flag:613}		3250
-9079	Marauder	false	15	-1	StrEne_C01_Orge_Destroy	None	true	146 1231 1232		25000:1	StrEne_C01_Orge_Encount		10051	Dng_02Lan_42_01	BP_MapUnit_NPC_C	1	StrEne_C01_Orge_Encount	!{flag:146}	!{flag:146}		10051
-9080	Shoggoth	false	25	-1	StrEne_C02_Eyemeba_Destroy	None	true	214 1231 1232		25000:1	StrEne_C02_Eyemeba_Encount		10052	Dng_04Dir_46_01	BP_MapUnit_NPC_C	1	StrEne_C02_Eyemeba_Encount	!{flag:214}	!{flag:214}		10052
-9080	Shoggoth	false	25	-1	StrEne_C02_Eyemeba_Destroy	None	true	214 1231 1232		25000:1	SubEv_C02_SymbolEnemy_Encount										
-9081	Poison Flora	false	7	-1	SubEv_C01_Rain_ItemGet	None	false		31=50	20020:1	SubEv_C01_Rain_Encount		1000	Wld	BP_MapUnit_NPC_Field_C	1	SubEv_C01_Rain_Encount	{progress:31}==40	{progress:31}==40		1000
-9082	Imposter Soldier	false	10	-1	SubEv_C01_Lasswell_04_02	None	false		33=40		SubEv_C01_Lasswell_04_01		3040	Dng_03Kol_40_01	BP_MapUnit_NPC_C	1	SubEv_C01_Lasswell_04_01	{progress:33}==30	{progress:33}==30		3040
-9083	Liquid Thunder	true	13	-1	SubEv_C02_ThunderMountainEnemy_02	None	false	215			SubEv_C02_ThunderMountainEnemy_01		3050	Dng_04Dir_40_01	CPP_MapGimmick_EventTrigger	3	SubEv_C02_ThunderMountainEnemy_01		!{flag:215}		3050
-9084	Rukh	false	26	-1	StrEne_C03_ToteAvis_Destroy	None	true	319 1231 1232		25000:1	StrEne_C03_ToteAvis_Encount		10053	Dng_05Old_46_01	BP_MapUnit_NPC_C	1	StrEne_C03_ToteAvis_Encount	!{flag:319}	!{flag:319}		10053
-9085	Mindflayer / Mind Elemental	false	28	-1	StrEne_C03_MindFlayer_Destroy	None	true	320 1231 1232		25001:1	StrEne_C03_MindFlayer_Encount		10054	Dng_05Old_47_01	BP_MapUnit_NPC_C	1	StrEne_C03_MindFlayer_Encount	!{flag:320}	!{flag:320}		10054
-9086	Thug	false	24	-1	SubEv_C03_Mercedes_02_02	None	false		35=20 35=30		SubEv_C03_Mercedes_02_01		1000	Wld	BP_MapGimmick_InteractEventTrigger_C	64	SubEv_C03_Mercedes_02_Trigger	{progress:35}==10	{progress:35}==10		5200
-9087	Zoldaadian Soldier / Sergeant	false	28	-1	SubEv_Dng_06Zol_44_GimEv_03_A	None	false			20021:1	SubEv_Dng_06Zol_44_GimEv_03_Encount		3160	Dng_06Zol_44_01	CPP_MapGimmick_EventTrigger	6	SubEv_Dng_06Zol_44_GimEv_03	{item:20021}==0	{item:20021}==0		3160
-9088	Liquid Flame	true	34	-1	SubEv_BarrierReleased_BattleEnd_Left	None	false	526 524 525	0=5070 0=5066		SubEv_BarrierReleased_BattleEncount_Left		3180	Dng_07Mys_41_01	BP_MapUnit_NPC_C	0	SubEv_BarrierReleased_Battle_Left	!{flag:526}		{flag:519} {flag:524}	3180
-9088	Liquid Flame	true	34	-1	SubEv_BarrierReleased_BattleEnd_Left	None	false	526 524 525	0=5070 0=5066		SubEv_BarrierReleased_BattleEncount_Left		3180	Dng_07Mys_41_01	BP_MapUnit_NPC_C	1	SubEv_BarrierReleased_Battle_Right	!{flag:527}		{flag:519} {flag:524}	3180
-9089	Iron Giant	true	34	-1	SubEv_BarrierReleased_BattleEnd_Right	None	false	527 524 525	0=5070 0=5066		SubEv_BarrierReleased_BattleEncount_Right		3180	Dng_07Mys_41_01	BP_MapUnit_NPC_C	0	SubEv_BarrierReleased_Battle_Left	!{flag:526}		{flag:519} {flag:525}	3180
-9089	Iron Giant	true	34	-1	SubEv_BarrierReleased_BattleEnd_Right	None	false	527 524 525	0=5070 0=5066		SubEv_BarrierReleased_BattleEncount_Right		3180	Dng_07Mys_41_01	BP_MapUnit_NPC_C	1	SubEv_BarrierReleased_Battle_Right	!{flag:527}		{flag:519} {flag:525}	3180
-9093	Pyroviper	false	37	-1	StrEne_C04_FireHydra_Destroy	None	true	434 1231 1232		25001:1	StrEne_C04_FireHydra_Encount		10056	Dng_06Zol_50_01	BP_MapUnit_NPC_C	1	StrEne_C04_FireHydra_Encount	!{flag:434}	!{flag:434}		10056
-9094	Gogmagog	false	34	-1	StrEne_C04_HillGigas_Destroy	None	true	433 1231 1232		25001:1	StrEne_C04_HillGigas_Encount		10055	Dng_06Zol_49_01	BP_MapUnit_NPC_C	1	StrEne_C04_HillGigas_Encount	!{flag:433}	!{flag:433}		10055
-9095	Phantom Train True Form	false	32	-1	ChrEv_0410_007_01	None	false	13	36=60	25001:1 13033:1	ChrEv_0410_006_choice_ture		3121	Dng_06Zol_47	BP_MapUnit_NPC_C	4	ChrEv_0410_006_01		{progress:36}==50		3121
-9096	Zoldaadian Soldier	false	28	4280	C04_428_02	None	false		0=4190		SubEv_Dng_06Zol_43_GimEv_01		3150	Dng_06Zol_43_01	BP_MapGimmick_EventTrigger_C	1	SubEv_Dng_06Zol_43_GimEv_01		{progress:0}==4180		3150
-9097	Gargoyle / Medusa	false	35	-1	C05_Library_CountCheck	None	false		0=5108 0=5106 0=5104 0=5102 0=5100		C05_Library_EncountB		3190	Dng_07Mys_42_01	BP_MapGimmick_InteractEventTrigger_C	8	C05_Library_Bookshelf_B	{progress:0}>=5090&{progress:0}<5108&!{flag:531}	{progress:0}>=5090&{progress:0}<5108&!{flag:531}		3190
-9098	Fossil Dragon / Soul	false	35	-1	C05_Library_CountCheck	None	false		0=5108 0=5106 0=5104 0=5102 0=5100		C05_Library_EncountD		3190	Dng_07Mys_42_01	BP_MapGimmick_InteractEventTrigger_C	10	C05_Library_Bookshelf_D	{progress:0}>=5090&{progress:0}<5108&!{flag:533}	{progress:0}>=5090&{progress:0}<5108&!{flag:533}		3190
-9104	Former Knight / Magitek Weapon	false	41	-1	ChrEv_0470_004_01	None	false		40=30		ChrEv_0470_003_01		3040	Dng_03Kol_40_01	BP_MapUnit_NPC_C	0	ChrEv_0470_003_01	{progress:40}==20	{progress:40}==20		3040
-9105	Magitek Weapon	false	45	-1	ChrEv_0470_005_02	None	false		40=40		ChrEv_0470_005_01		3031	Dng_02Lan_44	BP_MapUnit_NPC_C	0	ChrEv_0470_005_01	{progress:40}==30	{progress:40}==30		3031
-9107	Black Lizard	false	35	-1	ChrEv_2280_004_001	None	false		39=40		ChrEv_2280_004_encount		1000	Wld	BP_MapUnit_NPC_Field_C	9	ChrEv_2280_004_encount	{progress:39}==30			1000
-9108	Wraith Soldier	false	28	-1	C04_431_01	None	false		0=4210		C04_430_01		3160	Dng_06Zol_44_01	BP_MapGimmick_EventTrigger_C	7	C04_430_01		{progress:0}==4200		3160
-9109	Salome	false	39	-1	StrEne_C05_Media_Destroy	None	true	548 1231 1232		25001:1	StrEne_C05_Media_Encount		10057	Dng_07Mys_47_01	BP_MapUnit_NPC_C	1	StrEne_C05_Media_Encount	!{flag:548}	!{flag:548}		10057
-9110	Jotunn	false	42	-1	StrEne_C05_IceGigas_Destroy	None	true	549 1231 1232		25001:1	StrEne_C05_IceGigas_Encount		10058	Dng_07Mys_48_01	BP_MapUnit_NPC_C	1	StrEne_C05_IceGigas_Encount	!{flag:549}	!{flag:549}		10058
-9111	Malboro Varietas	false	45	-1	StrEne_C05_Morbol_Destroy	None	true	550 1231 1232		25001:1	StrEne_C05_Morbol_Encount		10059	Dng_01Gra_46_01	BP_MapUnit_NPC_C	1	StrEne_C05_Morbol_Encount	!{flag:550}	!{flag:550}		10059
-9112	Tartarosaurus	false	50	-1	StrEne_C05_Tyrannosaurus_Destroy	None	true	551 1231 1232		25002:1	StrEne_C05_Tyrannosaurus_Encount		10061	Dng_05Old_48_01	BP_MapUnit_NPC_C	1	StrEne_C05_Tyrannosaurus_Encount	!{flag:551}	!{flag:551}		10061
-9113	Catacumba	false	54	-1	StrEne_C05_SkullDragon_Destroy	None	true	552 1231 1232		25002:1	StrEne_C05_SkullDragon_Encount		10062	Dng_02Lan_43_01	BP_MapUnit_NPC_C	1	StrEne_C05_SkullDragon_Encount	!{flag:552}	!{flag:552}		10062
-9114	Necromonarch	false	55	-1	StrEne_C06_Bloodysaurus_Destroy	None	true	614 1231 1232		25002:1	StrEne_C06_Bloodysaurus_Encount		10063	Dng_08Gro_45_01	BP_MapUnit_NPC_C	1	StrEne_C06_Bloodysaurus_Encount	!{flag:614}	!{flag:614}		10063
-9115	Humbaba	false	55	-1	StrEne_C06_Cooser_Destroy	None	true	615 1231 1232		25002:1	StrEne_C06_Cooser_Encount		10064	Dng_08Gro_46_01	BP_MapUnit_NPC_C	1	StrEne_C06_Cooser_Encount	!{flag:615}	!{flag:615}		10064
-9116	Titanoraidos	false	60	-1	StrEne_C07_Brachioreids_Destroy	None	true	700 1231 1232		25002:1	StrEne_C07_Brachioreids_Encount		10065	Dng_09Pha_44_01	BP_MapUnit_NPC_C	1	StrEne_C07_Brachioreids_Encount	!{flag:700}	!{flag:700}		10065
-9117	Malboro Menace	true	60	-1	StrEne_C07_MorbolGreat_Destroy	None	true	701 1231 1232		25002:1	StrEne_C07_MorbolGreat_Encount		10066	Dng_09Pha_45_01	BP_MapUnit_NPC_C	1	StrEne_C07_MorbolGreat_Encount	!{flag:701}	!{flag:701}		10066
-9119	Blood Dragon	false	28	-1	SubEv_C03_TreatmentGirl_03_02	None	false	321	41=40	20023:1	SubEv_C03_TreatmentGirl_03_Yes		1000	Wld	BP_MapUnit_NPC_Field_C	15	SubEv_C03_TreatmentGirl_03_01	{progress:41}==20	{progress:41}==20		1000
-9122	Citrine Pot	false	15	-1	Gim_EV_Majipot_Delete_01	None	true	914			Gim_EV_Majipot_Encount_01		3030	Dng_02Lan_40_01	BP_MapGimmick_BlockingBase_Child_MagicPot_C	3	Gim_EV_Majipot_Encount_01	!{flag:914}	!{flag:914}		3030
-9123	Citrine Pot	false	15	-1	Gim_EV_Majipot_Delete_02	None	true	915			Gim_EV_Majipot_Encount_02		3060	Dng_04Dir_41_03	BP_MapGimmick_BlockingBase_Child_MagicPot_C	85	Gim_EV_Majipot_Encount_02	!{flag:915}	!{flag:915}		3060
-9124	Viridian Pot	false	22	-1	Gim_EV_Majipot_Delete_03	None	true	916			Gim_EV_Majipot_Encount_03		3070	Dng_04Dir_42_01	BP_MapGimmick_BlockingBase_Child_MagicPot_C	65	Gim_EV_Majipot_Encount_03	!{flag:916}	!{flag:916}		3070
-9125	Viridian Pot	false	22	-1	Gim_EV_Majipot_Delete_04	None	true	917			Gim_EV_Majipot_Encount_04		3110	Dng_05Old_44_01	BP_MapGimmick_BlockingBase_Child_MagicPot_C	100	Gim_EV_Majipot_Encount_04	!{flag:917}	!{flag:917}		3110
-9126	Crimson Pot	false	30	-1	Gim_EV_Majipot_Delete_05	None	true	918			Gim_EV_Majipot_Encount_05		3140	Dng_06Zol_42_01	BP_MapGimmick_BlockingBase_Child_MagicPot_C	100	Gim_EV_Majipot_Encount_05	!{flag:918}	!{flag:918}		3140
-9127	Crimson Pot	false	30	-1	Gim_EV_Majipot_Delete_06	None	true	919			Gim_EV_Majipot_Encount_06		3130	Dng_06Zol_41_01	BP_MapGimmick_BlockingBase_Child_MagicPot_C	0	Gim_EV_Majipot_Encount_06	!{flag:919}	!{flag:919}		3130
-9128	Azure Pot	false	36	-1	Gim_EV_Majipot_Delete_07	None	true	920			Gim_EV_Majipot_Encount_07		3190	Dng_07Mys_42_01	BP_MapGimmick_BlockingBase_Child_MagicPot_C	100	Gim_EV_Majipot_Encount_07	!{flag:920}	!{flag:920}		3190
-9129	Azure Pot	false	36	-1	Gim_EV_Majipot_Delete_08	None	true	921			Gim_EV_Majipot_Encount_08		3200	Dng_07Mys_43_01	BP_MapGimmick_BlockingBase_Child_MagicPot_C	100	Gim_EV_Majipot_Encount_08	!{flag:921}	!{flag:921}		3200
-9130	Violet Pot	false	42	-1	Gim_EV_Majipot_Delete_09	None	true	922			Gim_EV_Majipot_Encount_09		3220	Dng_08Gro_40_01	BP_MapGimmick_BlockingBase_Child_MagicPot_C	100	Gim_EV_Majipot_Encount_09	!{flag:922}	!{flag:922}		3220
-9131	Violet Pot	false	42	-1	Gim_EV_Majipot_Delete_10	None	true	923			Gim_EV_Majipot_Encount_10		3250	Dng_08Gro_43_01	BP_MapGimmick_BlockingBase_Child_MagicPot_C	256	Gim_EV_Majipot_Encount_10	!{flag:923}	!{flag:923}		3250
-9132	Pearly Pot	false	55	-1	Gim_EV_Majipot_Delete_11	None	true	924			Gim_EV_Majipot_Encount_11		3280	Dng_10Cry_40_01	BP_MapGimmick_BlockingBase_Child_MagicPot_C	142	Gim_EV_Majipot_Encount_11	!{flag:924}	!{flag:924}		3280
-9133	Pearly Pot	false	55	-1	Gim_EV_Majipot_Delete_12	None	true	925			Gim_EV_Majipot_Encount_12		3280	Dng_10Cry_40_01	BP_MapGimmick_BlockingBase_Child_MagicPot_C	143	Gim_EV_Majipot_Encount_12	!{flag:925}	!{flag:925}		3280
-9134	Ashasaur	false	47	-1	ChrEv_0420_003_02	None	false		47=40		ChrEv_0420_003_01		10030	Dng_06Zol_46_01	BP_MapUnit_NPC_C	0	ChrEv_0420_003_01	{progress:47}==20|{progress:47}==30	{progress:47}==20|{progress:47}==30		10030
-9138	Sephiroth	true	45	-1	Str_LegendEV_07_Boss_03	None	false	1018		13113:1	Str_LegendEV_07_Boss_02_Encount		10218	Com_00Com_218	BP_MapGimmick_EventTrigger_C	0	Str_LegendEV_07_Boss_01	!{flag:1018}	!{flag:1018}		10218
-9139	Gilgamesh	true	11	9900	SubEv_C09_Gilgamesh_03	None	false		54=10		SubEv_C09_Gilgamesh_01		3030	Dng_02Lan_40_01	BP_MapGimmick_TreasureBox_C	18	SubEv_C09_Gilgamesh_01				3030
-9140	Gilgamesh	true	40	-1	SubEv_C09_Gilgamesh_08	None	false		54=40	12096:1	SubEv_C09_Gilgamesh_06_Yes		20002	Town_00Com_03_01	BP_MapUnit_NPC_C	6	SubEv_C09_Gilgamesh_06	{progress:0}>=5060 & ({progress:54}>=20&{progress:54}<=30&({flag:955}|{gilgamesh}) | {progress:54}==30)	{progress:54}>=20&{progress:54}<30		20002
-9140	Gilgamesh	true	40	-1	SubEv_C09_Gilgamesh_08	None	false		54=40	12096:1	SubEv_C09_Gilgamesh_06_Yes		20002	Town_00Com_03_01	BP_MapUnit_NPC_C	6	SubEv_C09_Gilgamesh_06_Retry	{progress:0}>=5060 & ({progress:54}>=20&{progress:54}<=30&({flag:955}|{gilgamesh}) | {progress:54}==30)	{progress:54}==30		20002
-9141	Gilgamesh	true	45	9910	SubEv_C09_Gilgamesh_17	None	false		54=80	11396:1	SubEv_C09_Gilgamesh_15		1000	Wld	BP_MapUnit_NPC_Field_C	2	SubEv_C09_Gilgamesh_14_Retry	{progress:54}==60	{progress:54}==60		5155
-9141	Gilgamesh	true	45	9910	SubEv_C09_Gilgamesh_17	None	false		54=80	11396:1	SubEv_C09_Gilgamesh_15		1000	Wld	BP_MapGimmick_InteractEventTrigger_C	212	SubEv_C09_Gilgamesh_14	{progress:54}==50	{progress:54}==50		5155
-9700	Wyvern / Magma Tortoise / Coeurl	false	27	-1	None	Arena_RankBattleLose_01	true				Arena_RankBattleStart_01_01		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	99	Arena_RankOrders_01			{colosseum:4}!=3	5198
-9700	Wyvern / Magma Tortoise / Coeurl	false	27	-1	None	Arena_RankBattleLose_01	true				Arena_RankBattleStart_01_01_clear		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	99	Arena_RankOrders_01			{colosseum:4}==3	5198
-9701	Chimera	false	28	-1	None	Arena_RankBattleLose_01	true				Arena_RankBattleStart_01_02		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	99	Arena_RankOrders_01			{colosseum:4}!=3	5198
-9701	Chimera	false	28	-1	None	Arena_RankBattleLose_01	true				Arena_RankBattleStart_01_02_clear		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	99	Arena_RankOrders_01			{colosseum:4}==3	5198
-9702	Balaur / Simurgh / Blood Worm	false	32	-1	None	Arena_RankBattleLose_01	true				Arena_RankBattleStart_01_03		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	99	Arena_RankOrders_01			{colosseum:4}!=3	5198
-9702	Balaur / Simurgh / Blood Worm	false	32	-1	None	Arena_RankBattleLose_01	true				Arena_RankBattleStart_01_03_clear		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	99	Arena_RankOrders_01			{colosseum:4}==3	5198
-9703	Ice Lizard / Gray Bomb / Lieutenant	false	34	-1	None	Arena_RankBattleLose_01	true				Arena_RankBattleStart_01_04		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	99	Arena_RankOrders_01			{colosseum:4}!=3	5198
-9703	Ice Lizard / Gray Bomb / Lieutenant	false	34	-1	None	Arena_RankBattleLose_01	true				Arena_RankBattleStart_01_04_clear		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	99	Arena_RankOrders_01			{colosseum:4}==3	5198
-9704	Allosaur / Ice Sculpture / Ahriman	false	37	-1	None	Arena_RankBattleLose_01	true				Arena_RankBattleStart_01_05		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	99	Arena_RankOrders_01			{colosseum:4}!=3	5198
-9704	Allosaur / Ice Sculpture / Ahriman	false	37	-1	None	Arena_RankBattleLose_01	true				Arena_RankBattleStart_01_05_clear		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	99	Arena_RankOrders_01			{colosseum:4}==3	5198
-9705	Wild Maneuverer / Dark Fang	false	40	-1	None	Arena_RankBattleLose_02	true				Arena_RankBattleStart_02_01		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	98	Arena_RankOrders_02		{flag:116}&!{flag:158}	{colosseum:9}!=3	5198
-9705	Wild Maneuverer / Dark Fang	false	40	-1	None	Arena_RankBattleLose_02	true				Arena_RankBattleStart_02_01		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	98	Arena_RankOrders_02_clear		{flag:116}&{flag:158}	{colosseum:9}!=3	5198
-9705	Wild Maneuverer / Dark Fang	false	40	-1	None	Arena_RankBattleLose_02	true				Arena_RankBattleStart_02_01_clear		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	98	Arena_RankOrders_02		{flag:116}&!{flag:158}	{colosseum:9}==3	5198
-9705	Wild Maneuverer / Dark Fang	false	40	-1	None	Arena_RankBattleLose_02	true				Arena_RankBattleStart_02_01_clear		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	98	Arena_RankOrders_02_clear		{flag:116}&{flag:158}	{colosseum:9}==3	5198
-9706	Chaos Dragon / Hexadragon	false	41	-1	None	Arena_RankBattleLose_02	true				Arena_RankBattleStart_02_02		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	98	Arena_RankOrders_02		{flag:116}&!{flag:158}	{colosseum:9}!=3	5198
-9706	Chaos Dragon / Hexadragon	false	41	-1	None	Arena_RankBattleLose_02	true				Arena_RankBattleStart_02_02		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	98	Arena_RankOrders_02_clear		{flag:116}&{flag:158}	{colosseum:9}!=3	5198
-9706	Chaos Dragon / Hexadragon	false	41	-1	None	Arena_RankBattleLose_02	true				Arena_RankBattleStart_02_02_clear		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	98	Arena_RankOrders_02		{flag:116}&!{flag:158}	{colosseum:9}==3	5198
-9706	Chaos Dragon / Hexadragon	false	41	-1	None	Arena_RankBattleLose_02	true				Arena_RankBattleStart_02_02_clear		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	98	Arena_RankOrders_02_clear		{flag:116}&{flag:158}	{colosseum:9}==3	5198
-9707	Microchu / Ochu	true	43	-1	None	Arena_RankBattleLose_02	true				Arena_RankBattleStart_02_03		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	98	Arena_RankOrders_02		{flag:116}&!{flag:158}	{colosseum:9}!=3	5198
-9707	Microchu / Ochu	true	43	-1	None	Arena_RankBattleLose_02	true				Arena_RankBattleStart_02_03		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	98	Arena_RankOrders_02_clear		{flag:116}&{flag:158}	{colosseum:9}!=3	5198
-9707	Microchu / Ochu	true	43	-1	None	Arena_RankBattleLose_02	true				Arena_RankBattleStart_02_03_clear		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	98	Arena_RankOrders_02		{flag:116}&!{flag:158}	{colosseum:9}==3	5198
-9707	Microchu / Ochu	true	43	-1	None	Arena_RankBattleLose_02	true				Arena_RankBattleStart_02_03_clear		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	98	Arena_RankOrders_02_clear		{flag:116}&{flag:158}	{colosseum:9}==3	5198
-9708	Flan Princess	false	45	-1	None	Arena_RankBattleLose_02	true				Arena_RankBattleStart_02_04		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	98	Arena_RankOrders_02		{flag:116}&!{flag:158}	{colosseum:9}!=3	5198
-9708	Flan Princess	false	45	-1	None	Arena_RankBattleLose_02	true				Arena_RankBattleStart_02_04		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	98	Arena_RankOrders_02_clear		{flag:116}&{flag:158}	{colosseum:9}!=3	5198
-9708	Flan Princess	false	45	-1	None	Arena_RankBattleLose_02	true				Arena_RankBattleStart_02_04_clear		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	98	Arena_RankOrders_02		{flag:116}&!{flag:158}	{colosseum:9}==3	5198
-9708	Flan Princess	false	45	-1	None	Arena_RankBattleLose_02	true				Arena_RankBattleStart_02_04_clear		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	98	Arena_RankOrders_02_clear		{flag:116}&{flag:158}	{colosseum:9}==3	5198
-9709	Red Elemental / Blue Elemental / Earth Elemental / Aqua Elemental	false	48	-1	None	Arena_RankBattleLose_02	true				Arena_RankBattleStart_02_05		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	98	Arena_RankOrders_02		{flag:116}&!{flag:158}	{colosseum:9}!=3	5198
-9709	Red Elemental / Blue Elemental / Earth Elemental / Aqua Elemental	false	48	-1	None	Arena_RankBattleLose_02	true				Arena_RankBattleStart_02_05		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	98	Arena_RankOrders_02_clear		{flag:116}&{flag:158}	{colosseum:9}!=3	5198
-9709	Red Elemental / Blue Elemental / Earth Elemental / Aqua Elemental	false	48	-1	None	Arena_RankBattleLose_02	true				Arena_RankBattleStart_02_05_clear		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	98	Arena_RankOrders_02		{flag:116}&!{flag:158}	{colosseum:9}==3	5198
-9709	Red Elemental / Blue Elemental / Earth Elemental / Aqua Elemental	false	48	-1	None	Arena_RankBattleLose_02	true				Arena_RankBattleStart_02_05_clear		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	98	Arena_RankOrders_02_clear		{flag:116}&{flag:158}	{colosseum:9}==3	5198
-9711	Zone Eater	true	55	-1	None	Arena_RankBattleLose_03	true				Arena_RankBattleStart_03_01		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	6	Arena_RankOrders_03		{flag:117}&!{flag:159}	{colosseum:14}!=3	5198
-9711	Zone Eater	true	55	-1	None	Arena_RankBattleLose_03	true				Arena_RankBattleStart_03_01		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	6	Arena_RankOrders_03_clear		{flag:117}&{flag:159}	{colosseum:14}!=3	5198
-9711	Zone Eater	true	55	-1	None	Arena_RankBattleLose_03	true				Arena_RankBattleStart_03_01_clear		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	6	Arena_RankOrders_03		{flag:117}&!{flag:159}	{colosseum:14}==3	5198
-9711	Zone Eater	true	55	-1	None	Arena_RankBattleLose_03	true				Arena_RankBattleStart_03_01_clear		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	6	Arena_RankOrders_03_clear		{flag:117}&{flag:159}	{colosseum:14}==3	5198
-9712	Hidon	false	58	-1	None	Arena_RankBattleLose_03	true				Arena_RankBattleStart_03_02		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	6	Arena_RankOrders_03		{flag:117}&!{flag:159}	{colosseum:14}!=3	5198
-9712	Hidon	false	58	-1	None	Arena_RankBattleLose_03	true				Arena_RankBattleStart_03_02		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	6	Arena_RankOrders_03_clear		{flag:117}&{flag:159}	{colosseum:14}!=3	5198
-9712	Hidon	false	58	-1	None	Arena_RankBattleLose_03	true				Arena_RankBattleStart_03_02_clear		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	6	Arena_RankOrders_03		{flag:117}&!{flag:159}	{colosseum:14}==3	5198
-9712	Hidon	false	58	-1	None	Arena_RankBattleLose_03	true				Arena_RankBattleStart_03_02_clear		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	6	Arena_RankOrders_03_clear		{flag:117}&{flag:159}	{colosseum:14}==3	5198
-9713	Donchu	true	62	-1	None	Arena_RankBattleLose_03	true				Arena_RankBattleStart_03_03		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	6	Arena_RankOrders_03		{flag:117}&!{flag:159}	{colosseum:14}!=3	5198
-9713	Donchu	true	62	-1	None	Arena_RankBattleLose_03	true				Arena_RankBattleStart_03_03		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	6	Arena_RankOrders_03_clear		{flag:117}&{flag:159}	{colosseum:14}!=3	5198
-9713	Donchu	true	62	-1	None	Arena_RankBattleLose_03	true				Arena_RankBattleStart_03_03_clear		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	6	Arena_RankOrders_03		{flag:117}&!{flag:159}	{colosseum:14}==3	5198
-9713	Donchu	true	62	-1	None	Arena_RankBattleLose_03	true				Arena_RankBattleStart_03_03_clear		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	6	Arena_RankOrders_03_clear		{flag:117}&{flag:159}	{colosseum:14}==3	5198
-9714	Death Machine	true	66	-1	None	Arena_RankBattleLose_03	true				Arena_RankBattleStart_03_04		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	6	Arena_RankOrders_03		{flag:117}&!{flag:159}	{colosseum:14}!=3	5198
-9714	Death Machine	true	66	-1	None	Arena_RankBattleLose_03	true				Arena_RankBattleStart_03_04		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	6	Arena_RankOrders_03_clear		{flag:117}&{flag:159}	{colosseum:14}!=3	5198
-9714	Death Machine	true	66	-1	None	Arena_RankBattleLose_03	true				Arena_RankBattleStart_03_04_clear		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	6	Arena_RankOrders_03		{flag:117}&!{flag:159}	{colosseum:14}==3	5198
-9714	Death Machine	true	66	-1	None	Arena_RankBattleLose_03	true				Arena_RankBattleStart_03_04_clear		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	6	Arena_RankOrders_03_clear		{flag:117}&{flag:159}	{colosseum:14}==3	5198
-9715	Gargantuan Gigantuar	true	70	-1	None	Arena_RankBattleLose_03	true				Arena_RankBattleStart_03_05		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	6	Arena_RankOrders_03		{flag:117}&!{flag:159}	{colosseum:14}!=3	5198
-9715	Gargantuan Gigantuar	true	70	-1	None	Arena_RankBattleLose_03	true				Arena_RankBattleStart_03_05		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	6	Arena_RankOrders_03_clear		{flag:117}&{flag:159}	{colosseum:14}!=3	5198
-9715	Gargantuan Gigantuar	true	70	-1	None	Arena_RankBattleLose_03	true				Arena_RankBattleStart_03_05_clear		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	6	Arena_RankOrders_03		{flag:117}&!{flag:159}	{colosseum:14}==3	5198
-9715	Gargantuan Gigantuar	true	70	-1	None	Arena_RankBattleLose_03	true				Arena_RankBattleStart_03_05_clear		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	6	Arena_RankOrders_03_clear		{flag:117}&{flag:159}	{colosseum:14}==3	5198
-9716	Malboro Queen	true	75	-1	None	Arena_RankBattleLose_04	true				Arena_RankBattleStart_04_01		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	5	Arena_RankOrders_04		{flag:118}&!{flag:160}&{flag:161}	{colosseum:19}!=3	5198
-9716	Malboro Queen	true	75	-1	None	Arena_RankBattleLose_04	true				Arena_RankBattleStart_04_01		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	5	Arena_RankOrders_04_1st		{flag:118}&!{flag:160}&!{flag:161}	{colosseum:19}!=3	5198
-9716	Malboro Queen	true	75	-1	None	Arena_RankBattleLose_04	true				Arena_RankBattleStart_04_01		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	5	Arena_RankOrders_04_clear		{flag:118}&{flag:160}	{colosseum:19}!=3	5198
-9716	Malboro Queen	true	75	-1	None	Arena_RankBattleLose_04	true				Arena_RankBattleStart_04_01_clear		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	5	Arena_RankOrders_04		{flag:118}&!{flag:160}&{flag:161}	{colosseum:19}==3	5198
-9716	Malboro Queen	true	75	-1	None	Arena_RankBattleLose_04	true				Arena_RankBattleStart_04_01_clear		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	5	Arena_RankOrders_04_1st		{flag:118}&!{flag:160}&!{flag:161}	{colosseum:19}==3	5198
-9716	Malboro Queen	true	75	-1	None	Arena_RankBattleLose_04	true				Arena_RankBattleStart_04_01_clear		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	5	Arena_RankOrders_04_clear		{flag:118}&{flag:160}	{colosseum:19}==3	5198
-9717	Holy Dragon	true	80	-1	None	Arena_RankBattleLose_04	true				Arena_RankBattleStart_04_02		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	5	Arena_RankOrders_04		{flag:118}&!{flag:160}&{flag:161}	{colosseum:19}!=3	5198
-9717	Holy Dragon	true	80	-1	None	Arena_RankBattleLose_04	true				Arena_RankBattleStart_04_02		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	5	Arena_RankOrders_04_1st		{flag:118}&!{flag:160}&!{flag:161}	{colosseum:19}!=3	5198
-9717	Holy Dragon	true	80	-1	None	Arena_RankBattleLose_04	true				Arena_RankBattleStart_04_02		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	5	Arena_RankOrders_04_clear		{flag:118}&{flag:160}	{colosseum:19}!=3	5198
-9717	Holy Dragon	true	80	-1	None	Arena_RankBattleLose_04	true				Arena_RankBattleStart_04_02_clear		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	5	Arena_RankOrders_04		{flag:118}&!{flag:160}&{flag:161}	{colosseum:19}==3	5198
-9717	Holy Dragon	true	80	-1	None	Arena_RankBattleLose_04	true				Arena_RankBattleStart_04_02_clear		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	5	Arena_RankOrders_04_1st		{flag:118}&!{flag:160}&!{flag:161}	{colosseum:19}==3	5198
-9717	Holy Dragon	true	80	-1	None	Arena_RankBattleLose_04	true				Arena_RankBattleStart_04_02_clear		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	5	Arena_RankOrders_04_clear		{flag:118}&{flag:160}	{colosseum:19}==3	5198
-9718	Beast of Ruin	false	90	-1	None	Arena_RankBattleLose_04	true				Arena_RankBattleStart_04_03		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	5	Arena_RankOrders_04		{flag:118}&!{flag:160}&{flag:161}	{colosseum:19}!=3	5198
-9718	Beast of Ruin	false	90	-1	None	Arena_RankBattleLose_04	true				Arena_RankBattleStart_04_03		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	5	Arena_RankOrders_04_1st		{flag:118}&!{flag:160}&!{flag:161}	{colosseum:19}!=3	5198
-9718	Beast of Ruin	false	90	-1	None	Arena_RankBattleLose_04	true				Arena_RankBattleStart_04_03		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	5	Arena_RankOrders_04_clear		{flag:118}&{flag:160}	{colosseum:19}!=3	5198
-9718	Beast of Ruin	false	90	-1	None	Arena_RankBattleLose_04	true				Arena_RankBattleStart_04_03_clear		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	5	Arena_RankOrders_04		{flag:118}&!{flag:160}&{flag:161}	{colosseum:19}==3	5198
-9718	Beast of Ruin	false	90	-1	None	Arena_RankBattleLose_04	true				Arena_RankBattleStart_04_03_clear		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	5	Arena_RankOrders_04_1st		{flag:118}&!{flag:160}&!{flag:161}	{colosseum:19}==3	5198
-9718	Beast of Ruin	false	90	-1	None	Arena_RankBattleLose_04	true				Arena_RankBattleStart_04_03_clear		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	5	Arena_RankOrders_04_clear		{flag:118}&{flag:160}	{colosseum:19}==3	5198
-9719	Shinryu	true	95	-1	None	Arena_RankBattleLose_04	true				Arena_RankBattleStart_04_04		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	5	Arena_RankOrders_04		{flag:118}&!{flag:160}&{flag:161}	{colosseum:19}!=3	5198
-9719	Shinryu	true	95	-1	None	Arena_RankBattleLose_04	true				Arena_RankBattleStart_04_04		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	5	Arena_RankOrders_04_1st		{flag:118}&!{flag:160}&!{flag:161}	{colosseum:19}!=3	5198
-9719	Shinryu	true	95	-1	None	Arena_RankBattleLose_04	true				Arena_RankBattleStart_04_04		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	5	Arena_RankOrders_04_clear		{flag:118}&{flag:160}	{colosseum:19}!=3	5198
-9719	Shinryu	true	95	-1	None	Arena_RankBattleLose_04	true				Arena_RankBattleStart_04_04_clear		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	5	Arena_RankOrders_04		{flag:118}&!{flag:160}&{flag:161}	{colosseum:19}==3	5198
-9719	Shinryu	true	95	-1	None	Arena_RankBattleLose_04	true				Arena_RankBattleStart_04_04_clear		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	5	Arena_RankOrders_04_1st		{flag:118}&!{flag:160}&!{flag:161}	{colosseum:19}==3	5198
-9719	Shinryu	true	95	-1	None	Arena_RankBattleLose_04	true				Arena_RankBattleStart_04_04_clear		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	5	Arena_RankOrders_04_clear		{flag:118}&{flag:160}	{colosseum:19}==3	5198
-9720	Omega	true	99	-1	None	Arena_RankBattleLose_04	true				Arena_RankBattleStart_04_05		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	5	Arena_RankOrders_04		{flag:118}&!{flag:160}&{flag:161}	{colosseum:19}!=3	5198
-9720	Omega	true	99	-1	None	Arena_RankBattleLose_04	true				Arena_RankBattleStart_04_05		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	5	Arena_RankOrders_04_1st		{flag:118}&!{flag:160}&!{flag:161}	{colosseum:19}!=3	5198
-9720	Omega	true	99	-1	None	Arena_RankBattleLose_04	true				Arena_RankBattleStart_04_05		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	5	Arena_RankOrders_04_clear		{flag:118}&{flag:160}	{colosseum:19}!=3	5198
-9720	Omega	true	99	-1	None	Arena_RankBattleLose_04	true				Arena_RankBattleStart_04_05_clear		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	5	Arena_RankOrders_04		{flag:118}&!{flag:160}&{flag:161}	{colosseum:19}==3	5198
-9720	Omega	true	99	-1	None	Arena_RankBattleLose_04	true				Arena_RankBattleStart_04_05_clear		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	5	Arena_RankOrders_04_1st		{flag:118}&!{flag:160}&!{flag:161}	{colosseum:19}==3	5198
-9720	Omega	true	99	-1	None	Arena_RankBattleLose_04	true				Arena_RankBattleStart_04_05_clear		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	5	Arena_RankOrders_04_clear		{flag:118}&{flag:160}	{colosseum:19}==3	5198
-9901	Adamandelion	false	48	-1	ChrEv_0020_003_01	None	false		2=30		ChrEv_0020_003_Encount		1000	Wld	BP_MapUnit_NPC_Field_C	12	ChrEv_0020_003_Encount	{progress:2}==20	{progress:2}==20		1000
-9902	Typhon	true	35	-1	ChrEv_0040_005_01	None	false		4=40		ChrEv_0040_004_02		20001	Town_00Com_01	BP_MapUnit_NPC_C	0	ChrEv_0040_004_01		{progress:4}==30		5199
-9903	Centipede / Security Eye	false	15	-1	C02_Moburizu_Switch_Fail_01	None	false				C02_Moburizu_Switch_Fail_Encount		3060	Dng_04Dir_41_02	BP_MapGimmick_SwitchSequence_C	51	C02_Moburizu_Switch_Fail_Encount				3060
-9904	Guardian	true	25	-1	C02_Moburizu_009_01	None	true	212			C02_Moburizu_008_01		3060	Dng_04Dir_41_01	BP_MapGimmick_EventTrigger_C	50	C02_Moburizu_008_01		{progress:0}==2095		3060
-9905	Epimetheus / Security Eye	false	16	-1	C02_Moburizu_007_01	None	false	212 213 40	0=2100		C02_Moburizu_006_01		3060	Dng_04Dir_41_01	BP_MapGimmick_EventTrigger_C	47	C02_Moburizu_006_01		{flag:210}&!{flag:211}&{progress:0}==2095		3060
-9906	Sahagin	false	40	-1	ChrEv_0050_004_02	None	false		5=40		ChrEv_0050_004_01		1000	Wld	BP_MapUnit_NPC_Field_C	13	ChrEv_0050_004_Trigger	{progress:5}==30	{progress:5}==30		5200
-9908	Ramuh	true	20	-1	Summon620_Ramuh_03	None	false	92	12=20		Summon620_Ramuh_02_03		3050	Dng_04Dir_40_01	CPP_MapGimmick_EventTrigger	10	Summon620_Ramuh_02		{progress:12}==0&!{flag:12}|{progress:12}==10&!{flag:12}		3050
-9909	Titan	true	30	10000	Summon680_Titan_04	None	false	96 96	13=30 13=30		Summon680_Titan_03_02		1000	Wld_02Lan	BP_MapGimmick_BreakObjectByNPC001_C	168	Summon680_Titan_03_01_Trigger	{progress:13}==0|{progress:13}==10	{item:10499}==1&{progress:13}==0|{item:10499}==1&{progress:13}==10	!{flag:12}	5202
-9909	Titan	true	30	10000	Summon680_Titan_04	None	false	96 96	13=30 13=30		Summon680_Titan_03_02_NF		1000	Wld_02Lan	BP_MapGimmick_BreakObjectByNPC001_C	168	Summon680_Titan_03_01_Trigger	{progress:13}==0|{progress:13}==10	{item:10499}==1&{progress:13}==0|{item:10499}==1&{progress:13}==10	{flag:12}	5202
-9910	Ifrit	true	33	-1	Summon630_Ifrit_04	None	false	94 94 94	18=20 18=20 18=20		Summon630_Ifrit_03		1000	Wld	BP_MapTransitionTrigger_C	49	Summon630_Ifrit_02_Choice	{progress:18}<=10	{progress:18}<=10	!{flag:12}	5206
-9910	Ifrit	true	33	-1	Summon630_Ifrit_04	None	false	94 94 94	18=20 18=20 18=20		Summon630_Ifrit_03_NF		1000	Wld	BP_MapTransitionTrigger_C	49	Summon630_Ifrit_02_Choice	{progress:18}<=10	{progress:18}<=10	{flag:12}	5206
-9911	Shiva	true	35	-1	Summon640_Shiva_03	None	false	95 95 95	20=30 20=30 20=30		Summon640_Shiva_02_Challenge		1000	Wld_07Mys_01	BP_MapGimmick_EventTrigger_C	142	Summon640_Shiva_02_Retry_Trigger	{progress:20}<=20	{progress:20}==20	!{flag:12}	5205
-9911	Shiva	true	35	-1	Summon640_Shiva_03	None	false	95 95 95	20=30 20=30 20=30		Summon640_Shiva_02_Challenge_NF		1000	Wld_07Mys_01	BP_MapGimmick_EventTrigger_C	142	Summon640_Shiva_02_Retry_Trigger	{progress:20}<=20	{progress:20}==20	{flag:12}	5205
-9913	Odin’s Shadow	true	45	-1	Summon670_Odin_03_END	None	false		17=30	20032:1	Summon670_Odin_03_Yes		1000	Wld	BP_MapGimmick_InteractEventTrigger_C	193	Summon670_Odin_03		{progress:17}==10|{progress:17}==20		1000
-9914	Bahamut	true	50	-1	Summon700_Bahamut_04	None	false	98	46=20		Summon700_Bahamut_03		20001	Town_00Com_01	BP_MapUnit_NPC_C	0	Summon700_Bahamut_02		{progress:46}==10 & {progress:4}!=30 & !({progress:0}>=8040&{progress:24}==0)		20002
-9915	Cutting Edge Magitek Weapon	true	35	1013	C01_001D_End	None	false	108			C01_001D_NextEnemy										
-9916	Skeleton	false	4	-1	SubEv_C01_Castle_04	None	false		15=30		SubEv_C01_Castle_03		3020	Dng_01Gra_42_01	BP_MapGimmick_EventTrigger_C	2	SubEv_C01_Castle_03		{progress:15}==20		3020
-9921	Ultima Weapon	true	70	-1	SubEv_C09_UltimaWeapon_06	None	false				SubEv_C09_UltimaWeapon_03		1000	Wld_11Adr	BP_MapUnit_NPC_Field_C	8	SubEv_C09_UltimaWeapon_03	{progress:24}==10	{progress:24}==10		1000
-9922	Sheratan	true	50	-1	12Arms_07Rod_1stAwake_Victory	None	false	907 1237 944		10899:1	12Arms_07Rod_1stAwake_Encount		3290	Dng_04Dir_45_01	BP_MapGimmick_InteractEventTrigger_C	9	12Arms_07Rod_Check		{item:10897}==0	!{flag:907}&{item:10898}==1	3290
-9923	Sheratan / Fruit of Fury / Fruit of Obsession	true	50	-1	None	None	false														
-9924	Elnath	true	50	-1	12Arms_05Book_1stAwake_Victory	None	false	905 1237 944		10599:1	12Arms_05Book_1stAwake_Encount		3290	Dng_04Dir_45_01	BP_MapGimmick_InteractEventTrigger_C	10	12Arms_05Book_Check		{item:10597}==0	!{flag:905}&{item:10598}==1	3290
-9925	Elnath / Left Arm / Right Arm	true	50	-1	None	None	false														
-9926	Elnath	true	50	-1	None	None	false														
-9927	Alhena	true	50	-1	12Arms_06Gun_1stAwake_Victory	None	false	906 1237 944		10799:1	12Arms_06Gun_1stAwake_Encount		3290	Dng_04Dir_45_01	BP_MapGimmick_InteractEventTrigger_C	11	12Arms_06Gun_Check		{item:10797}==0	!{flag:906}&{item:10798}==1	3290
-9928	Alhena	true	50	-1	None	None	false														
-9929	Tegmine	true	50	-1	12Arms_04Hammer_1stAwake_Victory	None	false	904 1237 944		10498:1	12Arms_04Hammer_1stAwake_Encount		3290	Dng_04Dir_45_01	BP_MapGimmick_InteractEventTrigger_C	12	12Arms_04Hammer_Check		{item:10496}==0	!{flag:904}&{item:10497}==1	3290
-9930	Tegmine	true	50	-1	None	None	false														
-9931	Tegmine	true	50	-1	None	None	false														
-9932	Aldhafera	true	50	-1	12Arms_02Blade_1stAwake_Victory	None	false	902 1237 944		10299:1	12Arms_02Blade_1stAwake_Encount		3290	Dng_04Dir_45_01	BP_MapGimmick_InteractEventTrigger_C	2	12Arms_02Blade_Check		{item:10297}==0	!{flag:902}&{item:10298}==1	3290
-9933	Aldhafera	true	50	-1	None	None	false														
-9934	Vindemiatrix	true	50	-1	12Arms_10Armor_1stAwake_Victory	None	false	910 1237 944		11099:1	12Arms_10Armor_1stAwake_Encount		3290	Dng_04Dir_45_01	BP_MapGimmick_InteractEventTrigger_C	3	12Arms_10Armor_Check		{item:11097}==0	!{flag:910}&{item:11098}==1	3290
-9935	Vindemiatrix	true	50	-1	None	None	false														
-9936	Vindemiatrix	true	50	-1	None	None	false														
-9937	Vindemiatrix	true	50	-1	None	None	false														
-9938	Vindemiatrix	true	50	-1	None	None	false														
-9939	Vindemiatrix	true	50	-1	None	None	false														
-9940	Brachium	true	50	-1	12Arms_12Accessorie_1stAwake_Victory	None	false	912 1237 944		12099:1	12Arms_12Accessorie_1stAwake_Encount		3290	Dng_04Dir_45_01	BP_MapGimmick_InteractEventTrigger_C	4	12Arms_12Accessorie_Check		{item:12097}==0	!{flag:912}&{item:12098}==1	3290
-9941	Brachium	true	50	-1	None	None	false														
-9942	Brachium	true	50	-1	None	None	false														
-9943	Shaula	true	50	-1	12Arms_11Cloak_1stAwake_Victory	None	false	911 1237 944		11599:1	12Arms_11Cloak_1stAwake_Encount		3290	Dng_04Dir_45_01	BP_MapGimmick_InteractEventTrigger_C	5	12Arms_11Cloak_Check		{item:11597}==0	!{flag:911}&{item:11598}==1	3290
-9944	Shaula	true	50	-1	None	None	false														
-9945	Nunki	true	50	-1	12Arms_08Whip_1stAwake_Victory	None	false	908 1237 944		10698:1	12Arms_08Whip_1stAwake_Encount		3290	Dng_04Dir_45_01	BP_MapGimmick_InteractEventTrigger_C	1	12Arms_08Whip_Check		{item:10696}==0	!{flag:908}&{item:10697}==1	3290
-9946	Nunki	true	50	-1	None	None	false														
-9947	Nunki	true	50	-1	None	None	false														
-9948	Nunki	true	50	-1	None	None	false														
-9949	Nunki	true	50	-1	None	None	false														
-9950	Nunki	true	50	-1	None	None	false														
-9951	Nunki	true	50	-1	None	None	false														
-9952	Dabih / Dabih Cultist / Dabih Warlock	true	50	-1	12Arms_03Bow_1stAwake_Victory	None	false	903 1237 944		10399:1	12Arms_03Bow_1stAwake_Encount		3290	Dng_04Dir_45_01	BP_MapGimmick_InteractEventTrigger_C	6	12Arms_03Bow_Check		!{flag:933}&{item:10397}==0	!{flag:903}&{item:10398}==1	3290
-9953	Dabih / Dabih Cultist / Dabih Warlock	true	50	-1	None	None	false														
-9954	Sadalsuud	true	50	-1	12Arms_09HeavyArmor_1stAwake_Victory	None	false	909 1237 944		11399:1	12Arms_09HeavyArmor_1stAwake_Encount		3290	Dng_04Dir_45_01	BP_MapGimmick_InteractEventTrigger_C	7	12Arms_09HeavyArmor_Check		{item:11397}==0	!{flag:909}&{item:11398}==1	3290
-9955	Sadalsuud	true	50	-1	None	None	false														
-9956	Sadalsuud / Red Wing / Orange Wing / Blue Wing / Green Wing	true	50	-1	None	None	false														
-9957	Alpherg	true	50	-1	12Arms_01Sword_1stAwake_Victory	None	false	901 1237 944		10199:1	12Arms_01Sword_1stAwake_Encount		3290	Dng_04Dir_45_01	BP_MapGimmick_InteractEventTrigger_C	8	12Arms_01Sword_Check		{item:10197}==0	!{flag:901}&{item:10198}==1	3290
-9958	Alpherg	true	50	-1	None	None	false														
-9959	Alpherg	true	50	-1	None	None	false														
-9960	Alpherg	true	50	-1	None	None	false														
-9961	Sheratan	true	75	-1	12Arms_07Rod_2ndAwake_Victory	None	false	937		10897:1	12Arms_07Rod_2ndAwake_Encount		3290	Dng_04Dir_45_01	BP_MapGimmick_InteractEventTrigger_C	9	12Arms_07Rod_Check		{item:10897}==0	{flag:907}&!{flag:937}&{unitLevel:1008}>=70	3290
-9962	Sheratan / Fruit of Fury / Fruit of Obsession	true	75	-1	None	None	false														
-9963	Elnath	true	75	-1	12Arms_05Book_2ndAwake_Victory	None	false	935		10597:1	12Arms_05Book_2ndAwake_Encount		3290	Dng_04Dir_45_01	BP_MapGimmick_InteractEventTrigger_C	10	12Arms_05Book_Check		{item:10597}==0	{flag:905}&!{flag:935}&{unitLevel:1005}>=70	3290
-9964	Elnath / Left Arm / Right Arm	true	75	-1	None	None	false														
-9965	Elnath	true	75	-1	None	None	false														
-9966	Alhena	true	75	-1	12Arms_06Gun_2ndAwake_Victory	None	false	936		10797:1	12Arms_06Gun_2ndAwake_Encount		3290	Dng_04Dir_45_01	BP_MapGimmick_InteractEventTrigger_C	11	12Arms_06Gun_Check		{item:10797}==0	{flag:906}&!{flag:936}&{unitLevel:1007}>=70	3290
-9967	Alhena	true	75	-1	None	None	false														
-9968	Tegmine	true	75	-1	12Arms_04Hammer_2ndAwake_Victory	None	false	934		10496:1	12Arms_04Hammer_2ndAwake_Encount		3290	Dng_04Dir_45_01	BP_MapGimmick_InteractEventTrigger_C	12	12Arms_04Hammer_Check		{item:10496}==0	{flag:904}&!{flag:934}&{unitLevel:1004}>=70	3290
-9969	Tegmine	true	75	-1	None	None	false														
-9970	Tegmine	true	75	-1	None	None	false														
-9971	Aldhafera	true	75	-1	12Arms_02Blade_2ndAwake_Victory	None	false	932		10297:1	12Arms_02Blade_2ndAwake_Encount		3290	Dng_04Dir_45_01	BP_MapGimmick_InteractEventTrigger_C	2	12Arms_02Blade_Check		{item:10297}==0	{flag:902}&!{flag:932}&{unitLevel:1002}>=70	3290
-9972	Aldhafera	true	75	-1	None	None	false														
-9973	Vindemiatrix	true	75	-1	12Arms_10Armor_2ndAwake_Victory	None	false	940		11097:1	12Arms_10Armor_2ndAwake_Encount		3290	Dng_04Dir_45_01	BP_MapGimmick_InteractEventTrigger_C	3	12Arms_10Armor_Check		{item:11097}==0	{flag:910}&!{flag:940}&{unitLevel:1001}>=70	3290
-9974	Vindemiatrix	true	75	-1	None	None	false														
-9975	Vindemiatrix	true	75	-1	None	None	false														
-9976	Vindemiatrix	true	75	-1	None	None	false														
-9977	Vindemiatrix	true	75	-1	None	None	false														
-9978	Vindemiatrix	true	75	-1	None	None	false														
-9979	Brachium	true	75	-1	12Arms_12Accessorie_2ndAwake_Victory	None	false	942		12097:1	12Arms_12Accessorie_2ndAwake_Encount		3290	Dng_04Dir_45_01	BP_MapGimmick_InteractEventTrigger_C	4	12Arms_12Accessorie_Check		{item:12097}==0	{flag:912}&!{flag:942}&{unitLevel:1001}>=70	3290
-9980	Brachium	true	75	-1	None	None	false														
-9981	Brachium	true	75	-1	None	None	false														
-9982	Shaula	true	75	-1	12Arms_11Cloak_2ndAwake_Victory	None	false	941		11597:1	12Arms_11Cloak_2ndAwake_Encount		3290	Dng_04Dir_45_01	BP_MapGimmick_InteractEventTrigger_C	5	12Arms_11Cloak_Check		{item:11597}==0	{flag:911}&!{flag:941}&{unitLevel:1001}>=70	3290
-9983	Shaula	true	75	-1	None	None	false														
-9984	Nunki	true	75	-1	12Arms_08Whip_2ndAwake_Victory	None	false	938		10696:1	12Arms_08Whip_2ndAwake_Encount		3290	Dng_04Dir_45_01	BP_MapGimmick_InteractEventTrigger_C	1	12Arms_08Whip_Check		{item:10696}==0	{flag:908}&!{flag:938}&{unitLevel:1006}>=70	3290
-9985	Nunki	true	75	-1	None	None	false														
-9986	Nunki	true	75	-1	None	None	false														
-9987	Nunki	true	75	-1	None	None	false														
-9988	Nunki	true	75	-1	None	None	false														
-9989	Nunki	true	75	-1	None	None	false														
-9990	Nunki	true	75	-1	None	None	false														
-9991	Dabih / Dabih Cultist / Dabih Warlock	true	75	-1	12Arms_03Bow_2ndAwake_Victory	None	false	933		10397:1	12Arms_03Bow_2ndAwake_Encount		3290	Dng_04Dir_45_01	BP_MapGimmick_InteractEventTrigger_C	6	12Arms_03Bow_Check		!{flag:933}&{item:10397}==0	{flag:903}&!{flag:933}&{unitLevel:1003}>=70	3290
-9992	Dabih / Dabih Cultist / Dabih Warlock	true	75	-1	None	None	false														
-9993	Sadalsuud	true	75	-1	12Arms_09HeavyArmor_2ndAwake_Victory	None	false	939		11397:1	12Arms_09HeavyArmor_2ndAwake_Encount		3290	Dng_04Dir_45_01	BP_MapGimmick_InteractEventTrigger_C	7	12Arms_09HeavyArmor_Check		{item:11397}==0	{flag:909}&!{flag:939}&{unitLevel:1001}>=70	3290
-9994	Sadalsuud	true	75	-1	None	None	false														
-9995	Sadalsuud / Red Wing / Orange Wing / Blue Wing / Green Wing	true	75	-1	None	None	false														
-9996	Alpherg	true	75	-1	12Arms_01Sword_2ndAwake_Victory	None	false	931		10197:1	12Arms_01Sword_2ndAwake_Encount		3290	Dng_04Dir_45_01	BP_MapGimmick_InteractEventTrigger_C	8	12Arms_01Sword_Check		{item:10197}==0	{flag:901}&!{flag:931}&{unitLevel:1001}>=70	3290
-9997	Alpherg	true	75	-1	None	None	false														
-9998	Alpherg	true	75	-1	None	None	false														
-9999	Alpherg	true	75	-1	None	None	false														
+group	units	boss	level	battle_event	win	lose	escape	win_flags	win_progress	win_items	row	party	map	level_name	actor	uid	start	visible	condition	chain	at	x	y	z
+7042	Intangir	true	52	-1	SubEv_C09_01Gra_41_Delete_01	None	false	928			SubEv_C09_01Gra_41_Encount_01		3010	Dng_01Gra_41	BP_MapUnit_NPC_C	0	SubEv_C09_01Gra_41_Encount_01	!{flag:928}	!{flag:928}		3010	4474	-12486	-1100
+7057	Rogue Magitek Weapon	true	63	-1	SubEv_C09_01Gra_41_Delete_02	None	false	929			SubEv_C09_01Gra_41_Encount_02		3010	Dng_01Gra_41	BP_MapUnit_NPC_C	0	SubEv_C09_01Gra_41_Encount_02	!{flag:929}	!{flag:929}		3010	-2502	-5555	100
+9001	Umbra	true	17	1210	C01_021_01_B	C01_021_01_B	false		0=1120		C01_021_01_A		3020	Dng_01Gra_42_01	BP_MapTransitionTrigger_C	0	C01_019_01		{progress:0}==1110		2010	-11477	0	1330
+9004	Belmodar	true	4	1080	C01_009_01	None	false	1223 102 40	0=1050		C01_008_02		3000	Dng_01Gra_40	BP_MapGimmick_EventTrigger_C	1	C01_008_02		{progress:0}==1040		3000	11767	-452	-528
+9004	Belmodar	true	4	1080	C01_009_01	None	false	1223 102 40	0=1050		C01_008_02		3000	Dng_01Gra_40	BP_MapGimmick_EventTrigger_C	10	C01_008_02		{progress:0}==1040		3000	11767	457	-528
+9004	Belmodar	true	4	1080	C01_009_01	None	false	1223 102 40	0=1050		C01_008_02		3000	Dng_01Gra_40	BP_MapGimmick_EventTrigger_C	7	C01_008_02		{progress:0}==1040		3000	11592	0	-528
+9007	Dark Skeleton / Hell’s Rider	false	6	10001	SubEv_C01_Castle_06	None	false		15=40		SubEv_C01_Castle_05		3020	Dng_01Gra_42_01	BP_MapGimmick_EventTrigger_C	6	SubEv_C01_Castle_05		{progress:15}==30		3020	-12807	457	824
+9008	Skeleton	false	4	-1	SubEv_C01_Castle_02	None	false		15=20	4:3	SubEv_C01_Castle_01		3020	Dng_01Gra_42_01	BP_MapGimmick_EventTrigger_C	15	SubEv_C01_Castle_01		{progress:15}==10		3020	-30819	-5567	52
+9010	Wraith Soldier	false	5	1280	c01_029_01	None	false				C01_027_01													
+9011	Goblin	false	6	-1	C01_025_01	None	false		0=1170		C01_024_02		1000	Wld_01Gra	BP_MapGimmick_EventTrigger_C	13	C01_024_02_Fade		{progress:0}==1160		5200	6049	15257	95
+9012	The Hunger	false	9	1310	C01_032_01	None	false	103 112	0=1200 0=1205		C01_030_01		3040	Dng_03Kol_40_11	BP_MapTransitionTrigger_C	0	C01_030_01		{progress:0}==1190		3040	10900	0	-1400
+9013	Siren	true	11	-1	C01_037_01	None	false	28 90 1175	0=1240		C01_036_MV		3030	Dng_02Lan_40_01	BP_MapTransitionTrigger_C	0	C01_036_01		{progress:0}==1230		3030	11536	0	6998
+9014	Mom Bomb	true	14	-1	C02_209_01	None	false		0=2070		C02_208_01		2050	Town_04Dir_20_01	BP_MapUnit_NPC_C	13	C02_208_01	{progress:0}<=2060	{progress:0}==2060		2050	8306	-4979	-2710
+9015	Security Eye	false	14	-1	C02_213_01	None	false		0=2090		C02_211_01													
+9016	Adrastea	true	16	2170	C02_218_01	None	false		0=2110 0=2120		C02_216_MV		3060	Dng_04Dir_41_01	BP_MapGimmick_EventTrigger_C	47	C02_Moburizu_006_01		{flag:210}&!{flag:211}&{progress:0}==2095		5040	-940	12019	0
+9017	Aether	true	18	-1	C02_223_01	None	false	203 40	0=2140		C02_221_01		3070	Dng_04Dir_42_01	BP_MapTransitionTrigger_C	3	C02_221_01		{progress:0}==2130		3070	17600	40200	12000
+9018	Wave Lopros / Azure Snapper / Land Snapper	false	20	-1	C03_308_01	None	false		0=3040		C03_307_01		3080	Dng_05Old_40_01	BP_MapTransitionTrigger_C	14	C03_307_01		{progress:0}==3030		3080	3150	100	900
+9019	Ribosome / Green Soul	false	21	-1	C03_312_01	None	false		0=3070		C03_311_01		3090	Dng_05Old_41_01	BP_MapGimmick_EventTrigger_C	1	C03_311_01		{progress:0}==3060		3090	-31	-4055	-628
+9020	Water Dragon	false	21	-1	C03_314_01	None	false	13	0=3085		C03_313_01		3090	Dng_05Old_41_01	BP_MapGimmick_EventTrigger_C	4	C03_313_01		{progress:0}==3070		3090	5512	-990	-628
+9021	Leviathan / Orbs of Light	true	23	3170	C03_318_01	None	false	40	0=3110		C03_317_01													
+9021	Leviathan / Orbs of Light	true	23	3170	C03_318_01	None	false	40	0=3110		C03_317_01_Nama													
+9022	Zoldaadian Soldier	false	28	4060	None	None	false				C04_406_Battle													
+9023	Ignis	true	27	4190	C04_420_01	None	false		0=4140		C04_418_02													
+9024	Ignis	true	27	4220	C04_422_02	C04_422_02	false				C04_421_01		3130	Dng_06Zol_41_01	CPP_MapGimmick_EventTrigger	28	C04_421_01		{progress:0}==4140		3130	6442	13709	32
+9025	Ignis	true	27	4230	C04_424_01	None	false		0=4150		C04_422_04		3130	Dng_06Zol_41_01	CPP_MapGimmick_EventTrigger	28	C04_421_01		{progress:0}==4140		3130	6442	13709	32
+9027	Emperor of Zoldaad / Wraith Praetorian	true	30	4330	C04_434_01	None	false		0=4220		C04_432_01		3160	Dng_06Zol_44_01	BP_MapTransitionTrigger_C	1	C04_432_01		{item:20021}==1&{flag:422}&{progress:0}==4210		3160	31596	0	1300
+9028	Evan	true	30	4360	C04_437_01	None	false		0=4230 0=4240		C04_435_01	1004												
+9029	Lazarov	true	30	4400	C04_441_01	None	false	13	0=4250 0=4250		C04_440_01													
+9030	Slagworm	false	33	-1	C05_507_01	None	false		0=5050		C05_506_01		3170	Dng_07Mys_40_01	BP_MapGimmick_EventTrigger_C	0	C05_506_01		{progress:0}==5040		3170	420	0	0
+9031	Tellus	true	39	5110	C05_512_01	None	false	40 12 35 12	0=5080 0=5080		C05_510_01		3180	Dng_07Mys_41_01	BP_MapTransitionTrigger_C	3	C05_510_01		{progress:0}==5070		3180	4245	-25500	875
+9032	Mage / Page 32	false	35	-1	C05_Library_CountCheck	None	false		0=5108 0=5106 0=5104 0=5102 0=5100		C05_Library_EncountE		3190	Dng_07Mys_42_01	BP_MapGimmick_InteractEventTrigger_C	31	C05_Library_Bookshelf_E	{progress:0}>=5090&{progress:0}<5108&!{flag:534}	{progress:0}>=5090&{progress:0}<5108&!{flag:534}		3190	30386	49005	7713
+9033	Page 64	false	35	-1	C05_Library_CountCheck	None	false		0=5108 0=5106 0=5104 0=5102 0=5100		C05_Library_EncountA		3190	Dng_07Mys_42_01	BP_MapGimmick_InteractEventTrigger_C	5	C05_Library_Bookshelf_A	{progress:0}>=5090&{progress:0}<5108&!{flag:530}	{progress:0}>=5090&{progress:0}<5108&!{flag:530}		3190	27745	45360	2327
+9034	Giant / Page 256	false	35	-1	C05_Library_CountCheck	None	false		0=5108 0=5106 0=5104 0=5102 0=5100		C05_Library_EncountC		3190	Dng_07Mys_42_01	BP_MapGimmick_InteractEventTrigger_C	9	C05_Library_Bookshelf_C	{progress:0}>=5090&{progress:0}<5108&!{flag:532}	{progress:0}>=5090&{progress:0}<5108&!{flag:532}		3190	28792	48984	5920
+9035	Byblos	true	36	-1	C05_517_01	None	false		0=5110 0=5120		C05_Library_Bookshelf_Boss		3190	Dng_07Mys_42_01	BP_MapGimmick_InteractEventTrigger_C	34	C05_Library_Bookshelf_Boss	{progress:0}==5108	{progress:0}==5108		3190	31974	46800	11312
+9036	Malboro	false	35	-1	C05_532_01	None	false		0=5220		C05_531_01		3212	Dng_07Mys_46	CPP_MapGimmick_EventTrigger	19	C05_531_01		{progress:0}==5210		3212	-787	39702	132
+9037	Archwitch Fina	true	38	5380	C05_539_01	None	false	35	0=5280 0=5290		C05_537_01		10041	Com_00Com_46_01	CPP_MapGimmick_EventTrigger	6	C05_537_Trigger		{progress:0}==5270		5010	17500	1450	232
+9037	Archwitch Fina	true	38	5380	C05_539_01	None	false	35	0=5280 0=5290		C05_537_01		10042	Com_00Com_47_01	CPP_MapGimmick_EventTrigger	6	C05_537_Trigger		{progress:0}==5270		5010	17500	1450	232
+9038	Tellus	true	39	5410	C05_542_01	None	false		0=5300		C05_540_Encount		3200	Dng_07Mys_43_01	BP_MapUnit_NPC_C	1	C05_540_Retry	{progress:0}==5290			3200	6075	-15	10874
+9038	Tellus	true	39	5410	C05_542_01	None	false		0=5300		C05_540_Encount		3200	Dng_07Mys_43_01	BP_MapGimmick_EventTrigger_C	8	C05_540_Retry		{progress:0}==5290		3200	6860	25	10950
+9039	Lux	true	41	6120	C06_613_01	None	false		0=6090		C06_611_03		3230	Dng_08Gro_41_01	BP_MapGimmick_EventTrigger_C	5	C06_611_01		{progress:0}==6080		3230	5501	-10523	2572
+9040	Elfdrit	true	42	-1	C06_617_01	None	false		0=6120		C06_616_01		3240	Dng_08Gro_42_01	CPP_MapGimmick_EventTrigger	25	C06_616_01		{progress:0}==6110		3240	-2879	350	-8036
+9042	Lasswell	true	43	-1	C06_624_01	None	false				C06_623_01	1001	3250	Dng_08Gro_43_01	BP_MapTransitionTrigger_C	8	C06_622_01		{progress:0}==6140		3250	-1520	0	50
+9042	Lasswell	true	43	-1	C06_624_01	None	false				C06_623_01	1001	3250	Dng_08Gro_43_01	BP_MapUnit_NPC_C	8	C06_623_01	{progress:0}==6150			3250	725	-290	100
+9043	Lasswell	true	43	-1	C06_626_01	None	false		0=6160		C06_624_01	1001	3250	Dng_08Gro_43_01	BP_MapTransitionTrigger_C	8	C06_622_01		{progress:0}==6140		3250	-1520	0	50
+9043	Lasswell	true	43	-1	C06_626_01	None	false		0=6160		C06_624_01	1001	3250	Dng_08Gro_43_01	BP_MapUnit_NPC_C	8	C06_623_01	{progress:0}==6150			3250	725	-290	100
+9043	Lasswell	true	43	-1	C06_626_01	None	false		0=6160		C06_624_01_B_Nama	1001												
+9044	Gelidus	true	43	6280	C06_629_01	None	false		0=6170		C06_627_01		3250	Dng_08Gro_43_01	BP_MapTransitionTrigger_C	3	C06_627_01		{progress:0}==6160		3250	8800	0	50
+9045	Aether	true	46	-1	C07_703_01	None	false		0=7005		C07_701_01													
+9046	Ignis	true	47	7080	C07_709_01	None	false		0=7040		C07_707_03		3260	Dng_09Pha_40_01	BP_MapGimmick_EventTrigger_C	5	C07_707_01		{progress:0}==7030		3260	-3778	9581	5082
+9047	Alluvion	true	48	7110	C07_712_01	None	false		0=7050		C07_710_01		1000	Wld	BP_MapTransitionTrigger_C	30	C07_710_01		{progress:0}==7040		1000	-8240	-16210	1110
+9047	Alluvion	true	48	7110	C07_712_01	None	false		0=7050		C07_710_01		3260	Dng_09Pha_40_01	BP_MapTransitionTrigger_C	0	C07_710_01		({progress:0}==7040)&({progress:0}==7040)		3260	-1708	10739	5120
+9048	Tellus	true	49	7140	C07_715_01	None	false		0=7060		C07_713_01		3270	Dng_09Pha_41_01	BP_MapGimmick_EventTrigger_C	0	C07_713_01		{progress:0}==7060		3270	235	102590	0
+9048	Tellus	true	49	7140	C07_715_01	None	false		0=7060		C07_713_01		3271	Dng_09Pha_42_01	BP_MapGimmick_EventTrigger_C	6	C07_713_01		{progress:0}==7050		3271	-1215	40122	100
+9049	Umbra	true	50	7180	C07_719_01	None	false	1363 1364	0=7090		C07_717_01		3272	Dng_09Pha_43_01	BP_MapTransitionTrigger_C	3	C07_717_01	{progress:0}<7090	{progress:0}==7080		3272	17602	1375	406
+9050	Dante / Specter	false	50	-1	C08_806_01	None	false		0=8020		C08_803_01		3280	Dng_10Cry_40_01	BP_MapTransitionTrigger_C	2	C08_803_01		({progress:0}==8010)&({progress:0}==8010)		3280	10292	12506	500
+9051	Behemoth	true	52	8080	C08_811_01	None	false		0=8030		C08_807_01		3280	Dng_10Cry_40_01	BP_MapTransitionTrigger_C	11	C08_807_01		{progress:0}==8020		3280	8100	-297650	3500
+9053	Sol	true	52	8130	C08_813_02	None	false		0=8050		C08_812_01		3280	Dng_10Cry_40_01	BP_MapGimmick_InteractEventTrigger_C	133	C08_Dng_10Cry_41_CanNotRetrun_01				5190	15890	-55300	2480
+9054	Left Hand / Chaotic Darkness / Right Hand	true	55	8160	C08_817_01	None	false				C08_815_01		3281	Dng_10Cry_41_01	BP_MapTransitionTrigger_C	1	C08_815_01		{progress:0}==8050		3281	12165	2145	13945
+9054	Left Hand / Chaotic Darkness / Right Hand	true	55	8160	C08_817_01	None	false				C08_815_01_Nama													
+9055	Chaotic Darkness / The Keen of Fury / The Leer of Envy / The Stagnant Sloth / The Swooping Greed / The Patronizing Pride / The Unsatiable Gluttony / The Hollow Intimacy	true	55	8170	C08_819_01	None	false				C08_817_01		3281	Dng_10Cry_41_01	BP_MapTransitionTrigger_C	1	C08_815_01		{progress:0}==8050		3281	12165	2145	13945
+9055	Chaotic Darkness / The Keen of Fury / The Leer of Envy / The Stagnant Sloth / The Swooping Greed / The Patronizing Pride / The Unsatiable Gluttony / The Hollow Intimacy	true	55	8170	C08_819_01	None	false				C08_817_01_H_Nama													
+9056	Sol	true	55	8200	C08_821_01	None	false	3 3 812	0=9000 0=8040 0=8040		C08_819_04	1001	3281	Dng_10Cry_41_01	BP_MapTransitionTrigger_C	1	C08_815_01		{progress:0}==8050		5153	12165	2145	13945
+9056	Sol	true	55	8200	C08_821_01	None	false	3 3 812	0=9000 0=8040 0=8040		C08_819_04_B_Nama	1001												
+9057	Soldier / Shock Trooper	false	33	1011	C01_001B_02	None	false				C01_001B		10040	Com_00Com_45_01	CPP_MapGimmick_EventTrigger	0	C01_001B		C01_001B		10040	4777	49997	5133
+9058	Magitek Armor	false	30	1013	C01_001D_End	None	false	108			C01_001D_Encount		10040	Com_00Com_45_01	CPP_MapGimmick_EventTrigger	1	C01_001D_Encount		C01_001D		10040	6753	49884	5333
+9059	Iron Giant	true	40	1016	C01_002_01	None	false	14 15 19 23 32	0=1010 0=1020		C01_001F_Encount		10040	Com_00Com_45_01	CPP_MapGimmick_EventTrigger	2	C01_001F_Encount		C01_001F		10040	17642	104925	232
+9059	Iron Giant	true	40	1016	C01_002_01	None	false	14 15 19 23 32	0=1010 0=1020		C01_001F_Encount		10041	Com_00Com_46_01	CPP_MapGimmick_EventTrigger	6	C01_001F_Encount		C01_001F		10041	17500	1450	232
+9059	Iron Giant	true	40	1016	C01_002_01	None	false	14 15 19 23 32	0=1010 0=1020		C01_001F_Encount		10042	Com_00Com_47_01	CPP_MapGimmick_EventTrigger	6	C01_001F_Encount		C01_001F		10042	17500	1450	232
+9060	Antlion	true	20	100	C01_ArijigokuWin	None	true	113			C01_ArijigokuEncount		1000	Wld_01Gra	BP_MapGimmick_EventTrigger_C	131	C01_ArijigokuEncount		!{ride}&!{flag:113}		1000	10814	13272	30
+9061	Alluvion	true	26	3270	C03_328_01	None	false		0=3190		C03_326_01		3110	Dng_05Old_44_01	BP_MapTransitionTrigger_C	17	C03_326_01		{progress:0}==3180		3110	1140	32150	-6450
+9061	Alluvion	true	26	3270	C03_328_01	None	false		0=3190		C03_326_01_Nama													
+9062	Enhanced Wraith Soldier	false	9	-1	C01_ColobosBridge_02	None	false	111			C01_ColobosBridge_01		3040	Dng_03Kol_40_01	BP_MapGimmick_EventTrigger_C	13	C01_ColobosBridge_Trigger		!{flag:111}		3040	5155	10355	-330
+9067	Ogre Mage / Goblin Mage	false	21	-1	C03_312_B_02	None	false	306			C03_312_B_01		3090	Dng_05Old_41_01	BP_MapGimmick_EventTrigger_C	3	C03_312_B_01		!{flag:306}&{progress:0}==3070		3090	2646	-8661	-628
+9068	Gigas Worm	false	21	-1	C03_312_C_02	None	false	307			C03_312_C_01		3090	Dng_05Old_41_01	BP_MapGimmick_EventTrigger_C	2	C03_312_C_01		!{flag:307}&{progress:0}==3070		3090	6756	-7453	-628
+9069	Gigas Worm / Worgen	false	21	-1	C03_312_A_02	None	false	305			C03_312_A_01		3090	Dng_05Old_41_01	BP_MapGimmick_EventTrigger_C	0	C03_312_A_01		!{flag:305}&{progress:0}==3070		3090	401	-6335	-628
+9070	Ribosome / Goblin Mage	false	21	-1	C03_312_D_02	None	false	308			C03_312_D_01		3090	Dng_05Old_41_01	BP_MapGimmick_EventTrigger_C	5	C03_312_D_01		!{flag:308}&{progress:0}==3070		3090	4359	-3886	-616
+9071	Arch Gargoyle	false	40	-1	Dng_08Gro_43_BattleEnd_05	None	false	612			Dng_08Gro_43_Encount_05		3250	Dng_08Gro_43_01	BP_MapGimmick_EventTrigger_C	76	Dng_08Gro_43_Encount_05		!{flag:612}		3250	-200	80206	381
+9072	Yakhanati	false	40	-1	Dng_08Gro_43_BattleEnd_04	None	false	611			Dng_08Gro_43_Encount_04		3250	Dng_08Gro_43_01	BP_MapGimmick_EventTrigger_C	75	Dng_08Gro_43_Encount_04		!{flag:611}		3250	-200	69100	381
+9073	Test Rider	false	40	-1	Dng_08Gro_43_BattleEnd_03	None	false	610			Dng_08Gro_43_Encount_03		3250	Dng_08Gro_43_01	BP_MapGimmick_EventTrigger_C	74	Dng_08Gro_43_Encount_03		!{flag:610}		3250	1200	47850	231
+9074	Dad Bomb	true	40	-1	Dng_08Gro_43_BattleEnd_02	None	false	609			Dng_08Gro_43_Encount_02		3250	Dng_08Gro_43_01	BP_MapGimmick_EventTrigger_C	73	Dng_08Gro_43_Encount_02		!{flag:609}		3250	1200	37350	231
+9075	Archaeoaevis	true	40	-1	Dng_08Gro_43_BattleEnd_01	None	false	608	0=6123		Dng_08Gro_43_Encount_01		3250	Dng_08Gro_43_01	BP_MapGimmick_EventTrigger_C	72	Dng_08Gro_43_Encount_01		!{flag:608}		3250	1200	27000	231
+9076	Dragon	true	42	-1	Dng_08Gro_43_BattleEnd_06	None	false	613			Dng_08Gro_43_Encount_06		3250	Dng_08Gro_43_01	BP_MapGimmick_EventTrigger_C	77	Dng_08Gro_43_Encount_06		!{flag:613}		3250	85	90750	388
+9079	Marauder	false	15	-1	StrEne_C01_Orge_Destroy	None	true	146 1231 1232		25000:1	StrEne_C01_Orge_Encount		10051	Dng_02Lan_42_01	BP_MapUnit_NPC_C	1	StrEne_C01_Orge_Encount	!{flag:146}	!{flag:146}		10051	5023	0	100
+9080	Shoggoth	false	25	-1	StrEne_C02_Eyemeba_Destroy	None	true	214 1231 1232		25000:1	StrEne_C02_Eyemeba_Encount		10052	Dng_04Dir_46_01	BP_MapUnit_NPC_C	1	StrEne_C02_Eyemeba_Encount	!{flag:214}	!{flag:214}		10052	5023	0	100
+9080	Shoggoth	false	25	-1	StrEne_C02_Eyemeba_Destroy	None	true	214 1231 1232		25000:1	SubEv_C02_SymbolEnemy_Encount													
+9081	Poison Flora	false	7	-1	SubEv_C01_Rain_ItemGet	None	false		31=50	20020:1	SubEv_C01_Rain_Encount		1000	Wld	BP_MapUnit_NPC_Field_C	1	SubEv_C01_Rain_Encount	{progress:31}==40	{progress:31}==40		1000	13443	16503	84
+9082	Imposter Soldier	false	10	-1	SubEv_C01_Lasswell_04_02	None	false		33=40		SubEv_C01_Lasswell_04_01		3040	Dng_03Kol_40_01	BP_MapUnit_NPC_C	1	SubEv_C01_Lasswell_04_01	{progress:33}==30	{progress:33}==30		3040	5732	1794	500
+9083	Liquid Thunder	true	13	-1	SubEv_C02_ThunderMountainEnemy_02	None	false	215			SubEv_C02_ThunderMountainEnemy_01		3050	Dng_04Dir_40_01	CPP_MapGimmick_EventTrigger	3	SubEv_C02_ThunderMountainEnemy_01		!{flag:215}		3050	11181	-3721	2082
+9084	Rukh	false	26	-1	StrEne_C03_ToteAvis_Destroy	None	true	319 1231 1232		25000:1	StrEne_C03_ToteAvis_Encount		10053	Dng_05Old_46_01	BP_MapUnit_NPC_C	1	StrEne_C03_ToteAvis_Encount	!{flag:319}	!{flag:319}		10053	5023	0	200
+9085	Mindflayer / Mind Elemental	false	28	-1	StrEne_C03_MindFlayer_Destroy	None	true	320 1231 1232		25001:1	StrEne_C03_MindFlayer_Encount		10054	Dng_05Old_47_01	BP_MapUnit_NPC_C	1	StrEne_C03_MindFlayer_Encount	!{flag:320}	!{flag:320}		10054	5023	0	173
+9086	Thug	false	24	-1	SubEv_C03_Mercedes_02_02	None	false		35=20 35=30		SubEv_C03_Mercedes_02_01		1000	Wld	BP_MapGimmick_InteractEventTrigger_C	64	SubEv_C03_Mercedes_02_Trigger	{progress:35}==10	{progress:35}==10		5200	6690	-65	-40
+9087	Zoldaadian Soldier / Sergeant	false	28	-1	SubEv_Dng_06Zol_44_GimEv_03_A	None	false			20021:1	SubEv_Dng_06Zol_44_GimEv_03_Encount		3160	Dng_06Zol_44_01	CPP_MapGimmick_EventTrigger	6	SubEv_Dng_06Zol_44_GimEv_03	{item:20021}==0	{item:20021}==0		3160	30392	5596	1211
+9088	Liquid Flame	true	34	-1	SubEv_BarrierReleased_BattleEnd_Left	None	false	526 524 525	0=5070 0=5066		SubEv_BarrierReleased_BattleEncount_Left		3180	Dng_07Mys_41_01	BP_MapUnit_NPC_C	0	SubEv_BarrierReleased_Battle_Left	!{flag:526}		{flag:519} {flag:524}	3180	1462	-16000	200
+9088	Liquid Flame	true	34	-1	SubEv_BarrierReleased_BattleEnd_Left	None	false	526 524 525	0=5070 0=5066		SubEv_BarrierReleased_BattleEncount_Left		3180	Dng_07Mys_41_01	BP_MapUnit_NPC_C	1	SubEv_BarrierReleased_Battle_Right	!{flag:527}		{flag:519} {flag:524}	3180	1462	-12000	200
+9089	Iron Giant	true	34	-1	SubEv_BarrierReleased_BattleEnd_Right	None	false	527 524 525	0=5070 0=5066		SubEv_BarrierReleased_BattleEncount_Right		3180	Dng_07Mys_41_01	BP_MapUnit_NPC_C	0	SubEv_BarrierReleased_Battle_Left	!{flag:526}		{flag:519} {flag:525}	3180	1462	-16000	200
+9089	Iron Giant	true	34	-1	SubEv_BarrierReleased_BattleEnd_Right	None	false	527 524 525	0=5070 0=5066		SubEv_BarrierReleased_BattleEncount_Right		3180	Dng_07Mys_41_01	BP_MapUnit_NPC_C	1	SubEv_BarrierReleased_Battle_Right	!{flag:527}		{flag:519} {flag:525}	3180	1462	-12000	200
+9093	Pyroviper	false	37	-1	StrEne_C04_FireHydra_Destroy	None	true	434 1231 1232		25001:1	StrEne_C04_FireHydra_Encount		10056	Dng_06Zol_50_01	BP_MapUnit_NPC_C	1	StrEne_C04_FireHydra_Encount	!{flag:434}	!{flag:434}		10056	5023	0	100
+9094	Gogmagog	false	34	-1	StrEne_C04_HillGigas_Destroy	None	true	433 1231 1232		25001:1	StrEne_C04_HillGigas_Encount		10055	Dng_06Zol_49_01	BP_MapUnit_NPC_C	1	StrEne_C04_HillGigas_Encount	!{flag:433}	!{flag:433}		10055	5023	0	100
+9095	Phantom Train True Form	false	32	-1	ChrEv_0410_007_01	None	false	13	36=60	25001:1 13033:1	ChrEv_0410_006_choice_ture		3121	Dng_06Zol_47	BP_MapUnit_NPC_C	4	ChrEv_0410_006_01		{progress:36}==50		3121	610	3953	104
+9096	Zoldaadian Soldier	false	28	4280	C04_428_02	None	false		0=4190		SubEv_Dng_06Zol_43_GimEv_01		3150	Dng_06Zol_43_01	BP_MapGimmick_EventTrigger_C	1	SubEv_Dng_06Zol_43_GimEv_01		{progress:0}==4180		3150	3163	-97691	32
+9097	Gargoyle / Medusa	false	35	-1	C05_Library_CountCheck	None	false		0=5108 0=5106 0=5104 0=5102 0=5100		C05_Library_EncountB		3190	Dng_07Mys_42_01	BP_MapGimmick_InteractEventTrigger_C	8	C05_Library_Bookshelf_B	{progress:0}>=5090&{progress:0}<5108&!{flag:531}	{progress:0}>=5090&{progress:0}<5108&!{flag:531}		3190	31581	48005	2372
+9098	Fossil Dragon / Soul	false	35	-1	C05_Library_CountCheck	None	false		0=5108 0=5106 0=5104 0=5102 0=5100		C05_Library_EncountD		3190	Dng_07Mys_42_01	BP_MapGimmick_InteractEventTrigger_C	10	C05_Library_Bookshelf_D	{progress:0}>=5090&{progress:0}<5108&!{flag:533}	{progress:0}>=5090&{progress:0}<5108&!{flag:533}		3190	28809	44602	7715
+9104	Former Knight / Magitek Weapon	false	41	-1	ChrEv_0470_004_01	None	false		40=30		ChrEv_0470_003_01		3040	Dng_03Kol_40_01	BP_MapUnit_NPC_C	0	ChrEv_0470_003_01	{progress:40}==20	{progress:40}==20		3040	8030	12855	-300
+9105	Magitek Weapon	false	45	-1	ChrEv_0470_005_02	None	false		40=40		ChrEv_0470_005_01		3031	Dng_02Lan_44	BP_MapUnit_NPC_C	0	ChrEv_0470_005_01	{progress:40}==30	{progress:40}==30		3031	4751	0	100
+9107	Black Lizard	false	35	-1	ChrEv_2280_004_001	None	false		39=40		ChrEv_2280_004_encount		1000	Wld	BP_MapUnit_NPC_Field_C	9	ChrEv_2280_004_encount	{progress:39}==30			1000	-9970	-2037	9
+9108	Wraith Soldier	false	28	-1	C04_431_01	None	false		0=4210		C04_430_01		3160	Dng_06Zol_44_01	BP_MapGimmick_EventTrigger_C	7	C04_430_01		{progress:0}==4200		3160	28683	1995	423
+9109	Salome	false	39	-1	StrEne_C05_Media_Destroy	None	true	548 1231 1232		25001:1	StrEne_C05_Media_Encount		10057	Dng_07Mys_47_01	BP_MapUnit_NPC_C	1	StrEne_C05_Media_Encount	!{flag:548}	!{flag:548}		10057	5023	0	100
+9110	Jotunn	false	42	-1	StrEne_C05_IceGigas_Destroy	None	true	549 1231 1232		25001:1	StrEne_C05_IceGigas_Encount		10058	Dng_07Mys_48_01	BP_MapUnit_NPC_C	1	StrEne_C05_IceGigas_Encount	!{flag:549}	!{flag:549}		10058	5023	0	100
+9111	Malboro Varietas	false	45	-1	StrEne_C05_Morbol_Destroy	None	true	550 1231 1232		25001:1	StrEne_C05_Morbol_Encount		10059	Dng_01Gra_46_01	BP_MapUnit_NPC_C	1	StrEne_C05_Morbol_Encount	!{flag:550}	!{flag:550}		10059	5023	0	100
+9112	Tartarosaurus	false	50	-1	StrEne_C05_Tyrannosaurus_Destroy	None	true	551 1231 1232		25002:1	StrEne_C05_Tyrannosaurus_Encount		10061	Dng_05Old_48_01	BP_MapUnit_NPC_C	1	StrEne_C05_Tyrannosaurus_Encount	!{flag:551}	!{flag:551}		10061	5023	0	123
+9113	Catacumba	false	54	-1	StrEne_C05_SkullDragon_Destroy	None	true	552 1231 1232		25002:1	StrEne_C05_SkullDragon_Encount		10062	Dng_02Lan_43_01	BP_MapUnit_NPC_C	1	StrEne_C05_SkullDragon_Encount	!{flag:552}	!{flag:552}		10062	5023	0	100
+9114	Necromonarch	false	55	-1	StrEne_C06_Bloodysaurus_Destroy	None	true	614 1231 1232		25002:1	StrEne_C06_Bloodysaurus_Encount		10063	Dng_08Gro_45_01	BP_MapUnit_NPC_C	1	StrEne_C06_Bloodysaurus_Encount	!{flag:614}	!{flag:614}		10063	5023	0	100
+9115	Humbaba	false	55	-1	StrEne_C06_Cooser_Destroy	None	true	615 1231 1232		25002:1	StrEne_C06_Cooser_Encount		10064	Dng_08Gro_46_01	BP_MapUnit_NPC_C	1	StrEne_C06_Cooser_Encount	!{flag:615}	!{flag:615}		10064	5023	0	100
+9116	Titanoraidos	false	60	-1	StrEne_C07_Brachioreids_Destroy	None	true	700 1231 1232		25002:1	StrEne_C07_Brachioreids_Encount		10065	Dng_09Pha_44_01	BP_MapUnit_NPC_C	1	StrEne_C07_Brachioreids_Encount	!{flag:700}	!{flag:700}		10065	5023	0	100
+9117	Malboro Menace	true	60	-1	StrEne_C07_MorbolGreat_Destroy	None	true	701 1231 1232		25002:1	StrEne_C07_MorbolGreat_Encount		10066	Dng_09Pha_45_01	BP_MapUnit_NPC_C	1	StrEne_C07_MorbolGreat_Encount	!{flag:701}	!{flag:701}		10066	5023	0	100
+9119	Blood Dragon	false	28	-1	SubEv_C03_TreatmentGirl_03_02	None	false	321	41=40	20023:1	SubEv_C03_TreatmentGirl_03_Yes		1000	Wld	BP_MapUnit_NPC_Field_C	15	SubEv_C03_TreatmentGirl_03_01	{progress:41}==20	{progress:41}==20		1000	-1017	2575	1
+9122	Citrine Pot	false	15	-1	Gim_EV_Majipot_Delete_01	None	true	914			Gim_EV_Majipot_Encount_01		3030	Dng_02Lan_40_01	BP_MapGimmick_BlockingBase_Child_MagicPot_C	3	Gim_EV_Majipot_Encount_01	!{flag:914}	!{flag:914}		3030	-2342	836	4431
+9123	Citrine Pot	false	15	-1	Gim_EV_Majipot_Delete_02	None	true	915			Gim_EV_Majipot_Encount_02		3060	Dng_04Dir_41_03	BP_MapGimmick_BlockingBase_Child_MagicPot_C	85	Gim_EV_Majipot_Encount_02	!{flag:915}	!{flag:915}		3060	6130	10205	1600
+9124	Viridian Pot	false	22	-1	Gim_EV_Majipot_Delete_03	None	true	916			Gim_EV_Majipot_Encount_03		3070	Dng_04Dir_42_01	BP_MapGimmick_BlockingBase_Child_MagicPot_C	65	Gim_EV_Majipot_Encount_03	!{flag:916}	!{flag:916}		3070	-4010	61435	5600
+9125	Viridian Pot	false	22	-1	Gim_EV_Majipot_Delete_04	None	true	917			Gim_EV_Majipot_Encount_04		3110	Dng_05Old_44_01	BP_MapGimmick_BlockingBase_Child_MagicPot_C	100	Gim_EV_Majipot_Encount_04	!{flag:917}	!{flag:917}		3110	-1525	12730	100
+9126	Crimson Pot	false	30	-1	Gim_EV_Majipot_Delete_05	None	true	918			Gim_EV_Majipot_Encount_05		3140	Dng_06Zol_42_01	BP_MapGimmick_BlockingBase_Child_MagicPot_C	100	Gim_EV_Majipot_Encount_05	!{flag:918}	!{flag:918}		3140	-2205	12645	-1600
+9127	Crimson Pot	false	30	-1	Gim_EV_Majipot_Delete_06	None	true	919			Gim_EV_Majipot_Encount_06		3130	Dng_06Zol_41_01	BP_MapGimmick_BlockingBase_Child_MagicPot_C	0	Gim_EV_Majipot_Encount_06	!{flag:919}	!{flag:919}		3130	3800	17360	295
+9128	Azure Pot	false	36	-1	Gim_EV_Majipot_Delete_07	None	true	920			Gim_EV_Majipot_Encount_07		3190	Dng_07Mys_42_01	BP_MapGimmick_BlockingBase_Child_MagicPot_C	100	Gim_EV_Majipot_Encount_07	!{flag:920}	!{flag:920}		3190	28060	45510	7700
+9129	Azure Pot	false	36	-1	Gim_EV_Majipot_Delete_08	None	true	921			Gim_EV_Majipot_Encount_08		3200	Dng_07Mys_43_01	BP_MapGimmick_BlockingBase_Child_MagicPot_C	100	Gim_EV_Majipot_Encount_08	!{flag:921}	!{flag:921}		3200	3715	970	4410
+9130	Violet Pot	false	42	-1	Gim_EV_Majipot_Delete_09	None	true	922			Gim_EV_Majipot_Encount_09		3220	Dng_08Gro_40_01	BP_MapGimmick_BlockingBase_Child_MagicPot_C	100	Gim_EV_Majipot_Encount_09	!{flag:922}	!{flag:922}		3220	1620	5460	1550
+9131	Violet Pot	false	42	-1	Gim_EV_Majipot_Delete_10	None	true	923			Gim_EV_Majipot_Encount_10		3250	Dng_08Gro_43_01	BP_MapGimmick_BlockingBase_Child_MagicPot_C	256	Gim_EV_Majipot_Encount_10	!{flag:923}	!{flag:923}		3250	1290	59015	997
+9132	Pearly Pot	false	55	-1	Gim_EV_Majipot_Delete_11	None	true	924			Gim_EV_Majipot_Encount_11		3280	Dng_10Cry_40_01	BP_MapGimmick_BlockingBase_Child_MagicPot_C	142	Gim_EV_Majipot_Encount_11	!{flag:924}	!{flag:924}		3280	-465	-91300	880
+9133	Pearly Pot	false	55	-1	Gim_EV_Majipot_Delete_12	None	true	925			Gim_EV_Majipot_Encount_12		3280	Dng_10Cry_40_01	BP_MapGimmick_BlockingBase_Child_MagicPot_C	143	Gim_EV_Majipot_Encount_12	!{flag:925}	!{flag:925}		3280	3310	-294440	2470
+9134	Ashasaur	false	47	-1	ChrEv_0420_003_02	None	false		47=40		ChrEv_0420_003_01		10030	Dng_06Zol_46_01	BP_MapUnit_NPC_C	0	ChrEv_0420_003_01	{progress:47}==20|{progress:47}==30	{progress:47}==20|{progress:47}==30		10030	6405	-335	100
+9138	Sephiroth	true	45	-1	Str_LegendEV_07_Boss_03	None	false	1018		13113:1	Str_LegendEV_07_Boss_02_Encount		10218	Com_00Com_218	BP_MapGimmick_EventTrigger_C	0	Str_LegendEV_07_Boss_01	!{flag:1018}	!{flag:1018}		10218	5467	-458	260
+9139	Gilgamesh	true	11	9900	SubEv_C09_Gilgamesh_03	None	false		54=10		SubEv_C09_Gilgamesh_01		3030	Dng_02Lan_40_01	BP_MapGimmick_TreasureBox_C	18	SubEv_C09_Gilgamesh_01				3030	9400	0	4858
+9140	Gilgamesh	true	40	-1	SubEv_C09_Gilgamesh_08	None	false		54=40	12096:1	SubEv_C09_Gilgamesh_06_Yes		20002	Town_00Com_03_01	BP_MapUnit_NPC_C	6	SubEv_C09_Gilgamesh_06	{progress:0}>=5060 & ({progress:54}>=20&{progress:54}<=30&({flag:955}|{gilgamesh}) | {progress:54}==30)	{progress:54}>=20&{progress:54}<30		20002	2082	0	238
+9140	Gilgamesh	true	40	-1	SubEv_C09_Gilgamesh_08	None	false		54=40	12096:1	SubEv_C09_Gilgamesh_06_Yes		20002	Town_00Com_03_01	BP_MapUnit_NPC_C	6	SubEv_C09_Gilgamesh_06_Retry	{progress:0}>=5060 & ({progress:54}>=20&{progress:54}<=30&({flag:955}|{gilgamesh}) | {progress:54}==30)	{progress:54}==30		20002	2082	0	238
+9141	Gilgamesh	true	45	9910	SubEv_C09_Gilgamesh_17	None	false		54=80	11396:1	SubEv_C09_Gilgamesh_15		1000	Wld	BP_MapUnit_NPC_Field_C	2	SubEv_C09_Gilgamesh_14_Retry	{progress:54}==60	{progress:54}==60		5155	7888	13919	58
+9141	Gilgamesh	true	45	9910	SubEv_C09_Gilgamesh_17	None	false		54=80	11396:1	SubEv_C09_Gilgamesh_15		1000	Wld	BP_MapGimmick_InteractEventTrigger_C	212	SubEv_C09_Gilgamesh_14	{progress:54}==50	{progress:54}==50		5155	7825	13900	80
+9700	Wyvern / Magma Tortoise / Coeurl	false	27	-1	None	Arena_RankBattleLose_01	true				Arena_RankBattleStart_01_01		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	99	Arena_RankOrders_01			{colosseum:4}!=3	5198	-2945	69565	100
+9700	Wyvern / Magma Tortoise / Coeurl	false	27	-1	None	Arena_RankBattleLose_01	true				Arena_RankBattleStart_01_01_clear		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	99	Arena_RankOrders_01			{colosseum:4}==3	5198	-2945	69565	100
+9701	Chimera	false	28	-1	None	Arena_RankBattleLose_01	true				Arena_RankBattleStart_01_02		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	99	Arena_RankOrders_01			{colosseum:4}!=3	5198	-2945	69565	100
+9701	Chimera	false	28	-1	None	Arena_RankBattleLose_01	true				Arena_RankBattleStart_01_02_clear		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	99	Arena_RankOrders_01			{colosseum:4}==3	5198	-2945	69565	100
+9702	Balaur / Simurgh / Blood Worm	false	32	-1	None	Arena_RankBattleLose_01	true				Arena_RankBattleStart_01_03		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	99	Arena_RankOrders_01			{colosseum:4}!=3	5198	-2945	69565	100
+9702	Balaur / Simurgh / Blood Worm	false	32	-1	None	Arena_RankBattleLose_01	true				Arena_RankBattleStart_01_03_clear		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	99	Arena_RankOrders_01			{colosseum:4}==3	5198	-2945	69565	100
+9703	Ice Lizard / Gray Bomb / Lieutenant	false	34	-1	None	Arena_RankBattleLose_01	true				Arena_RankBattleStart_01_04		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	99	Arena_RankOrders_01			{colosseum:4}!=3	5198	-2945	69565	100
+9703	Ice Lizard / Gray Bomb / Lieutenant	false	34	-1	None	Arena_RankBattleLose_01	true				Arena_RankBattleStart_01_04_clear		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	99	Arena_RankOrders_01			{colosseum:4}==3	5198	-2945	69565	100
+9704	Allosaur / Ice Sculpture / Ahriman	false	37	-1	None	Arena_RankBattleLose_01	true				Arena_RankBattleStart_01_05		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	99	Arena_RankOrders_01			{colosseum:4}!=3	5198	-2945	69565	100
+9704	Allosaur / Ice Sculpture / Ahriman	false	37	-1	None	Arena_RankBattleLose_01	true				Arena_RankBattleStart_01_05_clear		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	99	Arena_RankOrders_01			{colosseum:4}==3	5198	-2945	69565	100
+9705	Wild Maneuverer / Dark Fang	false	40	-1	None	Arena_RankBattleLose_02	true				Arena_RankBattleStart_02_01		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	98	Arena_RankOrders_02		{flag:116}&!{flag:158}	{colosseum:9}!=3	5198	-2950	69855	100
+9705	Wild Maneuverer / Dark Fang	false	40	-1	None	Arena_RankBattleLose_02	true				Arena_RankBattleStart_02_01		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	98	Arena_RankOrders_02_clear		{flag:116}&{flag:158}	{colosseum:9}!=3	5198	-2950	69855	100
+9705	Wild Maneuverer / Dark Fang	false	40	-1	None	Arena_RankBattleLose_02	true				Arena_RankBattleStart_02_01_clear		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	98	Arena_RankOrders_02		{flag:116}&!{flag:158}	{colosseum:9}==3	5198	-2950	69855	100
+9705	Wild Maneuverer / Dark Fang	false	40	-1	None	Arena_RankBattleLose_02	true				Arena_RankBattleStart_02_01_clear		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	98	Arena_RankOrders_02_clear		{flag:116}&{flag:158}	{colosseum:9}==3	5198	-2950	69855	100
+9706	Chaos Dragon / Hexadragon	false	41	-1	None	Arena_RankBattleLose_02	true				Arena_RankBattleStart_02_02		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	98	Arena_RankOrders_02		{flag:116}&!{flag:158}	{colosseum:9}!=3	5198	-2950	69855	100
+9706	Chaos Dragon / Hexadragon	false	41	-1	None	Arena_RankBattleLose_02	true				Arena_RankBattleStart_02_02		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	98	Arena_RankOrders_02_clear		{flag:116}&{flag:158}	{colosseum:9}!=3	5198	-2950	69855	100
+9706	Chaos Dragon / Hexadragon	false	41	-1	None	Arena_RankBattleLose_02	true				Arena_RankBattleStart_02_02_clear		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	98	Arena_RankOrders_02		{flag:116}&!{flag:158}	{colosseum:9}==3	5198	-2950	69855	100
+9706	Chaos Dragon / Hexadragon	false	41	-1	None	Arena_RankBattleLose_02	true				Arena_RankBattleStart_02_02_clear		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	98	Arena_RankOrders_02_clear		{flag:116}&{flag:158}	{colosseum:9}==3	5198	-2950	69855	100
+9707	Microchu / Ochu	true	43	-1	None	Arena_RankBattleLose_02	true				Arena_RankBattleStart_02_03		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	98	Arena_RankOrders_02		{flag:116}&!{flag:158}	{colosseum:9}!=3	5198	-2950	69855	100
+9707	Microchu / Ochu	true	43	-1	None	Arena_RankBattleLose_02	true				Arena_RankBattleStart_02_03		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	98	Arena_RankOrders_02_clear		{flag:116}&{flag:158}	{colosseum:9}!=3	5198	-2950	69855	100
+9707	Microchu / Ochu	true	43	-1	None	Arena_RankBattleLose_02	true				Arena_RankBattleStart_02_03_clear		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	98	Arena_RankOrders_02		{flag:116}&!{flag:158}	{colosseum:9}==3	5198	-2950	69855	100
+9707	Microchu / Ochu	true	43	-1	None	Arena_RankBattleLose_02	true				Arena_RankBattleStart_02_03_clear		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	98	Arena_RankOrders_02_clear		{flag:116}&{flag:158}	{colosseum:9}==3	5198	-2950	69855	100
+9708	Flan Princess	false	45	-1	None	Arena_RankBattleLose_02	true				Arena_RankBattleStart_02_04		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	98	Arena_RankOrders_02		{flag:116}&!{flag:158}	{colosseum:9}!=3	5198	-2950	69855	100
+9708	Flan Princess	false	45	-1	None	Arena_RankBattleLose_02	true				Arena_RankBattleStart_02_04		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	98	Arena_RankOrders_02_clear		{flag:116}&{flag:158}	{colosseum:9}!=3	5198	-2950	69855	100
+9708	Flan Princess	false	45	-1	None	Arena_RankBattleLose_02	true				Arena_RankBattleStart_02_04_clear		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	98	Arena_RankOrders_02		{flag:116}&!{flag:158}	{colosseum:9}==3	5198	-2950	69855	100
+9708	Flan Princess	false	45	-1	None	Arena_RankBattleLose_02	true				Arena_RankBattleStart_02_04_clear		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	98	Arena_RankOrders_02_clear		{flag:116}&{flag:158}	{colosseum:9}==3	5198	-2950	69855	100
+9709	Red Elemental / Blue Elemental / Earth Elemental / Aqua Elemental	false	48	-1	None	Arena_RankBattleLose_02	true				Arena_RankBattleStart_02_05		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	98	Arena_RankOrders_02		{flag:116}&!{flag:158}	{colosseum:9}!=3	5198	-2950	69855	100
+9709	Red Elemental / Blue Elemental / Earth Elemental / Aqua Elemental	false	48	-1	None	Arena_RankBattleLose_02	true				Arena_RankBattleStart_02_05		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	98	Arena_RankOrders_02_clear		{flag:116}&{flag:158}	{colosseum:9}!=3	5198	-2950	69855	100
+9709	Red Elemental / Blue Elemental / Earth Elemental / Aqua Elemental	false	48	-1	None	Arena_RankBattleLose_02	true				Arena_RankBattleStart_02_05_clear		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	98	Arena_RankOrders_02		{flag:116}&!{flag:158}	{colosseum:9}==3	5198	-2950	69855	100
+9709	Red Elemental / Blue Elemental / Earth Elemental / Aqua Elemental	false	48	-1	None	Arena_RankBattleLose_02	true				Arena_RankBattleStart_02_05_clear		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	98	Arena_RankOrders_02_clear		{flag:116}&{flag:158}	{colosseum:9}==3	5198	-2950	69855	100
+9711	Zone Eater	true	55	-1	None	Arena_RankBattleLose_03	true				Arena_RankBattleStart_03_01		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	6	Arena_RankOrders_03		{flag:117}&!{flag:159}	{colosseum:14}!=3	5198	-2945	70145	100
+9711	Zone Eater	true	55	-1	None	Arena_RankBattleLose_03	true				Arena_RankBattleStart_03_01		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	6	Arena_RankOrders_03_clear		{flag:117}&{flag:159}	{colosseum:14}!=3	5198	-2945	70145	100
+9711	Zone Eater	true	55	-1	None	Arena_RankBattleLose_03	true				Arena_RankBattleStart_03_01_clear		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	6	Arena_RankOrders_03		{flag:117}&!{flag:159}	{colosseum:14}==3	5198	-2945	70145	100
+9711	Zone Eater	true	55	-1	None	Arena_RankBattleLose_03	true				Arena_RankBattleStart_03_01_clear		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	6	Arena_RankOrders_03_clear		{flag:117}&{flag:159}	{colosseum:14}==3	5198	-2945	70145	100
+9712	Hidon	false	58	-1	None	Arena_RankBattleLose_03	true				Arena_RankBattleStart_03_02		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	6	Arena_RankOrders_03		{flag:117}&!{flag:159}	{colosseum:14}!=3	5198	-2945	70145	100
+9712	Hidon	false	58	-1	None	Arena_RankBattleLose_03	true				Arena_RankBattleStart_03_02		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	6	Arena_RankOrders_03_clear		{flag:117}&{flag:159}	{colosseum:14}!=3	5198	-2945	70145	100
+9712	Hidon	false	58	-1	None	Arena_RankBattleLose_03	true				Arena_RankBattleStart_03_02_clear		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	6	Arena_RankOrders_03		{flag:117}&!{flag:159}	{colosseum:14}==3	5198	-2945	70145	100
+9712	Hidon	false	58	-1	None	Arena_RankBattleLose_03	true				Arena_RankBattleStart_03_02_clear		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	6	Arena_RankOrders_03_clear		{flag:117}&{flag:159}	{colosseum:14}==3	5198	-2945	70145	100
+9713	Donchu	true	62	-1	None	Arena_RankBattleLose_03	true				Arena_RankBattleStart_03_03		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	6	Arena_RankOrders_03		{flag:117}&!{flag:159}	{colosseum:14}!=3	5198	-2945	70145	100
+9713	Donchu	true	62	-1	None	Arena_RankBattleLose_03	true				Arena_RankBattleStart_03_03		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	6	Arena_RankOrders_03_clear		{flag:117}&{flag:159}	{colosseum:14}!=3	5198	-2945	70145	100
+9713	Donchu	true	62	-1	None	Arena_RankBattleLose_03	true				Arena_RankBattleStart_03_03_clear		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	6	Arena_RankOrders_03		{flag:117}&!{flag:159}	{colosseum:14}==3	5198	-2945	70145	100
+9713	Donchu	true	62	-1	None	Arena_RankBattleLose_03	true				Arena_RankBattleStart_03_03_clear		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	6	Arena_RankOrders_03_clear		{flag:117}&{flag:159}	{colosseum:14}==3	5198	-2945	70145	100
+9714	Death Machine	true	66	-1	None	Arena_RankBattleLose_03	true				Arena_RankBattleStart_03_04		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	6	Arena_RankOrders_03		{flag:117}&!{flag:159}	{colosseum:14}!=3	5198	-2945	70145	100
+9714	Death Machine	true	66	-1	None	Arena_RankBattleLose_03	true				Arena_RankBattleStart_03_04		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	6	Arena_RankOrders_03_clear		{flag:117}&{flag:159}	{colosseum:14}!=3	5198	-2945	70145	100
+9714	Death Machine	true	66	-1	None	Arena_RankBattleLose_03	true				Arena_RankBattleStart_03_04_clear		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	6	Arena_RankOrders_03		{flag:117}&!{flag:159}	{colosseum:14}==3	5198	-2945	70145	100
+9714	Death Machine	true	66	-1	None	Arena_RankBattleLose_03	true				Arena_RankBattleStart_03_04_clear		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	6	Arena_RankOrders_03_clear		{flag:117}&{flag:159}	{colosseum:14}==3	5198	-2945	70145	100
+9715	Gargantuan Gigantuar	true	70	-1	None	Arena_RankBattleLose_03	true				Arena_RankBattleStart_03_05		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	6	Arena_RankOrders_03		{flag:117}&!{flag:159}	{colosseum:14}!=3	5198	-2945	70145	100
+9715	Gargantuan Gigantuar	true	70	-1	None	Arena_RankBattleLose_03	true				Arena_RankBattleStart_03_05		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	6	Arena_RankOrders_03_clear		{flag:117}&{flag:159}	{colosseum:14}!=3	5198	-2945	70145	100
+9715	Gargantuan Gigantuar	true	70	-1	None	Arena_RankBattleLose_03	true				Arena_RankBattleStart_03_05_clear		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	6	Arena_RankOrders_03		{flag:117}&!{flag:159}	{colosseum:14}==3	5198	-2945	70145	100
+9715	Gargantuan Gigantuar	true	70	-1	None	Arena_RankBattleLose_03	true				Arena_RankBattleStart_03_05_clear		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	6	Arena_RankOrders_03_clear		{flag:117}&{flag:159}	{colosseum:14}==3	5198	-2945	70145	100
+9716	Malboro Queen	true	75	-1	None	Arena_RankBattleLose_04	true				Arena_RankBattleStart_04_01		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	5	Arena_RankOrders_04		{flag:118}&!{flag:160}&{flag:161}	{colosseum:19}!=3	5198	-2946	70435	100
+9716	Malboro Queen	true	75	-1	None	Arena_RankBattleLose_04	true				Arena_RankBattleStart_04_01		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	5	Arena_RankOrders_04_1st		{flag:118}&!{flag:160}&!{flag:161}	{colosseum:19}!=3	5198	-2946	70435	100
+9716	Malboro Queen	true	75	-1	None	Arena_RankBattleLose_04	true				Arena_RankBattleStart_04_01		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	5	Arena_RankOrders_04_clear		{flag:118}&{flag:160}	{colosseum:19}!=3	5198	-2946	70435	100
+9716	Malboro Queen	true	75	-1	None	Arena_RankBattleLose_04	true				Arena_RankBattleStart_04_01_clear		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	5	Arena_RankOrders_04		{flag:118}&!{flag:160}&{flag:161}	{colosseum:19}==3	5198	-2946	70435	100
+9716	Malboro Queen	true	75	-1	None	Arena_RankBattleLose_04	true				Arena_RankBattleStart_04_01_clear		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	5	Arena_RankOrders_04_1st		{flag:118}&!{flag:160}&!{flag:161}	{colosseum:19}==3	5198	-2946	70435	100
+9716	Malboro Queen	true	75	-1	None	Arena_RankBattleLose_04	true				Arena_RankBattleStart_04_01_clear		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	5	Arena_RankOrders_04_clear		{flag:118}&{flag:160}	{colosseum:19}==3	5198	-2946	70435	100
+9717	Holy Dragon	true	80	-1	None	Arena_RankBattleLose_04	true				Arena_RankBattleStart_04_02		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	5	Arena_RankOrders_04		{flag:118}&!{flag:160}&{flag:161}	{colosseum:19}!=3	5198	-2946	70435	100
+9717	Holy Dragon	true	80	-1	None	Arena_RankBattleLose_04	true				Arena_RankBattleStart_04_02		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	5	Arena_RankOrders_04_1st		{flag:118}&!{flag:160}&!{flag:161}	{colosseum:19}!=3	5198	-2946	70435	100
+9717	Holy Dragon	true	80	-1	None	Arena_RankBattleLose_04	true				Arena_RankBattleStart_04_02		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	5	Arena_RankOrders_04_clear		{flag:118}&{flag:160}	{colosseum:19}!=3	5198	-2946	70435	100
+9717	Holy Dragon	true	80	-1	None	Arena_RankBattleLose_04	true				Arena_RankBattleStart_04_02_clear		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	5	Arena_RankOrders_04		{flag:118}&!{flag:160}&{flag:161}	{colosseum:19}==3	5198	-2946	70435	100
+9717	Holy Dragon	true	80	-1	None	Arena_RankBattleLose_04	true				Arena_RankBattleStart_04_02_clear		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	5	Arena_RankOrders_04_1st		{flag:118}&!{flag:160}&!{flag:161}	{colosseum:19}==3	5198	-2946	70435	100
+9717	Holy Dragon	true	80	-1	None	Arena_RankBattleLose_04	true				Arena_RankBattleStart_04_02_clear		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	5	Arena_RankOrders_04_clear		{flag:118}&{flag:160}	{colosseum:19}==3	5198	-2946	70435	100
+9718	Beast of Ruin	false	90	-1	None	Arena_RankBattleLose_04	true				Arena_RankBattleStart_04_03		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	5	Arena_RankOrders_04		{flag:118}&!{flag:160}&{flag:161}	{colosseum:19}!=3	5198	-2946	70435	100
+9718	Beast of Ruin	false	90	-1	None	Arena_RankBattleLose_04	true				Arena_RankBattleStart_04_03		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	5	Arena_RankOrders_04_1st		{flag:118}&!{flag:160}&!{flag:161}	{colosseum:19}!=3	5198	-2946	70435	100
+9718	Beast of Ruin	false	90	-1	None	Arena_RankBattleLose_04	true				Arena_RankBattleStart_04_03		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	5	Arena_RankOrders_04_clear		{flag:118}&{flag:160}	{colosseum:19}!=3	5198	-2946	70435	100
+9718	Beast of Ruin	false	90	-1	None	Arena_RankBattleLose_04	true				Arena_RankBattleStart_04_03_clear		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	5	Arena_RankOrders_04		{flag:118}&!{flag:160}&{flag:161}	{colosseum:19}==3	5198	-2946	70435	100
+9718	Beast of Ruin	false	90	-1	None	Arena_RankBattleLose_04	true				Arena_RankBattleStart_04_03_clear		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	5	Arena_RankOrders_04_1st		{flag:118}&!{flag:160}&!{flag:161}	{colosseum:19}==3	5198	-2946	70435	100
+9718	Beast of Ruin	false	90	-1	None	Arena_RankBattleLose_04	true				Arena_RankBattleStart_04_03_clear		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	5	Arena_RankOrders_04_clear		{flag:118}&{flag:160}	{colosseum:19}==3	5198	-2946	70435	100
+9719	Shinryu	true	95	-1	None	Arena_RankBattleLose_04	true				Arena_RankBattleStart_04_04		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	5	Arena_RankOrders_04		{flag:118}&!{flag:160}&{flag:161}	{colosseum:19}!=3	5198	-2946	70435	100
+9719	Shinryu	true	95	-1	None	Arena_RankBattleLose_04	true				Arena_RankBattleStart_04_04		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	5	Arena_RankOrders_04_1st		{flag:118}&!{flag:160}&!{flag:161}	{colosseum:19}!=3	5198	-2946	70435	100
+9719	Shinryu	true	95	-1	None	Arena_RankBattleLose_04	true				Arena_RankBattleStart_04_04		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	5	Arena_RankOrders_04_clear		{flag:118}&{flag:160}	{colosseum:19}!=3	5198	-2946	70435	100
+9719	Shinryu	true	95	-1	None	Arena_RankBattleLose_04	true				Arena_RankBattleStart_04_04_clear		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	5	Arena_RankOrders_04		{flag:118}&!{flag:160}&{flag:161}	{colosseum:19}==3	5198	-2946	70435	100
+9719	Shinryu	true	95	-1	None	Arena_RankBattleLose_04	true				Arena_RankBattleStart_04_04_clear		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	5	Arena_RankOrders_04_1st		{flag:118}&!{flag:160}&!{flag:161}	{colosseum:19}==3	5198	-2946	70435	100
+9719	Shinryu	true	95	-1	None	Arena_RankBattleLose_04	true				Arena_RankBattleStart_04_04_clear		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	5	Arena_RankOrders_04_clear		{flag:118}&{flag:160}	{colosseum:19}==3	5198	-2946	70435	100
+9720	Omega	true	99	-1	None	Arena_RankBattleLose_04	true				Arena_RankBattleStart_04_05		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	5	Arena_RankOrders_04		{flag:118}&!{flag:160}&{flag:161}	{colosseum:19}!=3	5198	-2946	70435	100
+9720	Omega	true	99	-1	None	Arena_RankBattleLose_04	true				Arena_RankBattleStart_04_05		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	5	Arena_RankOrders_04_1st		{flag:118}&!{flag:160}&!{flag:161}	{colosseum:19}!=3	5198	-2946	70435	100
+9720	Omega	true	99	-1	None	Arena_RankBattleLose_04	true				Arena_RankBattleStart_04_05		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	5	Arena_RankOrders_04_clear		{flag:118}&{flag:160}	{colosseum:19}!=3	5198	-2946	70435	100
+9720	Omega	true	99	-1	None	Arena_RankBattleLose_04	true				Arena_RankBattleStart_04_05_clear		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	5	Arena_RankOrders_04		{flag:118}&!{flag:160}&{flag:161}	{colosseum:19}==3	5198	-2946	70435	100
+9720	Omega	true	99	-1	None	Arena_RankBattleLose_04	true				Arena_RankBattleStart_04_05_clear		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	5	Arena_RankOrders_04_1st		{flag:118}&!{flag:160}&!{flag:161}	{colosseum:19}==3	5198	-2946	70435	100
+9720	Omega	true	99	-1	None	Arena_RankBattleLose_04	true				Arena_RankBattleStart_04_05_clear		2016	Town_01Gra_05_01_EV_02	BP_MapUnit_NPC_C	5	Arena_RankOrders_04_clear		{flag:118}&{flag:160}	{colosseum:19}==3	5198	-2946	70435	100
+9901	Adamandelion	false	48	-1	ChrEv_0020_003_01	None	false		2=30		ChrEv_0020_003_Encount		1000	Wld	BP_MapUnit_NPC_Field_C	12	ChrEv_0020_003_Encount	{progress:2}==20	{progress:2}==20		1000	8063	-1640	-15
+9902	Typhon	true	35	-1	ChrEv_0040_005_01	None	false		4=40		ChrEv_0040_004_02		20001	Town_00Com_01	BP_MapUnit_NPC_C	0	ChrEv_0040_004_01		{progress:4}==30		5199	2827	261	406
+9903	Centipede / Security Eye	false	15	-1	C02_Moburizu_Switch_Fail_01	None	false				C02_Moburizu_Switch_Fail_Encount		3060	Dng_04Dir_41_02	BP_MapGimmick_SwitchSequence_C	51	C02_Moburizu_Switch_Fail_Encount				3060	53	15545	1967
+9904	Guardian	true	25	-1	C02_Moburizu_009_01	None	true	212			C02_Moburizu_008_01		3060	Dng_04Dir_41_01	BP_MapGimmick_EventTrigger_C	50	C02_Moburizu_008_01		{progress:0}==2095		3060	2055	-2925	-5
+9905	Epimetheus / Security Eye	false	16	-1	C02_Moburizu_007_01	None	false	212 213 40	0=2100		C02_Moburizu_006_01		3060	Dng_04Dir_41_01	BP_MapGimmick_EventTrigger_C	47	C02_Moburizu_006_01		{flag:210}&!{flag:211}&{progress:0}==2095		3060	-940	12019	0
+9906	Sahagin	false	40	-1	ChrEv_0050_004_02	None	false		5=40		ChrEv_0050_004_01		1000	Wld	BP_MapUnit_NPC_Field_C	13	ChrEv_0050_004_Trigger	{progress:5}==30	{progress:5}==30		5200	-2792	3577	0
+9908	Ramuh	true	20	-1	Summon620_Ramuh_03	None	false	92	12=20		Summon620_Ramuh_02_03		3050	Dng_04Dir_40_01	CPP_MapGimmick_EventTrigger	10	Summon620_Ramuh_02		{progress:12}==0&!{flag:12}|{progress:12}==10&!{flag:12}		3050	14140	-1639	1632
+9909	Titan	true	30	10000	Summon680_Titan_04	None	false	96 96	13=30 13=30		Summon680_Titan_03_02		1000	Wld_02Lan	BP_MapGimmick_BreakObjectByNPC001_C	168	Summon680_Titan_03_01_Trigger	{progress:13}==0|{progress:13}==10	{item:10499}==1&{progress:13}==0|{item:10499}==1&{progress:13}==10	!{flag:12}	5202	13174	12186	183
+9909	Titan	true	30	10000	Summon680_Titan_04	None	false	96 96	13=30 13=30		Summon680_Titan_03_02_NF		1000	Wld_02Lan	BP_MapGimmick_BreakObjectByNPC001_C	168	Summon680_Titan_03_01_Trigger	{progress:13}==0|{progress:13}==10	{item:10499}==1&{progress:13}==0|{item:10499}==1&{progress:13}==10	{flag:12}	5202	13174	12186	183
+9910	Ifrit	true	33	-1	Summon630_Ifrit_04	None	false	94 94 94	18=20 18=20 18=20		Summon630_Ifrit_03		1000	Wld	BP_MapTransitionTrigger_C	49	Summon630_Ifrit_02_Choice	{progress:18}<=10	{progress:18}<=10	!{flag:12}	5206	-11624	15843	1374
+9910	Ifrit	true	33	-1	Summon630_Ifrit_04	None	false	94 94 94	18=20 18=20 18=20		Summon630_Ifrit_03_NF		1000	Wld	BP_MapTransitionTrigger_C	49	Summon630_Ifrit_02_Choice	{progress:18}<=10	{progress:18}<=10	{flag:12}	5206	-11624	15843	1374
+9911	Shiva	true	35	-1	Summon640_Shiva_03	None	false	95 95 95	20=30 20=30 20=30		Summon640_Shiva_02_Challenge		1000	Wld_07Mys_01	BP_MapGimmick_EventTrigger_C	142	Summon640_Shiva_02_Retry_Trigger	{progress:20}<=20	{progress:20}==20	!{flag:12}	5205	-18899	-11853	151
+9911	Shiva	true	35	-1	Summon640_Shiva_03	None	false	95 95 95	20=30 20=30 20=30		Summon640_Shiva_02_Challenge_NF		1000	Wld_07Mys_01	BP_MapGimmick_EventTrigger_C	142	Summon640_Shiva_02_Retry_Trigger	{progress:20}<=20	{progress:20}==20	{flag:12}	5205	-18899	-11853	151
+9913	Odin’s Shadow	true	45	-1	Summon670_Odin_03_END	None	false		17=30	20032:1	Summon670_Odin_03_Yes		1000	Wld	BP_MapGimmick_InteractEventTrigger_C	193	Summon670_Odin_03		{progress:17}==10|{progress:17}==20		1000	16685	-17063	1329
+9914	Bahamut	true	50	-1	Summon700_Bahamut_04	None	false	98	46=20		Summon700_Bahamut_03		20001	Town_00Com_01	BP_MapUnit_NPC_C	0	Summon700_Bahamut_02		{progress:46}==10 & {progress:4}!=30 & !({progress:0}>=8040&{progress:24}==0)		20002	2827	261	406
+9915	Cutting Edge Magitek Weapon	true	35	1013	C01_001D_End	None	false	108			C01_001D_NextEnemy													
+9916	Skeleton	false	4	-1	SubEv_C01_Castle_04	None	false		15=30		SubEv_C01_Castle_03		3020	Dng_01Gra_42_01	BP_MapGimmick_EventTrigger_C	2	SubEv_C01_Castle_03		{progress:15}==20		3020	-29868	6002	942
+9921	Ultima Weapon	true	70	-1	SubEv_C09_UltimaWeapon_06	None	false				SubEv_C09_UltimaWeapon_03		1000	Wld_11Adr	BP_MapUnit_NPC_Field_C	8	SubEv_C09_UltimaWeapon_03	{progress:24}==10	{progress:24}==10		1000	-21390	20070	-196
+9922	Sheratan	true	50	-1	12Arms_07Rod_1stAwake_Victory	None	false	907 1237 944		10899:1	12Arms_07Rod_1stAwake_Encount		3290	Dng_04Dir_45_01	BP_MapGimmick_InteractEventTrigger_C	9	12Arms_07Rod_Check		{item:10897}==0	!{flag:907}&{item:10898}==1	3290	-913	10947	200
+9923	Sheratan / Fruit of Fury / Fruit of Obsession	true	50	-1	None	None	false																	
+9924	Elnath	true	50	-1	12Arms_05Book_1stAwake_Victory	None	false	905 1237 944		10599:1	12Arms_05Book_1stAwake_Encount		3290	Dng_04Dir_45_01	BP_MapGimmick_InteractEventTrigger_C	10	12Arms_05Book_Check		{item:10597}==0	!{flag:905}&{item:10598}==1	3290	-1699	11731	200
+9925	Elnath / Left Arm / Right Arm	true	50	-1	None	None	false																	
+9926	Elnath	true	50	-1	None	None	false																	
+9927	Alhena	true	50	-1	12Arms_06Gun_1stAwake_Victory	None	false	906 1237 944		10799:1	12Arms_06Gun_1stAwake_Encount		3290	Dng_04Dir_45_01	BP_MapGimmick_InteractEventTrigger_C	11	12Arms_06Gun_Check		{item:10797}==0	!{flag:906}&{item:10798}==1	3290	-1985	12802	200
+9928	Alhena	true	50	-1	None	None	false																	
+9929	Tegmine	true	50	-1	12Arms_04Hammer_1stAwake_Victory	None	false	904 1237 944		10498:1	12Arms_04Hammer_1stAwake_Encount		3290	Dng_04Dir_45_01	BP_MapGimmick_InteractEventTrigger_C	12	12Arms_04Hammer_Check		{item:10496}==0	!{flag:904}&{item:10497}==1	3290	-1699	13867	200
+9930	Tegmine	true	50	-1	None	None	false																	
+9931	Tegmine	true	50	-1	None	None	false																	
+9932	Aldhafera	true	50	-1	12Arms_02Blade_1stAwake_Victory	None	false	902 1237 944		10299:1	12Arms_02Blade_1stAwake_Encount		3290	Dng_04Dir_45_01	BP_MapGimmick_InteractEventTrigger_C	2	12Arms_02Blade_Check		{item:10297}==0	!{flag:902}&{item:10298}==1	3290	-915	14652	200
+9933	Aldhafera	true	50	-1	None	None	false																	
+9934	Vindemiatrix	true	50	-1	12Arms_10Armor_1stAwake_Victory	None	false	910 1237 944		11099:1	12Arms_10Armor_1stAwake_Encount		3290	Dng_04Dir_45_01	BP_MapGimmick_InteractEventTrigger_C	3	12Arms_10Armor_Check		{item:11097}==0	!{flag:910}&{item:11098}==1	3290	150	14937	200
+9935	Vindemiatrix	true	50	-1	None	None	false																	
+9936	Vindemiatrix	true	50	-1	None	None	false																	
+9937	Vindemiatrix	true	50	-1	None	None	false																	
+9938	Vindemiatrix	true	50	-1	None	None	false																	
+9939	Vindemiatrix	true	50	-1	None	None	false																	
+9940	Brachium	true	50	-1	12Arms_12Accessorie_1stAwake_Victory	None	false	912 1237 944		12099:1	12Arms_12Accessorie_1stAwake_Encount		3290	Dng_04Dir_45_01	BP_MapGimmick_InteractEventTrigger_C	4	12Arms_12Accessorie_Check		{item:12097}==0	!{flag:912}&{item:12098}==1	3290	1220	14654	200
+9941	Brachium	true	50	-1	None	None	false																	
+9942	Brachium	true	50	-1	None	None	false																	
+9943	Shaula	true	50	-1	12Arms_11Cloak_1stAwake_Victory	None	false	911 1237 944		11599:1	12Arms_11Cloak_1stAwake_Encount		3290	Dng_04Dir_45_01	BP_MapGimmick_InteractEventTrigger_C	5	12Arms_11Cloak_Check		{item:11597}==0	!{flag:911}&{item:11598}==1	3290	1997	13871	200
+9944	Shaula	true	50	-1	None	None	false																	
+9945	Nunki	true	50	-1	12Arms_08Whip_1stAwake_Victory	None	false	908 1237 944		10698:1	12Arms_08Whip_1stAwake_Encount		3290	Dng_04Dir_45_01	BP_MapGimmick_InteractEventTrigger_C	1	12Arms_08Whip_Check		{item:10696}==0	!{flag:908}&{item:10697}==1	3290	2286	12800	200
+9946	Nunki	true	50	-1	None	None	false																	
+9947	Nunki	true	50	-1	None	None	false																	
+9948	Nunki	true	50	-1	None	None	false																	
+9949	Nunki	true	50	-1	None	None	false																	
+9950	Nunki	true	50	-1	None	None	false																	
+9951	Nunki	true	50	-1	None	None	false																	
+9952	Dabih / Dabih Cultist / Dabih Warlock	true	50	-1	12Arms_03Bow_1stAwake_Victory	None	false	903 1237 944		10399:1	12Arms_03Bow_1stAwake_Encount		3290	Dng_04Dir_45_01	BP_MapGimmick_InteractEventTrigger_C	6	12Arms_03Bow_Check		!{flag:933}&{item:10397}==0	!{flag:903}&{item:10398}==1	3290	1997	11729	200
+9953	Dabih / Dabih Cultist / Dabih Warlock	true	50	-1	None	None	false																	
+9954	Sadalsuud	true	50	-1	12Arms_09HeavyArmor_1stAwake_Victory	None	false	909 1237 944		11399:1	12Arms_09HeavyArmor_1stAwake_Encount		3290	Dng_04Dir_45_01	BP_MapGimmick_InteractEventTrigger_C	7	12Arms_09HeavyArmor_Check		{item:11397}==0	!{flag:909}&{item:11398}==1	3290	1218	10951	200
+9955	Sadalsuud	true	50	-1	None	None	false																	
+9956	Sadalsuud / Red Wing / Orange Wing / Blue Wing / Green Wing	true	50	-1	None	None	false																	
+9957	Alpherg	true	50	-1	12Arms_01Sword_1stAwake_Victory	None	false	901 1237 944		10199:1	12Arms_01Sword_1stAwake_Encount		3290	Dng_04Dir_45_01	BP_MapGimmick_InteractEventTrigger_C	8	12Arms_01Sword_Check		{item:10197}==0	!{flag:901}&{item:10198}==1	3290	153	10663	200
+9958	Alpherg	true	50	-1	None	None	false																	
+9959	Alpherg	true	50	-1	None	None	false																	
+9960	Alpherg	true	50	-1	None	None	false																	
+9961	Sheratan	true	75	-1	12Arms_07Rod_2ndAwake_Victory	None	false	937		10897:1	12Arms_07Rod_2ndAwake_Encount		3290	Dng_04Dir_45_01	BP_MapGimmick_InteractEventTrigger_C	9	12Arms_07Rod_Check		{item:10897}==0	{flag:907}&!{flag:937}&{unitLevel:1008}>=70	3290	-913	10947	200
+9962	Sheratan / Fruit of Fury / Fruit of Obsession	true	75	-1	None	None	false																	
+9963	Elnath	true	75	-1	12Arms_05Book_2ndAwake_Victory	None	false	935		10597:1	12Arms_05Book_2ndAwake_Encount		3290	Dng_04Dir_45_01	BP_MapGimmick_InteractEventTrigger_C	10	12Arms_05Book_Check		{item:10597}==0	{flag:905}&!{flag:935}&{unitLevel:1005}>=70	3290	-1699	11731	200
+9964	Elnath / Left Arm / Right Arm	true	75	-1	None	None	false																	
+9965	Elnath	true	75	-1	None	None	false																	
+9966	Alhena	true	75	-1	12Arms_06Gun_2ndAwake_Victory	None	false	936		10797:1	12Arms_06Gun_2ndAwake_Encount		3290	Dng_04Dir_45_01	BP_MapGimmick_InteractEventTrigger_C	11	12Arms_06Gun_Check		{item:10797}==0	{flag:906}&!{flag:936}&{unitLevel:1007}>=70	3290	-1985	12802	200
+9967	Alhena	true	75	-1	None	None	false																	
+9968	Tegmine	true	75	-1	12Arms_04Hammer_2ndAwake_Victory	None	false	934		10496:1	12Arms_04Hammer_2ndAwake_Encount		3290	Dng_04Dir_45_01	BP_MapGimmick_InteractEventTrigger_C	12	12Arms_04Hammer_Check		{item:10496}==0	{flag:904}&!{flag:934}&{unitLevel:1004}>=70	3290	-1699	13867	200
+9969	Tegmine	true	75	-1	None	None	false																	
+9970	Tegmine	true	75	-1	None	None	false																	
+9971	Aldhafera	true	75	-1	12Arms_02Blade_2ndAwake_Victory	None	false	932		10297:1	12Arms_02Blade_2ndAwake_Encount		3290	Dng_04Dir_45_01	BP_MapGimmick_InteractEventTrigger_C	2	12Arms_02Blade_Check		{item:10297}==0	{flag:902}&!{flag:932}&{unitLevel:1002}>=70	3290	-915	14652	200
+9972	Aldhafera	true	75	-1	None	None	false																	
+9973	Vindemiatrix	true	75	-1	12Arms_10Armor_2ndAwake_Victory	None	false	940		11097:1	12Arms_10Armor_2ndAwake_Encount		3290	Dng_04Dir_45_01	BP_MapGimmick_InteractEventTrigger_C	3	12Arms_10Armor_Check		{item:11097}==0	{flag:910}&!{flag:940}&{unitLevel:1001}>=70	3290	150	14937	200
+9974	Vindemiatrix	true	75	-1	None	None	false																	
+9975	Vindemiatrix	true	75	-1	None	None	false																	
+9976	Vindemiatrix	true	75	-1	None	None	false																	
+9977	Vindemiatrix	true	75	-1	None	None	false																	
+9978	Vindemiatrix	true	75	-1	None	None	false																	
+9979	Brachium	true	75	-1	12Arms_12Accessorie_2ndAwake_Victory	None	false	942		12097:1	12Arms_12Accessorie_2ndAwake_Encount		3290	Dng_04Dir_45_01	BP_MapGimmick_InteractEventTrigger_C	4	12Arms_12Accessorie_Check		{item:12097}==0	{flag:912}&!{flag:942}&{unitLevel:1001}>=70	3290	1220	14654	200
+9980	Brachium	true	75	-1	None	None	false																	
+9981	Brachium	true	75	-1	None	None	false																	
+9982	Shaula	true	75	-1	12Arms_11Cloak_2ndAwake_Victory	None	false	941		11597:1	12Arms_11Cloak_2ndAwake_Encount		3290	Dng_04Dir_45_01	BP_MapGimmick_InteractEventTrigger_C	5	12Arms_11Cloak_Check		{item:11597}==0	{flag:911}&!{flag:941}&{unitLevel:1001}>=70	3290	1997	13871	200
+9983	Shaula	true	75	-1	None	None	false																	
+9984	Nunki	true	75	-1	12Arms_08Whip_2ndAwake_Victory	None	false	938		10696:1	12Arms_08Whip_2ndAwake_Encount		3290	Dng_04Dir_45_01	BP_MapGimmick_InteractEventTrigger_C	1	12Arms_08Whip_Check		{item:10696}==0	{flag:908}&!{flag:938}&{unitLevel:1006}>=70	3290	2286	12800	200
+9985	Nunki	true	75	-1	None	None	false																	
+9986	Nunki	true	75	-1	None	None	false																	
+9987	Nunki	true	75	-1	None	None	false																	
+9988	Nunki	true	75	-1	None	None	false																	
+9989	Nunki	true	75	-1	None	None	false																	
+9990	Nunki	true	75	-1	None	None	false																	
+9991	Dabih / Dabih Cultist / Dabih Warlock	true	75	-1	12Arms_03Bow_2ndAwake_Victory	None	false	933		10397:1	12Arms_03Bow_2ndAwake_Encount		3290	Dng_04Dir_45_01	BP_MapGimmick_InteractEventTrigger_C	6	12Arms_03Bow_Check		!{flag:933}&{item:10397}==0	{flag:903}&!{flag:933}&{unitLevel:1003}>=70	3290	1997	11729	200
+9992	Dabih / Dabih Cultist / Dabih Warlock	true	75	-1	None	None	false																	
+9993	Sadalsuud	true	75	-1	12Arms_09HeavyArmor_2ndAwake_Victory	None	false	939		11397:1	12Arms_09HeavyArmor_2ndAwake_Encount		3290	Dng_04Dir_45_01	BP_MapGimmick_InteractEventTrigger_C	7	12Arms_09HeavyArmor_Check		{item:11397}==0	{flag:909}&!{flag:939}&{unitLevel:1001}>=70	3290	1218	10951	200
+9994	Sadalsuud	true	75	-1	None	None	false																	
+9995	Sadalsuud / Red Wing / Orange Wing / Blue Wing / Green Wing	true	75	-1	None	None	false																	
+9996	Alpherg	true	75	-1	12Arms_01Sword_2ndAwake_Victory	None	false	931		10197:1	12Arms_01Sword_2ndAwake_Encount		3290	Dng_04Dir_45_01	BP_MapGimmick_InteractEventTrigger_C	8	12Arms_01Sword_Check		{item:10197}==0	{flag:901}&!{flag:931}&{unitLevel:1001}>=70	3290	153	10663	200
+9997	Alpherg	true	75	-1	None	None	false																	
+9998	Alpherg	true	75	-1	None	None	false																	
+9999	Alpherg	true	75	-1	None	None	false																	

@@ -72,6 +72,97 @@ BOSS_FACE_IMAGES: dict[str, str] = {
 TINTED_ICONS: dict[str, tuple[str, str, tuple[int, int, int]]] = {
     "chocobo": ("images/icons/map/ICON_MAP_L_Chocobo.png", "images/icons/tinted/chocobo.png", (248, 200, 40)),
 }
+# Each continent unlock gets its own colour and a short name on the town icon, so the nine look
+# different at a glance. The colours are the user's list of each continent's look (2026-12-20).
+# Name -> (label, RGB).
+CONTINENT_LOOKS: dict[str, tuple[str, tuple[int, int, int]]] = {
+    "Grandshelt": ("GRA", (110, 205, 90)),   # green meadows
+    "Lanzelt": ("LAN", (235, 195, 120)),     # desert sand
+    "Kolobos": ("KOL", (60, 220, 205)),      # beaches: turquoise sea
+    "Dirnado": ("DIR", (250, 225, 60)),      # mountains and lightning
+    "Olderion": ("OLD", (140, 195, 255)),    # water, pastel blue
+    "Zoldaad": ("ZOL", (240, 85, 30)),       # lava and fire
+    "Mysidia": ("MYS", (230, 240, 255)),     # snow
+    "Gronoa": ("GRO", (155, 90, 210)),       # decay and purple mist
+    "Pharm": ("PHA", (245, 145, 195)),       # cherry blossom (Sian; the user agreed)
+}
+# Tinted copies that get a label printed on them: dest -> label.
+TINT_LABELS: dict[str, str] = {}
+for _name, (_label, _rgb) in CONTINENT_LOOKS.items():
+    TINTED_ICONS[f"continent_{_name.lower()}"] = (
+        "images/icons/map/ICON_MAP_L_Town.png", f"images/icons/tinted/town_{_name.lower()}.png", _rgb)
+    TINT_LABELS[f"images/icons/tinted/town_{_name.lower()}.png"] = _label
+
+
+# A 5x7 pixel font for the continent labels: one string of 7 rows of 5 bits per letter.
+PIXEL_FONT: dict[str, tuple[int, ...]] = {
+    "A": (0b01110, 0b10001, 0b10001, 0b11111, 0b10001, 0b10001, 0b10001),
+    "D": (0b11110, 0b10001, 0b10001, 0b10001, 0b10001, 0b10001, 0b11110),
+    "G": (0b01110, 0b10001, 0b10000, 0b10111, 0b10001, 0b10001, 0b01111),
+    "H": (0b10001, 0b10001, 0b10001, 0b11111, 0b10001, 0b10001, 0b10001),
+    "I": (0b01110, 0b00100, 0b00100, 0b00100, 0b00100, 0b00100, 0b01110),
+    "K": (0b10001, 0b10010, 0b10100, 0b11000, 0b10100, 0b10010, 0b10001),
+    "L": (0b10000, 0b10000, 0b10000, 0b10000, 0b10000, 0b10000, 0b11111),
+    "M": (0b10001, 0b11011, 0b10101, 0b10101, 0b10001, 0b10001, 0b10001),
+    "N": (0b10001, 0b11001, 0b10101, 0b10011, 0b10001, 0b10001, 0b10001),
+    "O": (0b01110, 0b10001, 0b10001, 0b10001, 0b10001, 0b10001, 0b01110),
+    "P": (0b11110, 0b10001, 0b10001, 0b11110, 0b10000, 0b10000, 0b10000),
+    "R": (0b11110, 0b10001, 0b10001, 0b11110, 0b10100, 0b10010, 0b10001),
+    "S": (0b01111, 0b10000, 0b10000, 0b01110, 0b00001, 0b00001, 0b11110),
+    "Y": (0b10001, 0b10001, 0b01010, 0b00100, 0b00100, 0b00100, 0b00100),
+    "Z": (0b11111, 0b00001, 0b00010, 0b00100, 0b01000, 0b10000, 0b11111),
+}
+
+
+def bake_label(w: int, h: int, px: bytearray, label: str) -> None:
+    """Draw a label in white on a dark strip across the bottom of an RGBA picture, in place.
+
+    The continent names are part of the picture, so they show whether or not the pack is connected
+    (the user, 2026-12-20: drawn by the script, they were missing until a connection)."""
+    scale = max(1, min((w - 4) // (len(label) * 6), h // 24))
+    text_w, text_h = len(label) * 6 * scale - scale, 7 * scale
+    pad = max(1, scale)
+    top = h - text_h - 2 * pad
+    for y in range(top, h):
+        for x in range(w):
+            i = (y * w + x) * 4
+            a = px[i + 3]
+            # Darken what is there and make the strip itself solid.
+            px[i:i + 4] = bytes((px[i] * 3 // 10, px[i + 1] * 3 // 10, px[i + 2] * 3 // 10, max(a, 200)))
+    x0, y0 = (w - text_w) // 2, top + pad
+    for n, ch in enumerate(label):
+        rows = PIXEL_FONT.get(ch)
+        if not rows:
+            continue
+        for ry, bits in enumerate(rows):
+            for rx in range(5):
+                if bits & (1 << (4 - rx)):
+                    for dy in range(scale):
+                        for dx in range(scale):
+                            x, y = x0 + (n * 6 + rx) * scale + dx, y0 + ry * scale + dy
+                            if 0 <= x < w and 0 <= y < h:
+                                px[(y * w + x) * 4:(y * w + x) * 4 + 4] = b"\xff\xff\xff\xff"
+
+
+# The check counters' background (the user, 2026-12-20: a count of checks in logic and of all
+# checks). A dark bar the Lua writes its numbers on; made here, so it needs no game art.
+COUNTER_IMAGE = "images/icons/counter.png"
+# PopTracker draws an overlay at the item's bottom and has no vertical alignment, so the bar is as
+# tall as the text: in a 32 px bar the numbers sat low (the user, 2026-12-21).
+COUNTER_SIZE = (160, 25)
+COUNTER_CODES = {"logic": "ffr_count_logic", "done": "ffr_count_done"}
+
+
+def write_counter_image(out_dir: Path) -> None:
+    from place_poptracker_pins import png_write
+
+    w, h = COUNTER_SIZE
+    px = bytearray(w * h * 4)
+    for y in range(h):
+        for x in range(w):
+            edge = x in (0, w - 1) or y in (0, h - 1)
+            px[(y * w + x) * 4:(y * w + x) * 4 + 4] = bytes((90, 90, 90, 255) if edge else (24, 24, 24, 230))
+    png_write(out_dir / COUNTER_IMAGE, w, h, 4, px)
 
 
 def tint_icons(out_dir: Path) -> int:
@@ -80,6 +171,7 @@ def tint_icons(out_dir: Path) -> int:
 
     made = 0
     for src_rel, dest_rel, (r, g, b) in TINTED_ICONS.values():
+        lift = 120 if "/town_" in dest_rel else 64
         src = out_dir / src_rel
         if not src.is_file():
             continue
@@ -88,10 +180,14 @@ def tint_icons(out_dir: Path) -> int:
         for i in range(w * h):
             pr, pg, pb = px[i * bpp], px[i * bpp + 1], px[i * bpp + 2]
             lum = (pr * 299 + pg * 587 + pb * 114) // 1000
-            # Lift the darks a little so the bird stays yellow, not brown.
-            lum = 64 + lum * 191 // 255
+            # Lift the darks so the bird stays yellow, not brown. The towns more, so the colours
+            # read bright and soft (Olderion a pastel blue, the user 2026-12-20).
+            lum = lift + lum * (255 - lift) // 255
             out[i * 4:i * 4 + 4] = bytes((r * lum // 255, g * lum // 255, b * lum // 255,
                                           px[i * bpp + 3] if bpp == 4 else 255))
+        label = TINT_LABELS.get(dest_rel)
+        if label:
+            bake_label(w, h, out, label)
         png_write(out_dir / dest_rel, w, h, 4, out)
         made += 1
     return made
@@ -307,7 +403,7 @@ def build_item_catalog(
         ap_id = data.CONTINENT_UNLOCKS[continent]
         continent_codes[continent] = add_toggle(
             ap_id, data.ITEMS[ap_id]["name"], f"unlock_{_slug(continent)}",
-            icon_path("images/icons/map/ICON_MAP_L_Town.png"),
+            icon_path(TINTED_ICONS[f"continent_{continent.lower()}"][1]),
         )
 
     add_toggle(data.CHOCOBO_ITEM, "Chocobo", "chocobo", icon_path(TINTED_ICONS["chocobo"][1]))
@@ -450,6 +546,10 @@ def build_item_catalog(
         "prog_awaken_codes": prog_awaken_codes,
         "awaken_codes": awaken_codes,
     }
+    # The check counters: not Archipelago items, archipelago.lua writes their numbers.
+    for kind, name in (("logic", "Checks in logic"), ("done", "Checks done")):
+        items_json.append({"name": name, "type": "static", "img": COUNTER_IMAGE,
+                           "codes": COUNTER_CODES[kind]})
     return items_json, item_mapping, lookups
 
 
@@ -564,6 +664,59 @@ def load_spatial_lookup(data: Any) -> dict[str, Any]:
     for row in _read_tsv(DATA_DIR / "bosses.tsv"):
         boss_maps[int(row["group"])] = int(row["map"])
 
+    # A boss whose fight a trigger starts is pinned at the trigger: on the world map (Ifrit, Titan,
+    # Shiva, Odin's Shadow, Antlion) they had no pin at all (the user, 2026-12-20: "Ifrit should be
+    # located in the middle of the mountain"), and in a dungeon they now show on its map too.
+    actor_xyz: dict[tuple[str, str, str], tuple[str, str, str]] = {}
+    for row in _read_tsv(DATA_DIR / "game" / "quest_steps.tsv"):
+        actor_xyz.setdefault((row["map"], row["actor"], row["uid"]), (row["x"], row["y"], row["z"]))
+    for row in _read_tsv(DATA_DIR / "game" / "gimmicks.tsv"):
+        actor_xyz.setdefault((row["map"], row["class"], row["uid"]), (row["x"], row["y"], row["z"]))
+    for row in _read_tsv(DATA_DIR / "game" / "transitions.tsv"):
+        actor_xyz.setdefault((row["map"], "BP_MapTransitionTrigger_C", row["uid"]), (row["x"], row["y"], row["z"]))
+    # A fight with triggers on two maps takes one inside a picture of its map: Tellus's first
+    # trigger (Wandering Lands, 3270) lies far off its map's only picture, his second on the
+    # Forest Path's (3271), and he had no pin (2026-12-21).
+    boxes: dict[int, list[tuple[float, float, float, float]]] = {}
+    for row in _read_tsv(DATA_DIR / "game" / "land_capture.tsv"):
+        boxes.setdefault(int(row["map"]), []).append(
+            (float(row["world_x"]), float(row["world_y"]), float(row["box_x"]), float(row["box_y"])))
+
+    def in_picture(mid: int, xyz) -> bool:
+        x, y = float(xyz[0]), float(xyz[1])
+        return any(abs(y - bx) <= sx / 2 and abs(-x - by) <= sy / 2 for bx, by, sx, sy in boxes.get(mid, []))
+
+    boss_coords: dict[int, tuple[int, str, str, str]] = {}
+    for row in _read_tsv(DATA_DIR / "game" / "event_fights.tsv"):
+        group = int(row["group"])
+        if not row["map"].isdigit():
+            continue
+        if group in boss_coords and in_picture(*boss_coords[group][:1], boss_coords[group][1:3]):
+            continue
+        # The table's own x, y, z (gen_from_dump, 2026-12-20) reach the NPCs too: the cave masters,
+        # the Arena's host, Mom Bomb. Before them, only triggers other tables place were found.
+        xyz = (row["x"], row["y"], row["z"]) if row.get("x") else actor_xyz.get((row["map"], row["actor"], row["uid"]))
+        if xyz and xyz[0] != "" and (group not in boss_coords or in_picture(int(row["map"]), xyz)):
+            boss_coords[group] = (int(row["map"]), *xyz)
+
+    # A side quest is pinned where its reward row is reached: the person who hands it out
+    # (quest_steps.tsv; the user, 2026-12-20). A step with no place (0, 0) is left out.
+    step_xyz: dict[str, tuple[int, str, str, str]] = {}
+    for row in _read_tsv(DATA_DIR / "game" / "quest_steps.tsv"):
+        if row["x"] and row["map"].isdigit() and (row["x"], row["y"]) != ("0", "0"):
+            step_xyz.setdefault(row["row"], (int(row["map"]), row["x"], row["y"], row["z"]))
+    quest_coords = {}
+    for q in data.SIDE_QUESTS:
+        hit = next((step_xyz[r] for r in q.get("rows") or [] if r in step_xyz), None)
+        if hit:
+            quest_coords[q["key"]] = hit
+
+    # A shop is pinned at its shopkeeper (shop_npcs.tsv x, y, z, from gen_from_dump, 2026-12-20).
+    shop_coords: dict[int, tuple[int, str, str, str]] = {}
+    for row in _read_tsv(DATA_DIR / "game" / "shop_npcs.tsv"):
+        if row.get("x") and int(row["shop"]) not in shop_coords:
+            shop_coords[int(row["shop"])] = (int(row["map"]), row["x"], row["y"], row["z"])
+
     crystal_maps = {}
     for row in _read_tsv(DATA_DIR / "crystals.tsv"):
         crystal_maps[f"crystal:{row['map']}"] = int(row["map"])
@@ -586,6 +739,9 @@ def load_spatial_lookup(data: Any) -> dict[str, Any]:
         "field_coords": field_coords,
         "radar_coords": radar_coords,
         "boss_maps": boss_maps,
+        "boss_coords": boss_coords,
+        "quest_coords": quest_coords,
+        "shop_coords": shop_coords,
         "crystal_maps": crystal_maps,
         "gift_coords": gift_coords,
         "shop_maps": shop_maps,
@@ -809,6 +965,17 @@ def build_locations_and_records(
     location_mapping: dict[int, str] = {}
     records: list[dict[str, Any]] = []
     seen_paths: set[str] = set()
+    def child_of(bucket_entry: dict[str, Any], name: str, pins: list) -> dict[str, Any]:
+        for c in bucket_entry.setdefault("children", []):
+            if c["name"] == name:
+                if pins and not c.get("map_locations"):
+                    c["map_locations"] = pins
+                return c
+        c = {"name": name, "sections": []}
+        if pins:
+            c["map_locations"] = pins
+        bucket_entry["children"].append(c)
+        return c
 
     for cat_name, loc_list in categories:
         for loc in loc_list:
@@ -843,9 +1010,11 @@ def build_locations_and_records(
                 sec_entry["chest_unopened_img"] = "images/icons/map/ICON_MAP_L_TresureBox.png"
                 sec_entry["chest_opened_img"] = "images/icons/map/ICON_MAP_L_Check.png"
             if own_pins:
-                file_bucket[pt_loc].setdefault("children", []).append(
-                    {"name": pt_sec, "sections": [sec_entry], "map_locations": own_pins}
-                )
+                child_of(file_bucket[pt_loc], pt_sec, own_pins)["sections"].append(sec_entry)
+                # The town's or dungeon's own pin on the world map shows the check too: PopTracker
+                # colours a pin by its own sections only, so a dungeon whose chests are all
+                # children stayed grey with chests still open (Mt. Thunderclap, the user, 2026-12-20).
+                file_bucket[pt_loc]["sections"].append({"name": pt_sec, "ref": f"{pt_loc}/{pt_sec}/{pt_sec}"})
             else:
                 file_bucket[pt_loc]["sections"].append(sec_entry)
 
@@ -888,6 +1057,54 @@ def build_locations_and_records(
     if "Goals" in coords and coords["Goals"]:
         goal_entry["map_locations"] = coords["Goals"]
 
+    # One pin per door (place_poptracker_pins.py's "_door_groups"): the host's pin lists the checks
+    # of the places on the same door, a town's shops, as `ref` sections (2026-12-20).
+    by_name = {name: entry for bucket in files.values() for name, entry in bucket.items()}
+    for host, others in sorted((coords.get("_door_groups") or {}).items()):
+        if host not in by_name:
+            continue
+        # A shop can be a town's and host its neighbour shops (2026-12-21): each check once.
+        seen = {sec.get("ref") for sec in by_name[host]["sections"]}
+
+        def add(sec: dict[str, Any]) -> None:
+            if sec["ref"] not in seen:
+                seen.add(sec["ref"])
+                by_name[host]["sections"].append(sec)
+        for other in others:
+            o = by_name.get(other)
+            if o is None:
+                continue
+            for sec in list(o["sections"]):
+                add({"ref": sec["ref"]} if "ref" in sec else {"name": sec["name"], "ref": f"{other}/{sec['name']}"})
+            for child in o.get("children", []):
+                for sec in child["sections"]:
+                    add({"name": sec["name"], "ref": f"{other}/{child['name']}/{sec['name']}"})
+
+    # Checks on one spot share the first one's pin (place_poptracker_pins.py's "_stacks"): a cave
+    # master and its Crystal Fragment side by side read as clutter (Pyroviper Cave, the user,
+    # 2026-12-21). The first's pin lists the other's sections as `ref`s; the other has no pin.
+    entry_at: dict[str, dict[str, Any]] = {}   # "Place" and "Place/Child" -> its entry
+    for bucket in files.values():
+        for name, entry in bucket.items():
+            entry_at.setdefault(name, entry)
+            for child in entry.get("children", []):
+                entry_at.setdefault(f"{name}/{child['name']}", child)
+    path_of = {r["name"]: r["poptracker_path"][1:] for r in records}
+    for host, others in sorted((coords.get("_stacks") or {}).items()):
+        if host not in path_of:
+            continue
+        # The host's own location: its child (a check with own pins) or its place (a cave master).
+        parts = path_of[host].split("/")
+        target = entry_at.get("/".join(parts[:2])) if len(parts) == 3 else entry_at.get(parts[0])
+        if target is None:
+            continue
+        seen = {sec.get("ref") for sec in target["sections"]}
+        for other in others:
+            ref = path_of.get(other)
+            if ref and ref not in seen:
+                seen.add(ref)
+                target["sections"].append({"name": ref.rsplit("/", 1)[1], "ref": ref})
+
     json_files = {rel: list(bucket.values()) for rel, bucket in files.items()}
     json_files.setdefault("locations/crystal_tower.json", []).append(goal_entry)
     return json_files, location_mapping, records
@@ -907,14 +1124,26 @@ def _locate_coords(loc: dict[str, Any], category: str, spatial: dict[str, Any]) 
         return spatial["crystal_maps"][key], "", "", ""
     if category == "BOSSES":
         group = int(key.split(":")[1])
+        if group in spatial["boss_coords"]:
+            return spatial["boss_coords"][group]
         return spatial["boss_maps"].get(group), "", "", ""
     if category == "FRAGMENTS":
+        if loc["boss"] in spatial["boss_coords"]:
+            return spatial["boss_coords"][loc["boss"]]
         return spatial["boss_maps"].get(loc["boss"]), "", "", ""
     if category == "SHOPS":
+        if loc["shop"] in spatial["shop_coords"]:
+            return spatial["shop_coords"][loc["shop"]]
         return spatial["shop_maps"].get(loc["shop"]), "", "", ""
+    if category == "SIDE_QUESTS" and key in spatial["quest_coords"]:
+        return spatial["quest_coords"][key]
     if category == "SUMMONS":
         return 3111, "", "", ""
     if category == "ARENA_BATTLES":
+        # The Arena's host, who starts every rank (Arena Rank 1's fight, group 9704).
+        hit = spatial["boss_coords"].get(9704)
+        if hit and hit[0] == 2016:
+            return hit
         return 2016, "", "", ""
     if category in ("CHESTS", "SHINIES", "TABLET_SHINIES", "RADAR_PART_CHESTS"):
         return int(key.split(":")[1]), "", "", ""
@@ -1778,7 +2007,7 @@ end
 Archipelago:AddClearHandler("ffr_clear", onClear)
 Archipelago:AddItemHandler("ffr_item", onItem)
 Archipelago:AddLocationHandler("ffr_location", onLocation)
-""" + FOLLOW_LUA.replace("@BOSSES@", boss_lua).replace("@AREAS@", areas_line).replace("@VISIONS@", vision_lua)
+""" + FOLLOW_LUA.replace("@BOSSES@", boss_lua).replace("@AREAS@", areas_line).replace("@VISIONS@", vision_lua).replace("@LOGIC_CODE@", COUNTER_CODES["logic"]).replace("@DONE_CODE@", COUNTER_CODES["done"])
 
 
 # Bosses in the items panel, and following the player's map (idea 47, the user 2026-12-17). The mod
@@ -1851,6 +2080,20 @@ local function inside(a, x, y, square)
   return math.abs(y - a.wx) <= bx / 2 and math.abs(-x - a.wy) <= by / 2
 end
 
+-- Whether the picture has something drawn where the player stands (a.grid: 32 x 32 cells, hex,
+-- 4 cells a digit). A small part's box can hold the main street (Felicitas, 2026-12-20).
+local function drawn(a, x, y)
+  if not a.grid or a.grid == "" then return true end
+  local side = math.max(a.bx, a.by)
+  local n = 32
+  local cx = math.floor((0.5 + (y - a.wx) / side) * n)
+  local cy = math.floor((0.5 + (-x - a.wy) / side) * n)
+  if cx < 0 or cy < 0 or cx >= n or cy >= n then return false end
+  local i = cy * n + cx
+  local d = tonumber(a.grid:sub(i // 4 + 1, i // 4 + 1), 16) or 0
+  return (d // (2 ^ (i % 4))) % 2 == 1
+end
+
 function FFR_PickArea(map_id, x, y, z)
   local cands = MAP_AREAS and MAP_AREAS[map_id]
   if not cands then return nil end
@@ -1859,6 +2102,9 @@ function FFR_PickArea(map_id, x, y, z)
   if #hits == 0 then
     for _, a in ipairs(cands) do if inside(a, x, y, true) then hits[#hits + 1] = a end end
   end
+  local on_land = {}
+  for _, a in ipairs(hits) do if drawn(a, x, y) then on_land[#on_land + 1] = a end end
+  if #on_land > 0 then hits = on_land end
   if #hits == 0 then
     -- Not in any picture (between areas): stay on the map's first tab.
     return cands[1]
@@ -1885,11 +2131,28 @@ local function follow(value)
   if not a or a.tab == FFR_WHERE.tab then return end
   FFR_WHERE.tab = a.tab
   if a.group then Tracker:UiHint("ActivateTab", a.group) end
+  if a.loc then Tracker:UiHint("ActivateTab", a.loc) end
   Tracker:UiHint("ActivateTab", a.tab)
 end
 
+-- A hinted check of this slot is marked Priority on the map (the user, 2026-12-20), and back to
+-- none once it is found. Highlight needs PopTracker 0.26 or newer.
+local function mark_hints(value)
+  if type(value) ~= "table" or not Highlight then return end
+  for _, h in pairs(value) do
+    if type(h) == "table" and h.finding_player == Archipelago.PlayerNumber then
+      for _, path in ipairs(LOCATION_MAPPING[h.location] or {}) do
+        local obj = Tracker:FindObjectForCode(path)
+        if obj then obj.Highlight = h.found and Highlight.None or Highlight.Priority end
+      end
+    end
+  end
+end
+
 local function onWhere(key, value, old_value)
-  if key == FFR_WHERE.key then
+  if key == FFR_WHERE.hints then
+    mark_hints(value)
+  elseif key == FFR_WHERE.key then
     follow(value)
   elseif key == FFR_WHERE.stars then
     FFR_SAVE_STARS = {}
@@ -1904,9 +2167,10 @@ local function watch_where()
   if not (Archipelago.SetNotify and Archipelago.PlayerNumber) then return end
   FFR_WHERE.key = string.format("ffr_where_%d_%d", Archipelago.TeamNumber or 0, Archipelago.PlayerNumber)
   FFR_WHERE.stars = string.format("ffr_stars_%d_%d", Archipelago.TeamNumber or 0, Archipelago.PlayerNumber)
+  FFR_WHERE.hints = string.format("_read_hints_%d_%d", Archipelago.TeamNumber or 0, Archipelago.PlayerNumber)
   FFR_WHERE.tab = nil
-  Archipelago:SetNotify({ FFR_WHERE.key, FFR_WHERE.stars })
-  Archipelago:Get({ FFR_WHERE.key, FFR_WHERE.stars })
+  Archipelago:SetNotify({ FFR_WHERE.key, FFR_WHERE.stars, FFR_WHERE.hints })
+  Archipelago:Get({ FFR_WHERE.key, FFR_WHERE.stars, FFR_WHERE.hints })
 end
 
 local base_onClear, base_onLocation, base_onItem = onClear, onLocation, onItem
@@ -1915,12 +2179,76 @@ function onClear(slot_data)
   reset_bosses()
   FFR_SAVE_STARS = {}
   FFR_DrawStars()
+  FFR_COUNT.sections, FFR_COUNT.text = {}, {}
   watch_where()
 end
 
 function onItem(index, item_id, item_name, player_number)
   base_onItem(index, item_id, item_name, player_number)
   FFR_DrawStars()
+end
+
+-- The check counters (the user, 2026-12-20): checks in logic and not done, and checks done of all.
+-- Connected, "all" is the seed's own locations (Archipelago's checked and missing lists); before
+-- that, every location of the pack. Counted again once a second, as logic changes with items.
+FFR_COUNT = { wait = 0, sections = {}, text = {} }
+
+local function count_section(id)
+  local sec = FFR_COUNT.sections[id]
+  if sec == nil then
+    local paths = LOCATION_MAPPING[id]
+    sec = paths and paths[1] and Tracker:FindObjectForCode(paths[1]) or false
+    FFR_COUNT.sections[id] = sec
+  end
+  return sec or nil
+end
+
+function FFR_CountChecks()
+  local done, total, logic = 0, 0, 0
+  local function one(id, checked)
+    total = total + 1
+    local sec = count_section(id)
+    if checked or (sec and sec.AvailableChestCount == 0) then
+      done = done + 1
+    elseif sec and sec.AccessibilityLevel == AccessibilityLevel.Normal then
+      logic = logic + 1
+    end
+  end
+  local checked_ids, missing_ids = Archipelago.CheckedLocations, Archipelago.MissingLocations
+  if (checked_ids and #checked_ids > 0) or (missing_ids and #missing_ids > 0) then
+    for _, id in ipairs(checked_ids or {}) do one(id, true) end
+    for _, id in ipairs(missing_ids or {}) do one(id, false) end
+  else
+    for id in pairs(LOCATION_MAPPING) do one(id, false) end
+  end
+  return logic, done, total
+end
+
+local function set_counter(code, text)
+  if FFR_COUNT.text[code] == text then return end
+  local obj = Tracker:FindObjectForCode(code)
+  if obj and obj.SetOverlay then
+    obj:SetOverlay(text)
+    pcall(function() obj:SetOverlayFontSize(Tracker.ActiveVariantUID == "compact" and 12 or 15) end)
+    pcall(function() obj:SetOverlayAlign("center") end)
+    pcall(function() obj:SetOverlayBackground("#00000000") end)
+    FFR_COUNT.text[code] = text
+  end
+end
+
+function FFR_DrawCounters()
+  local logic, done, total = FFR_CountChecks()
+  set_counter("@LOGIC_CODE@", "In logic: " .. logic)
+  set_counter("@DONE_CODE@", "Done: " .. done .. " / " .. total)
+end
+
+if ScriptHost.AddOnFrameHandler then
+  ScriptHost:AddOnFrameHandler("ffr_counters", function(elapsed)
+    FFR_COUNT.wait = FFR_COUNT.wait - (elapsed or 0)
+    if FFR_COUNT.wait > 0 then return end
+    FFR_COUNT.wait = 1.0
+    FFR_DrawCounters()
+  end)
 end
 
 function onLocation(location_id, location_name)
@@ -1978,9 +2306,11 @@ def _grid(rows: list[list[str]], size: int | str, margin: str = "3,3") -> dict[s
 # (the user, 2026-12-18: room to spare at 1080p).
 LAYOUT_SIZES: dict[str, dict[str, Any]] = {
     "standard": {"top": 40, "party": "56,112", "vision": 48, "vision_row": 7, "key": 40,
-                 "boss": 64, "boss_row": 7, "gear": 48, "gear_row": 7, "boss_tab": False},
+                 "boss": 64, "boss_row": 7, "gear": 48, "gear_row": 7, "boss_tab": False,
+                 "counter": "160,25"},
     "compact": {"top": 32, "party": "36,72", "vision": 36, "vision_row": 9, "key": 32,
-                "boss": 40, "boss_row": 8, "gear": 40, "gear_row": 8, "boss_tab": False},
+                "boss": 40, "boss_row": 8, "gear": 40, "gear_row": 8, "boss_tab": False,
+                 "counter": "130,20"},
 }
 VARIANT_LAYOUT_FILES = {"standard": "layouts/items.json", "compact": "layouts/items_compact.json"}
 
@@ -2010,6 +2340,7 @@ def build_starter_layouts(
         "orientation": "vertical",
         "margin": "5,5",
         "content": [
+            _grid([[COUNTER_CODES["logic"], COUNTER_CODES["done"]]], sz["counter"], "4,4"),
             _grid([
                 [
                     "unlock_grandshelt", "unlock_lanzelt", "unlock_kolobos",
@@ -2371,6 +2702,7 @@ def generate_pack(
     }
     _write_json(out_dir / "manifest.json", manifest)
     _write_json(out_dir / "items" / "items.json", items_json)
+    write_counter_image(out_dir)
     _write_json(out_dir / "items" / "settings.json", settings_json)
 
     for rel, payload in location_files.items():

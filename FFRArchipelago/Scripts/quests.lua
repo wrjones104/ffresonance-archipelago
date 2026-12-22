@@ -36,4 +36,5 @@ return {
     { key = "quest:34", counter = 44, value = 20, item = 33, map = 2130, before = { 0, 10 }, flags = { 545 }, rows = { "SubEv_C05_MogChase_06_NPC01_01", "SubEv_C05_MogChase_06_NPC02_01", "SubEv_C05_MogChase_06_NPC03_01", "SubEv_C05_MogChase_06_NPC01_01_loot", "SubEv_C05_MogChase_06_NPC02_01_loot", "SubEv_C05_MogChase_06_NPC03_01_loot" } },
     { key = "quest:35", counter = 44, value = 40, item = 25001, map = 2130, before = { 20, 30 }, flags = { 545 }, rows = { "SubEv_C05_MogChase_06_NPC01_02", "SubEv_C05_MogChase_06_NPC02_02", "SubEv_C05_MogChase_06_NPC03_02", "SubEv_C05_MogChase_06_NPC01_02_loot", "SubEv_C05_MogChase_06_NPC02_02_loot", "SubEv_C05_MogChase_06_NPC03_02_loot" } },
     { key = "quest:36", counter = 44, value = 60, item = 25002, map = 2130, before = { 40, 50 }, flags = { 545 }, rows = { "SubEv_C05_MogChase_06_NPC01_03", "SubEv_C05_MogChase_06_NPC02_03", "SubEv_C05_MogChase_06_NPC03_03", "SubEv_C05_MogChase_06_NPC01_03_loot", "SubEv_C05_MogChase_06_NPC02_03_loot", "SubEv_C05_MogChase_06_NPC03_03_loot" } },
+    { key = "quest:100", counter = 50, value = 20, item = 10398, map = 3290, before = 10, rows = { "SubEv_C01_Chloe_Weapon_02" } },
 }

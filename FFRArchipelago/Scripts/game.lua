@@ -3655,6 +3655,8 @@ G.BOSSES = {
     { group = 9924, flag = 905, option = "arms", need = 1 }, { group = 9943, flag = 911, option = "arms", need = 1 },
     -- Round 137: the Greatsword's (Alpherg) and the Cuirass's (Sadalsuud), from the Arena's battles.
     { group = 9957, flag = 901, option = "arms", need = 1 }, { group = 9954, flag = 909, option = "arms", need = 1 },
+    -- 2026-12-21: the Bow's (Dabih), from Chloe's weapon event, a side quest location.
+    { group = 9952, flag = 903, option = "arms", need = 1 },
     -- Round 136: the espers. Odin's Shadow's win only moves counter 17 to 30.
     { group = 9908, flag = 92, option = "espers", need = 1 }, { group = 9909, flag = 96, option = "espers", need = 1 },
     { group = 9910, flag = 94, option = "espers", need = 1 }, { group = 9911, flag = 95, option = "espers", need = 1 },
@@ -4940,6 +4942,7 @@ G.ARMS_REWARDS = {
     ["12Arms_11Cloak_1stAwake_Victory"] = { item = 11599, needs = { "ships", 1 } },
     ["12Arms_01Sword_1stAwake_Victory"] = { item = 10199, needs = { "arena", 1 } },
     ["12Arms_09HeavyArmor_1stAwake_Victory"] = { item = 11399, needs = { "arena", 2 } },
+    ["12Arms_03Bow_1stAwake_Victory"] = { item = 10399, needs = { "quests", 1 } },
 }
 -- `cfg` holds the seed's numbers (radar, ships, arena). Returns the entries written.
 -- Round 154 (the user): the stand-in's count is 0, so no Potion goes into the bag; its window shows
@@ -6319,7 +6322,7 @@ G.ARMS_POPUP = { AWAKE = "UI.Dialog.Box.Event.12Arms_1stAwake", NOTE = "UI.Dialo
                      ["Ancient Whip"] = "boss:9945", ["Ancient Firearm"] = "boss:9927",
                      ["Ancient Rod"] = "boss:9922", ["Ancient Garment"] = "boss:9934",
                      ["Ancient Cuirass"] = "boss:9954", ["Ancient Cloak"] = "boss:9943",
-                     ["Ancient Accessory"] = "boss:9940",
+                     ["Ancient Accessory"] = "boss:9940", ["Ancient Bow"] = "boss:9952",
                  } }
 -- In SetDialogTag's post hook: true when `tag` is a first awakening's window (kept in G.ARMS_POPUP).
 function G.ArmsPopupTag(w, tag)

@@ -3450,8 +3450,17 @@ end
 assert L.eval("G.MerchantShipDistance('BP_MapGimmick_MerchantShip_C_4')") == 3000, "not _C_14, which ends the same"
 assert L.eval("G.MerchantShipDistance('BP_MapGimmick_MerchantShip_C_0')") is None
 L.execute("G.PlayerPose, FindAllOf = prevPoseShip, prevFindAllShip")
-# quests.lua, generated from data/quests.tsv: 31 quests (round 133: the three Mechabo quests), each with a counter, a value and rows
-assert L.eval("#G.QUESTS") == 31
+# quests.lua, generated from data/quests.tsv: 32 quests (round 133: the three Mechabo quests; 2026-12-21:
+# Chloe's weapon event, id 100, with no quest log entry), each with a counter, a value and rows
+assert L.eval("#G.QUESTS") == 32
+assert L.eval("G.QUESTS[32].key") == "quest:100" and L.eval("G.QUESTS[32].counter") == 50
+assert L.eval("G.QUESTS[32].value") == 20 and L.eval("G.QUESTS[32].item") == 10398, "Chloe gives the Ancient Bow"
+assert L.eval("G.QUESTS[32].map") == 3290 and L.eval("G.QUESTS[32].before") == 10, "in the Chamber of Arms"
+# The Bow's pedestal (Dabih) is a location once its weapon is: sent by its flag, its win row gives
+# the stand-in only with the side quests on.
+assert L.eval("G.ARMS_REWARDS['12Arms_03Bow_1stAwake_Victory'].item") == 10399
+assert L.eval("G.ARMS_REWARDS['12Arms_03Bow_1stAwake_Victory'].needs[1]") == "quests"
+assert L.eval("G.ARMS_POPUP.weapons['Ancient Bow']") == "boss:9952"
 assert L.eval("G.QUESTS[1].key") == "quest:0" and L.eval("G.QUESTS[1].counter") == 1 and L.eval("G.QUESTS[1].value") == 50
 assert L.eval("G.MECHABO.counter") == 16 and L.eval("G.MECHABO.start") == 10
 assert L.eval("G.QUESTS[1].item") == 12050, "the location's item, which the rows lose"
