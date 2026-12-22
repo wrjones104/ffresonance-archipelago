@@ -692,26 +692,26 @@ assert lua("G.BOSS_SPRITE.spots[9018].X") == 3150 and lua("G.BOSS_SPRITE.spots[9
 assert lua("G.BOSS_SPRITE.synced") == 3080
 lopros = "storyActors.BP_MapTransitionTrigger_C[3].mTransitionDataList"
 assert ok is True and "1 transitions" in detail, detail
-assert lua(lopros + "[1].FlagCondition") == "!{flag:1253}&!{flag:1441}" and lua(lopros + "[1].isEventOnly") is True
+assert lua(lopros + "[1].FlagCondition") == "!{flag:1953}&!{flag:1441}" and lua(lopros + "[1].isEventOnly") is True
 assert lua(lopros + "[1].eventList2[1].EventId:ToString()") == "SubEv_C02_SymbolEnemy_Encount"
 assert lua(lopros + "[1].eventList2[1].Condition") == "", "the story test on the event goes too"
 assert lua(lopros + "[2].FlagCondition") == "" and lua(lopros + "[2].isEventOnly") is False, "the door entry stays"
-assert lua(pot) == 1253 and lua("talkRows.SubEv_C02_SymbolEnemy_Encount.encountGroupId") == 9018
+assert lua(pot) == 1953 and lua("talkRows.SubEv_C02_SymbolEnemy_Encount.encountGroupId") == 9018
 ok, detail = L.execute("return G.SyncStoryBossTrigger(say)")
 assert "1 transitions" in detail, "found again by the fight row's name"
 # Round 134: once Dante was won, his teleporter did nothing. The fight's entry becomes the door's own
 LOPROS_DOOR_POINT = 7
-L.execute("sd.Progress.eventFlag[1254] = true")
+L.execute("sd.Progress.eventFlag[1954] = true")
 ok, detail = L.execute("return G.SyncStoryBossTrigger(say)")
 assert "won true" in detail and "1 transitions" in detail, detail
 assert lua(lopros + "[1].FlagCondition") == "" and lua(lopros + "[1].isEventOnly") is False
 assert lua(lopros + "[1].mapId") == 3080 and lua(lopros + "[1].pointId") == LOPROS_DOOR_POINT
-assert lua(lopros + "[1].eventList2[1].Condition") == "!{flag:1253}", "the fight never plays again"
+assert lua(lopros + "[1].eventList2[1].Condition") == "!{flag:1953}", "the fight never plays again"
 door = "storyActors.BP_MapTransitionTrigger_C[3]"
 assert lua(door + ".m_IsEventOnly") is False and lua(door + ".m_PointID") == LOPROS_DOOR_POINT
 ok, detail = L.execute("return G.SyncStoryBossTrigger(say)")
 assert "1 transitions" in detail, "still found, by the fight row's name"
-L.execute("sd.Progress.eventFlag[1254] = false")
+L.execute("sd.Progress.eventFlag[1954] = false")
 # Byblos's bookshelf shows only at story 5108: `show` shows it until the win
 L.execute("""storyActors.BP_MapGimmick_InteractEventTrigger_C = { { IsValid = function() return true end,
   HasAnyInternalFlags = function() return false end, HasAnyFlags = function() return false end,
@@ -723,12 +723,12 @@ mockMap = 3190""")
 ok, detail = L.execute("return G.SyncStoryBossTrigger(say)")
 shelf = "storyActors.BP_MapGimmick_InteractEventTrigger_C[1]"
 assert ok is True and "1 triggers" in detail and detail.endswith("; 1 zones turned on"), detail
-assert lua(shelf + ".VisibleCondition") == "!{flag:1256}" and lua(shelf + ".bHidden") is False and lua(shelf + ".col") is True
-assert lua(shelf + ".m_EventList[1].Condition") == "!{flag:1256}&!{flag:1441}"
-L.execute("sd.Progress.eventFlag[1257] = true")
+assert lua(shelf + ".VisibleCondition") == "!{flag:1956}" and lua(shelf + ".bHidden") is False and lua(shelf + ".col") is True
+assert lua(shelf + ".m_EventList[1].Condition") == "!{flag:1956}&!{flag:1441}"
+L.execute("sd.Progress.eventFlag[1957] = true")
 ok, detail = L.execute("return G.SyncStoryBossTrigger(say)")
 assert "(won true)" in detail and lua(shelf + ".bHidden") is True and lua(shelf + ".col") is False, "hidden once won"
-L.execute("sd.Progress.eventFlag[1257] = false")
+L.execute("sd.Progress.eventFlag[1957] = false")
 # Round 75: `size` is the zone's new scale. The zone is the actor's root, so the level's own scale
 # (the Forest Path's line across the path, 14.1 x 0.44 x 3) is replaced; 4 x 4 x 4 made it shorter.
 L.execute("""
@@ -746,7 +746,7 @@ mockMap = 3271""")
 ok, detail = L.execute("return G.SyncStoryBossTrigger(say)")
 forest = "storyActors.BP_MapGimmick_EventTrigger_C[2]"
 assert lua(forest + ".size.X") == 20 and lua(forest + ".size.Y") == 6, "the line, wider and deeper"
-assert lua(forest + ".m_EventList[1].Condition") == "!{flag:1251}&!{flag:1441}"
+assert lua(forest + ".m_EventList[1].Condition") == "!{flag:1951}&!{flag:1441}"
 assert "walk" not in detail, detail
 # Round 76: the game turned the zone off at the map's load (1), from the rows as they were then,
 # and the first pass did nothing. The zone is turned on, and only when it is off.
@@ -782,8 +782,8 @@ lift, upper = "storyActors.BP_MapGimmick_EventTrigger_C[4]", "storyActors.BP_Map
 shipyard_win = "talkRows.Gim_EV_Majipot_Delete_01"
 assert ok is True and "1 win (1 with the stand-in)" in detail, detail
 assert lua(pot) == 915 and lua(f"#{potItems}") == 0, "the shipyard pot's own row: its flag, no stand-in"
-assert lua(shipyard_win + ".OnFlagList[1]") == 1252 and lua(f"{shipyard_win}.ObtainItemList[1].ID") == POTION
-assert lua(lift + ".m_EventList[1].Condition") == "!{flag:1252}&!{flag:1441}"
+assert lua(shipyard_win + ".OnFlagList[1]") == 1952 and lua(f"{shipyard_win}.ObtainItemList[1].ID") == POTION
+assert lua(lift + ".m_EventList[1].Condition") == "!{flag:1952}&!{flag:1441}"
 assert lua(lift + ".m_EventList[1].EventId:ToString()") == "SubEv_C02_SymbolEnemy_Encount"
 # Round 154 (the user): the top floor's zone started the fight away from the sprite; it is the game's again
 assert lua(upper + ".m_EventList[1].Condition") == "x" and lua(upper + ".m_EventList[1].EventId:get():ToString()") == "C02_Moburizu_001_01"
@@ -809,11 +809,11 @@ adrastea, guardian = detail.split(" | ")
 guardian_zone, guardian_win = "storyActors.BP_MapGimmick_EventTrigger_C[6].m_EventList[1]", "talkRows.Gim_EV_Majipot_Delete_03"
 assert adrastea.startswith("map 3060 group 9016") and guardian.startswith("map 3060 group 9904"), detail
 assert "1 fight, 1 win (1 with the stand-in)" in guardian and "1 triggers" in guardian, guardian
-assert lua(guardian_zone + ".Condition") == "!{flag:1258}&!{flag:1441}"
+assert lua(guardian_zone + ".Condition") == "!{flag:1958}&!{flag:1441}"
 assert lua(guardian_zone + ".EventId:ToString()") == "C05_Library_EncountA", "his own fight row"
 assert lua("talkRows.C05_Library_EncountA.encountGroupId") == 9904 and lua("#talkRows.C05_Library_EncountA.OnFlagList") == 1
 assert lua("talkRows.C05_Library_EncountA.OnFlagList[1]") == 1441, "its shelf's flag gives way to the fought flag"
-assert lua(guardian_win + ".OnFlagList[1]") == 1258 and lua(shipyard_win + ".OnFlagList[1]") == 1252, "each win its own flag"
+assert lua(guardian_win + ".OnFlagList[1]") == 1958 and lua(shipyard_win + ".OnFlagList[1]") == 1952, "each win its own flag"
 assert lua(lift + ".m_EventList[1].EventId:ToString()") == "SubEv_C02_SymbolEnemy_Encount", "Adrastea's zones keep the shared row"
 L.execute("mockMap = 1000")
 L.execute("G.SyncStoryBossTrigger(say)")
@@ -843,28 +843,28 @@ ok, detail = L.execute("return G.SyncStoryBossTrigger(say)")
 behemoth_part = next(p for p in detail.split(" | ") if p.startswith("map 3280 group 9051"))
 assert "1 triggers" in behemoth_part, behemoth_part
 walkway = "storyActors.BP_MapTransitionTrigger_C[4]"
-assert lua(walkway + ".m_EventList2[1].Condition") == "!{flag:1260}&!{flag:1441}"
+assert lua(walkway + ".m_EventList2[1].Condition") == "!{flag:1960}&!{flag:1441}"
 assert lua(walkway + ".m_EventList2[1].EventId:ToString()") == "C05_Library_EncountB", "Lasswell's old fight row"
 assert lua(walkway + ".m_PointID") == BEHEMOTH_POINT, "the walkway still goes on"
 assert lua("talkRows.C05_Library_EncountB.encountGroupId") == 9051
-assert lua("talkRows.Gim_EV_Majipot_Delete_05.OnFlagList[1]") == 1260
+assert lua("talkRows.Gim_EV_Majipot_Delete_05.OnFlagList[1]") == 1960
 # Round 141 (the user): the support hits come from the story's guest, Alluvion, whom the fight row
 # puts in the party (Set 1) and the win row takes out (Reset 2), as C08_807_01 and C08_811_01 do
 ALLUVION_GUEST, GUEST_SET, GUEST_RESET, GUEST_NONE = 1014, 1, 2, 0
 assert lua("talkRows.C05_Library_EncountB.GuestUnitSettings.Type") == GUEST_SET
 assert lua("talkRows.C05_Library_EncountB.GuestUnitSettings.UnitId") == ALLUVION_GUEST
 assert lua("talkRows.Gim_EV_Majipot_Delete_05.GuestUnitSettings.Type") == GUEST_RESET
-L.execute("sd.Progress.eventFlag[1261] = true")
+L.execute("sd.Progress.eventFlag[1961] = true")
 ok, detail = L.execute("return G.SyncStoryBossTrigger(say)")
 behemoth_part = next(p for p in detail.split(" | ") if p.startswith("map 3280 group 9051"))
 assert "won true" in behemoth_part and "1 triggers" in behemoth_part, behemoth_part
-assert lua(walkway + ".m_EventList2[1].Condition") == "!{flag:1260}&!{flag:1441}", "flag 1260 on: the fight never plays again"
+assert lua(walkway + ".m_EventList2[1].Condition") == "!{flag:1960}&!{flag:1441}", "flag 1960 on: the fight never plays again"
 assert lua(walkway + ".m_PointID") == BEHEMOTH_POINT and lua(walkway + ".m_IsEventOnly") is False, "a walkway again"
-L.execute("sd.Progress.eventFlag[1261] = false; storyActors.BP_MapTransitionTrigger_C[4] = nil")
+L.execute("sd.Progress.eventFlag[1961] = false; storyActors.BP_MapTransitionTrigger_C[4] = nil")
 # Round 156 (the user): Evan (9028) is dropped; Lazarov (9029) stands alone on the castle balcony
 # (map 5100) with battle sprite 415 at (1384, 0, 102) and starts via CPP_BFL_TalkEvent:PlayEvent
 # when the player walks within 250 units.
-LAZAROV, LAZAROV_FLAG = 9029, 1263
+LAZAROV, LAZAROV_FLAG = 9029, 1963
 assert lua("#G.STORY_BOSSES_ON[3160]") == 1 and lua("G.STORY_BOSSES_ON[3160][1].group") == 9027
 assert lua("#G.STORY_BOSSES_ON[5100]") == 1 and lua("G.STORY_BOSSES_ON[5100][1].group") == LAZAROV
 assert lua("G.STORY_BOSSES_ON[5100][1].kind") == "spot" and lua("G.STORY_BOSSES_ON[5100][1].sprite.battle") == 415
@@ -938,13 +938,13 @@ fast(FIELD_UP_TICKS - 1)
 assert lua("#playEvents") == 2 and lua("G.BOSS_SPRITE.ready") is False, "the field is not up long enough yet"
 fast()
 assert lua("#playEvents") == 3, "back on the field a while: fires"
-# Won (flag 1263 on): never fires even when armed and in range
+# Won (flag 1963 on): never fires even when armed and in range
 L.execute("mockPos = { X = 900, Y = 0, Z = 102 }")
 fast()
-L.execute("sd.Progress.eventFlag[1264] = true; mockPos = { X = 1384, Y = 0, Z = 102 }")
+L.execute("sd.Progress.eventFlag[1964] = true; mockPos = { X = 1384, Y = 0, Z = 102 }")
 fast()
 assert lua("#playEvents") == 3 and lua("G.BOSS_SPRITE.spotArmed[9029]") is None
-L.execute("""sd.Progress.eventFlag[1264] = false; storyActors.PlayerController = nil
+L.execute("""sd.Progress.eventFlag[1964] = false; storyActors.PlayerController = nil
 libs["/Script/mucha.Default__CPP_BFL_TalkEvent"] = nil
 G.OnField, G.BossSpriteTick = prevOnFieldSpot, prevSpriteTickSpot
 G.BOSS_SPRITE.ready, G.BOSS_SPRITE.fieldTicks, G.BOSS_SPRITE.synced = false, 0, nil
@@ -973,8 +973,8 @@ assert lua("G.SyncBossStages(false)") == 1, "no seed's save: the game's own"
 assert lua("stageRows[1].isLoadLevelInstance") is False
 assert lua("G.BossStages({})") == 0, "nothing to put back"
 # Round 158 (the user): Archwitch Fina (9037) on the Battlefield in Fina's Psyche (10042), a spot
-# fight at the user's mark with battle sprite 416. Her win turns flag 1264 on.
-ARCHWITCH, ARCHWITCH_FLAG = 9037, 1264
+# fight at the user's mark with battle sprite 416. Her win turns flag 1964 on.
+ARCHWITCH, ARCHWITCH_FLAG = 9037, 1964
 assert lua("G.STORY_BOSSES_ON[10042][1].kind") == "spot" and lua("G.STORY_BOSSES_ON[10042][1].sprite.battle") == 416
 assert lua("G.STORY_BOSSES_ON[10042][1].at.X") == 16981 and lua("G.STORY_BOSSES_ON[10042][1].radius") == 250
 L.execute("mockMap = 10042")
@@ -986,6 +986,30 @@ L.execute("mockMap = 1000")   # the world map: no story boss (3060 has Adrastea 
 ok, detail = L.execute("return G.SyncStoryBossTrigger(say)")
 assert ok is None and lua(pot) == 915, "off a story boss map, magic pot win row restores flag 915"
 assert lua("talkRows.Gim_EV_Majipot_Delete_05.GuestUnitSettings.Type") == GUEST_NONE, "the pot's row resets no guest"
+# Round 217: the game turns on flag 1250 + N as achievement N unlocks, from its own code, so no flag
+# of ours is in that block. The Arena's first two ranks (13 and 14) had marked Lazarov and Archwitch Fina.
+ACHIEVEMENT_FLAGS = range(1250, 1290)
+ARENA_RANK_1, ARENA_RANK_2, ENDING = 1263, 1264, 1258
+ALLUVION_OLD, ALLUVION_FLAG, GUARDIAN_FLAG = 1254, 1954, 1958
+boss_flags = [f for f in L.eval("(function() local t = {} for _, b in ipairs(G.BOSSES) do t[#t + 1] = b.flag or 0 end return t end)()").values()]
+assert not set(boss_flags) & set(ACHIEVEMENT_FLAGS), sorted(set(boss_flags) & set(ACHIEVEMENT_FLAGS))
+assert lua("G.BOSS_FLAG_MOVE.done") not in boss_flags
+story_flags = dict(L.eval("(function() local t = {} for _, list in pairs(G.STORY_BOSSES_ON) do for _, b in ipairs(list) do t[b.group] = b.flag end end return t end)()"))
+assert story_flags.items() <= {int(r[0]): int(r[1] or 0) for r in _bosses}.items(), "a boss has one win flag"
+flag_on = lambda i: lua(f"sd.Progress.eventFlag[{i + 1}]") is True
+set_flag = lambda i, on: L.execute(f"sd.Progress.eventFlag[{i + 1}] = {'true' if on else 'false'}")
+for flag in (ALLUVION_OLD, ARENA_RANK_1, ARENA_RANK_2, ENDING):
+    set_flag(flag, True)
+moved = lua("G.MoveBossFlags()")
+assert moved == "boss flags: moved 1254; on but not trusted 1258 1263 1264", moved
+assert flag_on(ALLUVION_FLAG), "a real win stays won"
+assert not any(flag_on(f) for f in (LAZAROV_FLAG, ARCHWITCH_FLAG, GUARDIAN_FLAG)), "a false win does not"
+# Once a save: an achievement unlocked later moves nothing
+set_flag(1255, True)
+assert lua("G.MoveBossFlags()") is None and not flag_on(1955)
+for flag in (ALLUVION_OLD, ARENA_RANK_1, ARENA_RANK_2, ENDING, 1255, ALLUVION_FLAG, lua("G.BOSS_FLAG_MOVE.done")):
+    set_flag(flag, False)
+print("boss flags: ok")
 # Round 134, part fifteen: a fight row turns the fought flag on; it is cleared only when on
 L.execute("sd.Progress.eventFlag[1442] = true")
 assert L.execute("return G.ClearStoryBossFought()") is True and lua("sd.Progress.eventFlag[1442]") is False

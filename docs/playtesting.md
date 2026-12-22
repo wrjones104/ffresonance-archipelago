@@ -2,17 +2,29 @@
 
 Only open items that still need to be tested in game live here. Once tested, record the results in [docs/playtesting_archive.md](playtesting_archive.md) and remove completed items from this file. Automated suite tests are documented in [tests/README.md](../tests/README.md).
 
-Current builds: mod and world `1.1.5` (mod build `21b49d32`, apworld build `f1ee6044`), on the game as updated on 2026-12-10. The last release is v1.1.4 (tester pre-release, tag `1.1.4`, from 89ca35d, 2026-12-18: mod build `d2b7c333`, apworld build `67e92685`).
+Current builds: mod and world `1.1.5` (mod build `1513238c`, apworld build `f1ee6044`), on the game as updated on 2026-12-10. The last release is v1.1.4 (tester pre-release, tag `1.1.4`, from 89ca35d, 2026-12-18: mod build `d2b7c333`, apworld build `67e92685`).
 
 Install: copy `Scripts`, `Assets` and the apworld from `dist`. Send the `[FFRAP]` lines of `UE4SS.log`. If the game crashes, send `Mods/FFRArchipelago/ap_trace.txt`, the crash folder, and the log before starting the game again.
 
 ## Open
 
+### Round 217: Lazarov and Archwitch Fina are back
+
+The Arena's first two ranks marked Lazarov and Archwitch Fina beaten, and the ending marked Guardian. Copy `Scripts` only. The first checks need a save from before this build, such as the one with no Lazarov.
+
+- [ ] The log shows mod `1.1.5` (build `1513238c`).
+- [ ] Load the save. The log has one line `boss flags: moved ...; on but not trusted ...`. Send it. With both Arena ranks cleared, the second list has 1263 and 1264.
+- [ ] Zoldaad Castle's balcony: Lazarov stands there and the fight starts. After the win he is gone and stays gone.
+- [ ] Fina's Psyche, the Battlefield: Archwitch Fina is there too.
+- [ ] Bosses you beat before (Alluvion, the Emperor, Dante, Behemoth) stay beaten.
+- [ ] Save, quit and load again. The `boss flags:` line does not come back.
+- [ ] On a seed where the Arena is not started: clear its first rank. No `check boss:9029` line comes.
+
 ### Round 216: a scaling level cap, 25 fragments, and more in the log
 
 Copy `Scripts` and the apworld. The level cap and the log lines work on an existing seed. The fragments check needs a new seed.
 
-- [ ] The log shows mod `1.1.5` (build `21b49d32`) and the client apworld build `f1ee6044`.
+- [ ] The client's log shows apworld build `f1ee6044`.
 - [ ] Archipelago, Settings tab: **AP: Scaling level cap** is there, from 25 to 99, and starts at 99. It stays there with **AP: Custom scaling** on and off.
 - [ ] Set it well under your party's level and go back to the field. The `scale:` line names the cap and says `held since party level N`, and no enemy or boss is over the cap. The Seed tab names the cap too.
 - [ ] Raise it again. The next `scale:` line has the higher levels.
@@ -22,7 +34,6 @@ Copy `Scripts` and the apworld. The level cap and the log lines work on an exist
 - [ ] Beat any boss. Its `check boss:` line says the map, `a battle just won` or how long ago the last one was, and `boss rows for map N`.
 - [ ] Any `extras: failed at` line is a bug. Send the log.
 - [ ] A new seed with no `final_boss_fragments` in its yaml: the Seed tab asks for 25 fragments.
-- [ ] Zoldaad Castle's balcony, before Lazarov is beaten: he stands there and the fight starts. If he is missing, send that session's log and the log of the session where the server says "Zoldaad Castle: Lazarov" was sent.
 
 ### Round 215: learned passives in the Skills list, and shop prices up to 3,000
 

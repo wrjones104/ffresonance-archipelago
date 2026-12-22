@@ -198,6 +198,7 @@ end
 function G.BeginRun() end
 function G.EndRun() end
 function G.GetFlag(i) return false end
+function G.MoveBossFlags() return nil end
 -- the Archipelago page is on by default; its own section below replaces this
 G.APMENU = { Ensure = function() end, Page = function() return nil, "not open" end, Unstick = function() end,
              Unlist = function() return false end }
@@ -2771,7 +2772,7 @@ L.execute("""G.radarFlags = {}
 function G.GetFlag(i) return G.radarFlags[i] == true end
 function G.SetFlag(i, on) G.radarFlags[i] = on; return "ok", "" end""")
 # Round 122: ffrap_flag clears the flag the shipyard's Magic Pot set for Adrastea
-ADRASTEA_FLAG = 1252
+ADRASTEA_FLAG = 1952
 L.execute(f'commands["ffrap_flag"]("ffrap_flag", {{"{ADRASTEA_FLAG}", "on"}})')
 assert L.eval(f"G.radarFlags[{ADRASTEA_FLAG}]") is True
 L.execute(f'commands["ffrap_flag"]("ffrap_flag", {{"{ADRASTEA_FLAG}", "off"}})')
@@ -4903,19 +4904,21 @@ print("skill list: ok")
 
 # Round 216 (a tester's Lazarov was marked won with no fight): a boss's check says where the player
 # was and when the last battle was won, and an error in the extras pass is logged, once.
-LAZAROV, LAZAROV_FLAG, BALCONY = 9029, 1263, 5100
+LAZAROV, LAZAROV_FLAG, BALCONY = 9029, 1963, 5100
 inbox("seed\tS216:0:1\ncfg\topenworld\t1\ncfg\tbosses\t1\n", "w")
 L, G = boot5("SD_BOSSLOG", "0", {})
 L.globals().G = G
 L.execute(SCALE_STUB)
 L.execute(CAPTURE)
 L.execute("wonFlags = {}; function G.GetFlag(f) return wonFlags[f] == true end; function G.HeldCount() return 1 end")
-L.execute(f"G.BOSSES = {{ {{ group = {LAZAROV}, flag = {LAZAROV_FLAG} }}, {{ group = 9027, flag = 1255 }} }}")
+L.execute(f"G.BOSSES = {{ {{ group = {LAZAROV}, flag = {LAZAROV_FLAG} }}, {{ group = 9027, flag = 1955 }} }}")
 G.story, G.chests, G.map = 8000, L.table(), BALCONY
 tick(30)
 boss_lines = lambda group: [l for l in L.eval("logged").values() if f"check boss:{group}" in l]
-L.execute(f"wonFlags[{LAZAROV_FLAG}] = true")
+L.execute(f"function G.MoveBossFlags() if wonFlags[{LAZAROV_FLAG}] then return nil end wonFlags[{LAZAROV_FLAG}] = true; return 'boss flags: moved 1263' end")
 tick(10)
+# Round 217: the save's boss flags are moved before the bosses are read
+assert [l for l in L.eval("logged").values() if "boss flags:" in l and "moved 1263" in l], "the move is logged"
 assert len(boss_lines(LAZAROV)) == 1 and f"(map {BALCONY}, no battle won since the game started, boss rows for map nil)" \
     in boss_lines(LAZAROV)[0], boss_lines(LAZAROV)
 # The last win counts with scaling off too
@@ -4927,7 +4930,7 @@ tick(4)
 G.wins = G.wins + 1
 G.onField = True
 tick(1)
-L.execute("wonFlags[1255] = true")
+L.execute("wonFlags[1955] = true")
 tick(10)
 assert len(boss_lines(9027)) == 1 and re.search(rf"last battle won \d+ s ago on map {BALCONY}", boss_lines(9027)[0]), boss_lines(9027)
 extras_lines = lambda: [l for l in L.eval("logged").values() if "extras: failed at" in l]

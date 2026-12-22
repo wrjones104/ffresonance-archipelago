@@ -174,16 +174,16 @@ Every battle group with a Boss-category unit (155), walked back from its fight r
 | 9039 | Lux | 3230 Rugged Mountain Path | zone `m_EventList`, story 6080 | yes, flag 1247 |
 | 9040 | Elfdrit | 3240 Gronoa Shrine | native zone `m_EventList`, story 6110 | yes, flag 1248 |
 | 9044 | Gelidus | 3250 Sanctissimus Shrine | automatic door `m_EventList2`, story 6160 | yes, flag 1249 |
-| 9046 | Ignis | 3260 Mt. Reizan | zone `m_EventList`, story 7030 | yes, flag 1250 |
-| 9048 | Tellus | 3271 Forest Path (round 76; the Wandering Lands' zone, 3270, is left to the story) | zone `m_EventList`, story 7050 | yes, flag 1251 |
-| 9051 | Behemoth | 3280 Crystal Tower | automatic door `m_EventList2`, story 8020 | yes, flag 1252 |
+| 9046 | Ignis | 3260 Mt. Reizan | zone `m_EventList`, story 7030 | yes, flag 1950 |
+| 9048 | Tellus | 3271 Forest Path (round 76; the Wandering Lands' zone, 3270, is left to the story) | zone `m_EventList`, story 7050 | yes, flag 1951 |
+| 9051 | Behemoth | 3280 Crystal Tower | automatic door `m_EventList2`, story 8020 | yes, flag 1960 |
 | 9001 | Umbra | 3020 | door, story 1110 | no: a scripted loss (win and loss run the same row) |
 | 9024, 9025 | Ignis | 3130 | native zone, story 4140 | no: 9024 is a scripted loss, and 9025 follows it |
-| 9016 | Adrastea | 3060 | after battle 9905, in a chain with flags 210 and 211 | round 121: the zone before the third lift (`C02_Moburizu_001_01`, `Dng_04Dir_41_01_EV`), flag 1252 |
+| 9016 | Adrastea | 3060 | after battle 9905, in a chain with flags 210 and 211 | round 121: the zone before the third lift (`C02_Moburizu_001_01`, `Dng_04Dir_41_01_EV`), flag 1952 |
 | 9021, 9023, 9028, 9029, 9045 | Leviathan, Ignis, Evan, Lazarov, Aether | | no actor found: they run inside longer story scenes | not yet |
 | 9027 | Emperor of Zoldaad | 3160 | door with no condition | not yet: to look at |
 | 9035 | Byblos | 3190 Arcane Library | a bookshelf (`InteractEventTrigger`), story 5108, hidden otherwise | not yet: the shelf is hidden |
-| 9037 | Archwitch Fina | 10041, 10042 | native zone, story 5270 | round 158 (the user): a spot fight on the Battlefield (10042) at (16981, 1662, 302), battle sprite 416, flag 1264 |
+| 9037 | Archwitch Fina | 10041, 10042 | native zone, story 5270 | round 158 (the user): a spot fight on the Battlefield (10042) at (16981, 1662, 302), battle sprite 416, flag 1964 |
 | 9042, 9043 | Lasswell | 3250 | door, story 6140 | not yet: a party member's duel |
 | 9047 | Alluvion | 3260 | runs after a door into map 2180 | not yet: shares map 3260 with Ignis |
 | 9049 | Umbra | 3272 Wandering Lands | after a door, which itself tests `{progress:0}<7090` | not yet: the door is off at 8000 |
@@ -263,7 +263,13 @@ So only Ignis has a ready host on his own map. The others need a host chosen wit
 
 **Round 157:** the boss sprites and Lazarov's spot run on main.lua's fast tick (0.1 s), from 0.5 s after the field is up, once the boss sync has written the map's rows. `SetActorHiddenInGame` did not hide a sprite behind its battle (Lazarov, Wave Lopros), so the sprites are destroyed while the field is away and spawned again on return.
 
-**Round 216 (a tester, v1.1.4 world with a mod build that is not v1.1.4's):** Lazarov was not on the balcony, and the tracker had him beaten with no fight. The two go together: the tracker lights a boss only from a sent check, the mod sends his only when flag 1263 is on, and his sprite and spot are left out once it is on. The game's data holds nothing that sets or tests flag 1263. The mod writes it only through the shared win row, and only while the sync runs on map 5100. The log sent starts after the flag was set, so the cause is not found. Each `check boss:` line now says where the player was, when and where the last battle was won, and which map's boss the shared rows were last written for. No live object holds the last battle's group (every class in the usmap was searched), so the line cannot name it.
+**Round 216 (a tester, v1.1.4 world with a mod build that is not v1.1.4's):** Lazarov was not on the balcony, and the tracker had him beaten with no fight. The two go together: the tracker lights a boss only from a sent check, the mod sends his only when flag 1263 is on, and his sprite and spot are left out once it is on. The game's data holds nothing that sets or tests flag 1263. The mod writes it only through the shared win row, and only while the sync runs on map 5100. The log sent starts after the flag was set, so it did not show the cause. Round 217 found it. Each `check boss:` line now says where the player was, when and where the last battle was won, and which map's boss the shared rows were last written for. No live object holds the last battle's group (every class in the usmap was searched), so the line cannot name it.
+
+**Round 217 (the user's save had no Lazarov either): the game's achievements turned our win flags on.** Flags in this file's older notes from 1250 to 1264 are 700 higher now (1263 is 1963).
+- The user's `ap_out.txt` has `boss:9029` (Lazarov) right after the Arena's first rank and `boss:9037` (Archwitch Fina) right after the second, with the player in the Colosseum (2016) all along. `boss:9904` (Guardian) came right after the final battle was won.
+- The rows that give the rank rewards, `Arena_RankClear_01` and `_02`, unlock `Achievement0013` and `Achievement0014`. The ending's looks to be `Achievement0008` (by its name, "Aspiration's End"). So the game's own code turns on flag 1250 + N when achievement N unlocks. `EAchievementId` goes from 0 to 39, so 1250 to 1289 are the game's. No table, map or Blueprint in the dump has these flags. The three matches are the evidence, as the code itself was not read.
+- Fourteen story bosses had flags in that block. Lazarov, Archwitch Fina and Guardian were hit in play. Ignis in the Weapons Factory (1261, "Kweh!", `Tutorial_Chocobo`) and Leviathan (1262, "Airship Enterprise", `Tutorial_AirShip`) could have been.
+- **Built:** they have flags 1950 to 1964 now, far from every flag the game's data uses (the last is 1527). A save from before moves its wins once (`G.MoveBossFlags`; flag 1965 marks it): Ignis on Mt. Reizan, Tellus in the Forest Path, Adrastea, Wave Lopros, Alluvion, the Emperor, Byblos, Dante and Behemoth stay beaten. Guardian, Ignis in the Weapons Factory, Leviathan, Lazarov and Archwitch Fina come back even if they were beaten, as their old flags cannot be trusted. Their checks are not sent twice.
 
 **Round 135 survey: fights seen by a flag or a counter.** These need no trigger rewrite, as their own chains run at story 8000. Like the Arena (built in round 135), each can be a boss location checked by what its win writes, with logic for its chain's places:
 - The espers: Ramuh (flag 92), Titan (96), Ifrit (94), Shiva (95), Bahamut (98), and Odin's Shadow by counter 17 at 30 (his win sets no flag). Their first steps are the rumour NPCs in the table below.

@@ -1341,6 +1341,8 @@ local function scanBosses()
         end
     end
     if not (seedCfg.bosses and sessionSave()) then return end
+    local movedFlags = game.MoveBossFlags()
+    if movedFlags then log(movedFlags) end
     -- Round 97 (the user): every boss also gives a Crystal Fragment, a location of its own sent
     -- with the fight's (and on its own for a fight won before this build).
     for _, b in ipairs(game.BOSSES) do

@@ -439,6 +439,8 @@ Along the same lines, I would also want an option for players to start with all 
 
 **Built in round 146 (mod build e76bd4e0):** on a seed's save the asset's values are out of reach (`G.CharaTrophyHold`), and the counters are logged once a save. Round 154 (mod build e66d34aa) throttled the `DA_TrophyCharaQuestComplete` log spam, and took "Conscience Renewed" off the test list because the user's Steam account already has it.
 
+**Found in round 217:** the save itself says which achievements the game unlocked on it: flag 1250 + N is achievement N (`EAchievementId`, 0 to 39), so `ffrap_flag <1250 + N>` reads one. Our story bosses had flags in that block, and the Arena's ranks and the ending marked three of them beaten ([bosses.md](docs/bosses.md)). They moved to 1950 to 1964.
+
 **To find out:** whether other achievements come free in a seed (the chapter clears from skipping the story, "Those Who Defy Fate" from party members as items, the espers as items), and the logged counters from an account that does not have "Conscience Renewed" yet.
 
 ## 62. The jump rope minigame as locations

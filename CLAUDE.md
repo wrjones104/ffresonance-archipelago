@@ -109,6 +109,7 @@ An Archipelago implementation for Final Fantasy Resonance (UE 5.6, game module `
 **Save and story facts:**
 - The story counter is `Progress.Progress[1]` in Lua (element 0).
 - `eventFlag` is 0-based in snapshots and 1-based in Lua (flag i is element i + 1).
+- **A flag that no dumped table, map or Blueprint uses can still be the game's.** Its code turns on flag 1250 + N when achievement N unlocks (0 to 39). Story bosses had win flags there, so the Arena's ranks marked Lazarov and Archwitch Fina beaten and the ending marked Guardian (round 217). Keep new flags out of 1250 to 1289; the bosses use 1240 to 1249 and 1950 to 1965. When a check goes out with no cause, read `ap_out.txt`: the lines around it, with `where`, say what the player was doing.
 - Features are switched on by event flags in `EnableFlagIdData` fields of the UI's data assets: 14 Equipment, 16 World Map, 18 Recovery, 19 Party, 24 Visions, 26 main menu, 34 fast travel. A new start that skips the story must set them (round 39).
 - More story flags an open start needs: 25 staggering, 28 Fina's summoning, 1160-1199 and 1217-1229 each tutorial's "seen" (round 45).
 - A battle's MRP is `ap` in `DT_BattleGroup`, not a field on the enemy (round 47).

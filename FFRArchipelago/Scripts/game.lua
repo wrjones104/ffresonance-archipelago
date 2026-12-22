@@ -3624,22 +3624,22 @@ G.BOSSES = {
     -- Story bosses added below via G.STORY_BOSSES
     { group = 9013, flag = 1243 }, { group = 9017, flag = 1244 }, { group = 9031, flag = 1245 },
     { group = 9038, flag = 1246 }, { group = 9039, flag = 1247 }, { group = 9040, flag = 1248 },
-    { group = 9044, flag = 1249 }, { group = 9046, flag = 1250 }, { group = 9048, flag = 1251 },
-    { group = 9016, flag = 1252 },   -- Adrastea (round 121)
+    { group = 9044, flag = 1249 }, { group = 9046, flag = 1950 }, { group = 9048, flag = 1951 },
+    { group = 9016, flag = 1952 },   -- Adrastea (round 121)
     -- Round 134 (v0.34.0 Stage B, docs/bosses.md section 4b)
-    { group = 9018, flag = 1253 }, { group = 9061, flag = 1254 }, { group = 9027, flag = 1255 },
-    { group = 9035, flag = 1256 }, { group = 9050, flag = 1257 },
+    { group = 9018, flag = 1953 }, { group = 9061, flag = 1954 }, { group = 9027, flag = 1955 },
+    { group = 9035, flag = 1956 }, { group = 9050, flag = 1957 },
     -- Round 134, Stage B.2a: bosses on a map with another boss
-    { group = 9904, flag = 1258 },
-    -- Round 137: Behemoth (flag 1260). Lasswell's duel (9042, flag 1259) is out again: his pawn
+    { group = 9904, flag = 1958 },
+    -- Round 137: Behemoth. Lasswell's duel (9042) is out again: his pawn
     -- stood where the scene moved on to the next room before it was reached (the user).
-    { group = 9051, flag = 1260 },
+    { group = 9051, flag = 1960 },
     -- Round 152: Ignis in the Weapons Factory; round 154: his second fight, the one he can lose.
-    { group = 9025, flag = 1261 },
+    { group = 9025, flag = 1961 },
     -- Round 153: Leviathan in Lake Dorr, and Lazarov in Zoldaad Castle; round 156: Evan dropped.
-    { group = 9021, flag = 1262 }, { group = 9029, flag = 1263 },
+    { group = 9021, flag = 1962 }, { group = 9029, flag = 1963 },
     -- Round 158: Archwitch Fina on the Battlefield in Fina's Psyche.
-    { group = 9037, flag = 1264 },
+    { group = 9037, flag = 1964 },
     -- Round 135: bosses behind an option, sent when the seed's `cfg <option>` is at least `need`,
     -- and left to their own scaling. A boss whose win sets no flag is won once its counter
     -- (`progress`) reaches `value` (round 136). The Arena's ranks, each by its first clear's flag and keyed
@@ -3662,6 +3662,33 @@ G.BOSSES = {
     -- Round 153: Bahamut, whose chain the airship's cabin starts once flags 91 to 97 are on.
     { group = 9914, flag = 98, option = "espers", need = 1 },
 }
+-- Round 217: the game's own code turns on event flag 1250 + N when achievement N (EAchievementId, 0
+-- to 39) is unlocked, and no data shows it. Until then the bosses here had flags 1250 to 1264, so the
+-- Arena's first two ranks marked Lazarov and Archwitch Fina beaten, and the ending marked Guardian.
+-- A save from before gets its wins under the new flags once (`done` marks it). `kept` holds the old
+-- flags a seed's play cannot turn on through an achievement; the others may be false, so those
+-- bosses can be fought again.
+G.BOSS_FLAG_MOVE = { by = 700, done = 1965, kept = { 1250, 1251, 1252, 1253, 1254, 1255, 1256, 1257, 1260 },
+    dropped = { 1258, 1261, 1262, 1263, 1264 } }
+-- Returns a line for the log when it moved the flags, or nil.
+function G.MoveBossFlags()
+    local M = G.BOSS_FLAG_MOVE
+    if G.GetFlag(M.done) ~= false then return nil end
+    local moved, dropped = {}, {}
+    for _, old in ipairs(M.kept) do
+        if G.GetFlag(old) == true then
+            local code, detail = G.SetFlag(old + M.by, true)
+            if code ~= "ok" then return "boss flags: not moved yet: " .. detail end
+            moved[#moved + 1] = old
+        end
+    end
+    for _, old in ipairs(M.dropped) do
+        if G.GetFlag(old) == true then dropped[#dropped + 1] = old end
+    end
+    G.SetFlag(M.done, true)
+    return string.format("boss flags: moved %s; on but not trusted %s", #moved > 0 and table.concat(moved, " ") or "none",
+        #dropped > 0 and table.concat(dropped, " ") or "none")
+end
 -- Win rows whose own reward is the location's item now: the 15 cave masters' Magicite, and
 -- Sephiroth's vision.
 local BOSS_ROWS_NO_REWARD = {
@@ -3690,7 +3717,8 @@ local STORY_BOSS_FIGHT, STORY_BOSS_WIN, POT_FLAGS = "SubEv_C02_SymbolEnemy_Encou
     { Gim_EV_Majipot_Delete_02 = 915, Gim_EV_Majipot_Delete_01 = 914, Gim_EV_Majipot_Delete_03 = 916,
       Gim_EV_Majipot_Delete_05 = 918 }
 -- Kind "list" patches only the matching event list entry (`field`) on actors of `class`, leaving
--- doors functional once defeated. Flags 1240-1260 are unused by vanilla.
+-- doors functional once defeated. No game row uses the flags 1240 to 1249 and 1950 to 1965
+-- (G.BOSS_FLAG_MOVE says why the bosses skip 1250 to 1289).
 G.STORY_BOSSES = {
     [3000] = { group = 9004, flag = 1240, event = "C01_008_02", unit = 10003, kind = "trigger" },
     [3040] = { group = 9012, flag = 1241, event = "C01_030_01", point = 5000, kind = "transition",
@@ -3706,12 +3734,11 @@ G.STORY_BOSSES = {
     -- the cart escape (map 5041) and this fight, which ends in Dwarven Forge. At 8000 the map loads
     -- Dng_04Dir_41_02_GD, which has no story zones, but the event level Dng_04Dir_41_01_EV streams
     -- apart from it and holds the zone before the lift (C02_Moburizu_001_01, at 415, 13085, 1632).
-    -- Flag 1252 was Behemoth's (round 72, taken out) and is used by nothing in the game.
     -- Round 122: that zone is on the top floor, while the lift (75, in a pit at -400, 14400) is
     -- reached on the ground floor, behind a blocking box at Y 14020. So the ground floor's zone 47
     -- (C02_Moburizu_006_01, enemies from the lift) is moved in front of the box (`move`), and both
     -- zones start the fight. The shipyard has its own Magic Pot, whose win row is STORY_BOSS_WIN:
-    -- beating the pot set flag 1252 and sent Adrastea's check. `win` gives this fight Siren's
+    -- beating the pot set her flag and sent her check. `win` gives this fight Siren's
     -- Tower pot's row instead, as no pot of that row is on this map.
     -- Round 134 (Stage B.2a): Guardian too, on the ground floor (zone 50). A second boss on a map
     -- has a fight row and a win row of its own: here an Arcane Library shelf's fight row, whose
@@ -3720,12 +3747,12 @@ G.STORY_BOSSES = {
     -- from his sprite on the ground floor. Only the ground floor's zone 47 starts it now.
     -- Epimetheus (9905) is left out: his zone, 47, is the one moved for Adrastea, whom he leads to.
     [3060] = {
-        { group = 9016, flag = 1252, event = "C02_Moburizu_006_01", kind = "list",
+        { group = 9016, flag = 1952, event = "C02_Moburizu_006_01", kind = "list",
           class = "BP_MapGimmick_EventTrigger_C", field = "m_EventList", win = "Gim_EV_Majipot_Delete_01",
           move = { uid = 47, at = { X = -400, Y = 13780, Z = 40 }, size = { X = 8, Y = 8, Z = 4 } },
           -- The moved zone's walk still led to the story's spot, back towards the entrance (round 134).
           nowalk = true, sprite = { battle = 407, anim = "idle" } },
-        { group = 9904, flag = 1258, event = "C02_Moburizu_008_01", kind = "list", class = "BP_MapGimmick_EventTrigger_C",
+        { group = 9904, flag = 1958, event = "C02_Moburizu_008_01", kind = "list", class = "BP_MapGimmick_EventTrigger_C",
           field = "m_EventList", fight = "C05_Library_EncountA", win = "Gim_EV_Majipot_Delete_03",
           sprite = { battle = 406, anim = "idle" } },
     },
@@ -3751,7 +3778,7 @@ G.STORY_BOSSES = {
                sprite = { battle = 420, anim = "idle" } },
     -- Ignis, Mt. Reizan. His spot is up a slope, and at the old reach of 3000 his sprite came only
     -- as the fight started (round 137).
-    [3260] = { group = 9046, flag = 1250, event = "C07_707_01", kind = "list", class = "BP_MapGimmick_EventTrigger_C", field = "m_EventList",
+    [3260] = { group = 9046, flag = 1950, event = "C07_707_01", kind = "list", class = "BP_MapGimmick_EventTrigger_C", field = "m_EventList",
                sprite = { battle = 413, anim = "idle" } },
     -- Round 152 (the user: the Weapons Factory needs a boss): Ignis's first fight (9023, unit 2010)
     -- on zone uid 28, the corridor before the east door, whose own row (C04_421_01, story 4140)
@@ -3761,34 +3788,34 @@ G.STORY_BOSSES = {
     -- Round 154 (the user): 9023 is the fight with the flame barrier, which ends by script after two
     -- rounds. His second fight, 9025 (unit 413, halves fire, weak to water; row C04_422_04, which adds
     -- no guest or party), is the one won by play.
-    [3130] = { group = 9025, flag = 1261, event = "C04_421_01", kind = "list", class = "CPP_MapGimmick_EventTrigger", field = "m_EventList",
+    [3130] = { group = 9025, flag = 1961, event = "C04_421_01", kind = "list", class = "CPP_MapGimmick_EventTrigger", field = "m_EventList",
                sprite = { battle = 413, anim = "idle" } },
     -- Tellus, Forest Path (3271, at -1215, 40122, a line across the path, 14.1 x 0.44 x 3). The
     -- story fights him in the Wandering Lands (3270) too; that zone is left to the story, so the
     -- one fight is where its location says (round 76).
-    [3271] = { group = 9048, flag = 1251, event = "C07_713_01", kind = "list", class = "BP_MapGimmick_EventTrigger_C", field = "m_EventList", size = { X = 20, Y = 6, Z = 4 },
+    [3271] = { group = 9048, flag = 1951, event = "C07_713_01", kind = "list", class = "BP_MapGimmick_EventTrigger_C", field = "m_EventList", size = { X = 20, Y = 6, Z = 4 },
                sprite = { battle = 421, anim = "idle" } },
     -- Round 134 (Stage B, bosses.md section 4b). Kind "data": a door whose entry in
     -- mTransitionDataList runs the boss's row from its eventList2 while a story value holds. That
     -- entry's condition becomes the fight's, so once won the door takes its next entry, a door.
     -- Wave Lopros, the Cave of Waters' back chamber (the user's scratchpad)
     -- Its sprite is the Lesser Lopros field row: the same monster198, with the field material.
-    [3080] = { group = 9018, flag = 1253, event = "C03_307_01", kind = "data", sprite = { battle = 2013, anim = "idle",
+    [3080] = { group = 9018, flag = 1953, event = "C03_307_01", kind = "data", sprite = { battle = 2013, anim = "idle",
                load = { "/Game/Chara/monster/monster199/monster199_tex.monster199_tex" } } },
     -- Alluvion, Water Shrine
-    [3110] = { group = 9061, flag = 1254, event = "C03_326_01", kind = "data", sprite = { battle = 411, anim = "idle" } },
+    [3110] = { group = 9061, flag = 1954, event = "C03_326_01", kind = "data", sprite = { battle = 411, anim = "idle" } },
     -- The Emperor of Zoldaad, at the throne room's door (the Throne Room Key in logic)
-    [3160] = { group = 9027, flag = 1255, event = "C04_432_01", kind = "data", sprite = { battle = 426, anim = "idle" } },
+    [3160] = { group = 9027, flag = 1955, event = "C04_432_01", kind = "data", sprite = { battle = 426, anim = "idle" } },
     -- Round 156 (the user): Lazarov stands on the castle balcony (map 5100, 00Eve_83, door uid 5
     -- behind the Throne Room Key). Evan (9028) is left out; walking up to Lazarov's battle sprite
     -- starts group 9029 via CPP_BFL_TalkEvent:PlayEvent.
-    [5100] = { group = 9029, flag = 1263, kind = "spot",
+    [5100] = { group = 9029, flag = 1963, kind = "spot",
                at = { X = 1384, Y = 0, Z = 102 }, radius = 250,
                sprite = { battle = 415, anim = "idle" } },
     -- Round 158 (the user): Archwitch Fina on the Battlefield in Fina's Psyche (10042, 00Com_47),
     -- at the user's spot (hosts_10042). Her own zone (uid 6, C05_537_Trigger) holds only at story
     -- 5270, so she is a `spot` boss as Lazarov is, with her battle sprite (416).
-    [10042] = { group = 9037, flag = 1264, kind = "spot",
+    [10042] = { group = 9037, flag = 1964, kind = "spot",
                 at = { X = 16981, Y = 1662, Z = 302 }, radius = 250,
                 sprite = { battle = 416, anim = "idle" } },
     -- Round 153 (the user): Leviathan in Lake Dorr, by the lake. The town has no zone, so his host
@@ -3798,13 +3825,13 @@ G.STORY_BOSSES = {
     -- Round 154 (the user): the fight was black, and stayed black after the win. Lake Dorr's stage
     -- (15) is one the map's level streams in (isLoadLevelInstance false), and Lake Dorr's level has
     -- none of it (only 05Old_23's does). `stage`: the game loads it on demand while on this map.
-    [2080] = { group = 9021, flag = 1262, event = "FEV_Town_05Old_20_Rain", kind = "list", stage = 15,
+    [2080] = { group = 9021, flag = 1962, event = "FEV_Town_05Old_20_Rain", kind = "list", stage = 15,
                class = "CPP_MapGimmick_InteractEventTrigger", field = "m_EventList", host = 1,
                sprite = { battle = 459, anim = "idle" } },
     -- Byblos, Arcane Library: the bookshelf shows only at story 5108, so `show` shows it. His
     -- sprite stood in the shelves (round 137): `shift` brings it towards the camera, which looks
     -- along +Y (the save point, 470 lower in Y, drew nearer the screen's bottom).
-    [3190] = { group = 9035, flag = 1256, event = "C05_Library_Bookshelf_Boss", kind = "list",
+    [3190] = { group = 9035, flag = 1956, event = "C05_Library_Bookshelf_Boss", kind = "list",
                class = "BP_MapGimmick_InteractEventTrigger_C", field = "m_EventList", show = true,
                sprite = { battle = 428, anim = "idle", shift = { X = 0, Y = -350 } } },
     -- Crystal Tower: Dante on the warp to the second section, and Behemoth (round 137) on the
@@ -3815,9 +3842,9 @@ G.STORY_BOSSES = {
     -- round 137's "data" kind never found it (0 transitions, no sprite). Once won, the entry's
     -- condition fails and the walkway takes the player on to point 30003 as it always did.
     [3280] = {
-        { group = 9050, flag = 1257, event = "C08_803_01", kind = "data", sprite = { battle = 161, anim = "idle",
+        { group = 9050, flag = 1957, event = "C08_803_01", kind = "data", sprite = { battle = 161, anim = "idle",
           load = { "/Game/Chara/monster/monster161/monster161_tex.monster161_tex" } } },
-        { group = 9051, flag = 1260, event = "C08_807_01", kind = "list",
+        { group = 9051, flag = 1960, event = "C08_807_01", kind = "list",
           class = "BP_MapTransitionTrigger_C", field = "m_EventList2",
           fight = "C05_Library_EncountB", win = "Gim_EV_Majipot_Delete_05", sprite = { battle = 422, anim = "idle" },
           -- Round 141 (the user): every hit did 1 damage. Script 8080 plays the fight's lines
