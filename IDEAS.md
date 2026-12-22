@@ -471,7 +471,9 @@ Along the same lines, I would also want an option for players to start with all 
 
 **Round 166 (the user):** not seen again in later sessions; the user takes it for a one-off. Open until a long session shows the heap flat.
 
-**To find out:** whether the Lua heap grows over a session; whether a restart brings the speed back; whether it happens with `fastskip` off, or on v0.33.5 (round 159's scaling only); whether hooks that run outside the ticks cost more as the session goes on.
+**Round 217 (the user, 2026-12-22):** a four-hour session, much of it idle, kept the heap between 10 and 23 MB with no growth, and the tick at about 12.6 ms. The slowdown did not come.
+
+**To find out:** whether a long session of steady play stays as flat; whether a restart brings the speed back; whether it happens with `fastskip` off, or on v0.33.5 (round 159's scaling only); whether hooks that run outside the ticks cost more as the session goes on.
 
 ## 67. Bosses that open with a party-wide attack
 
@@ -487,7 +489,7 @@ Along the same lines, I would also want an option for players to start with all 
 
 **Round 169 (the user):** Behemoth in tier D passed: a party with five members and five Visions can beat him when he comes into logic. The Vision pacing passed too.
 
-**Round 213 (the user, 1.1.4):** three late Cave Masters move up a tier, to match HP pools about 1.8 to 2.0 times a story boss's of the same level: Salome B to C, Jotunn C to D, Malboro Varietas C to D. Salome now needs five members (she acts twice) and four continents. Jotunn and Malboro Varietas needed five members already; tier D adds six continents and the Airship. Not on the 1.0 line: the v1.0.1 hotfix that carried it is held.
+**Round 213 (the user, 1.1.4):** three late Cave Masters move up a tier, to match HP pools about 1.8 to 2.0 times a story boss's of the same level: Salome B to C, Jotunn C to D, Malboro Varietas C to D. Salome now needs five members (she acts twice) and four continents. Jotunn and Malboro Varietas needed five members already; tier D adds six continents and the Airship. It is on the 1.0 line too, in v1.0.1 (released 2026-12-18).
 
 **To find out:** whether boss HP past level 40 is still too high; whether the top of the scaling is too steep past party level 40 (field attack 115% on Normal since round 159); whether bosses whose first turn hits the whole party need a fire or other resist in logic, or a lower power.
 

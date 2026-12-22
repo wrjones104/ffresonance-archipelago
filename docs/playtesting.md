@@ -8,32 +8,21 @@ Install: copy `Scripts`, `Assets` and the apworld from `dist`. Send the `[FFRAP]
 
 ## Open
 
-### Round 217: Lazarov and Archwitch Fina are back
+### Round 217: the bosses' new flags
 
-The Arena's first two ranks marked Lazarov and Archwitch Fina beaten, and the ending marked Guardian. Copy `Scripts` only. The first checks need a save from before this build, such as the one with no Lazarov.
+Lazarov and Archwitch Fina came back and were beaten on 2026-12-22. Two checks are left. Copy `Scripts` only.
 
-- [ ] The log shows mod `1.1.5` (build `1513238c`).
-- [ ] Load the save. The log has one line `boss flags: moved ...; on but not trusted ...`. Send it. With both Arena ranks cleared, the second list has 1263 and 1264.
-- [ ] Zoldaad Castle's balcony: Lazarov stands there and the fight starts. After the win he is gone and stays gone.
-- [ ] Fina's Psyche, the Battlefield: Archwitch Fina is there too.
-- [ ] Bosses you beat before (Alluvion, the Emperor, Dante, Behemoth) stay beaten.
-- [ ] Save, quit and load again. The `boss flags:` line does not come back.
+- [ ] Save after a boss win, quit the game and load again. The `boss flags:` line does not come back, and Lazarov stays gone.
 - [ ] On a seed where the Arena is not started: clear its first rank. No `check boss:9029` line comes.
 
-### Round 216: a scaling level cap, 25 fragments, and more in the log
+### Round 216: 25 fragments, and the feel past the level cap
 
-Copy `Scripts` and the apworld. The level cap and the log lines work on an existing seed. The fragments check needs a new seed.
+The cap itself passed on 2026-12-22. Copy `Scripts` and the apworld.
 
 - [ ] The client's log shows apworld build `f1ee6044`.
-- [ ] Archipelago, Settings tab: **AP: Scaling level cap** is there, from 25 to 99, and starts at 99. It stays there with **AP: Custom scaling** on and off.
-- [ ] Set it well under your party's level and go back to the field. The `scale:` line names the cap and says `held since party level N`, and no enemy or boss is over the cap. The Seed tab names the cap too.
-- [ ] Raise it again. The next `scale:` line has the higher levels.
-- [ ] Gain a level while over the cap. Enemies' levels, HP and power stay the same in the `scale:` line.
-- [ ] Turn enemy and boss scaling off with a cap set. Enemies have the game's own levels.
-- [ ] Say how the EXP, gil and MRP feel once you are past the cap: they stop growing with the levels.
-- [ ] Beat any boss. Its `check boss:` line says the map, `a battle just won` or how long ago the last one was, and `boss rows for map N`.
-- [ ] Any `extras: failed at` line is a bug. Send the log.
 - [ ] A new seed with no `final_boss_fragments` in its yaml: the Seed tab asks for 25 fragments.
+- [ ] Raise a cap you had set. The next `scale:` line has the higher levels.
+- [ ] Say how the EXP, gil and MRP feel once you are past the cap: they stop growing with the levels.
 
 ### Round 215: learned passives in the Skills list, and shop prices up to 3,000
 

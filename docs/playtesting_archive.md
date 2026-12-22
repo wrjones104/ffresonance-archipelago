@@ -2809,6 +2809,16 @@ The user: start the rest of the boss work (Evan, Lazarov, Gilgamesh, the charact
 
 **Cause and fix:** the game turns on flag 1250 + N when achievement N unlocks, and 14 story bosses had their win flags there. They have flags of their own now ([bosses.md](bosses.md), section 4b). v1.0.0 and every release up to v1.1.4 have the bug.
 
+**Results on the fix (the user, 2026-12-22, mod build 1513238c, the same seed): passed.**
+- `boss flags: moved 1250 1254 1257 1260; on but not trusted 1263 1264`. Ignis, Alluvion, Dante and Behemoth kept their wins.
+- Lazarov (9029, flag 1963) stood on the balcony, was fought, and read as won. So did Archwitch Fina (9037, flag 1964) in the Battlefield. Neither check went out again.
+- The Emperor (9027), Guardian (9904), Adrastea (9016) and Tellus (9038) were fought and won too. The Emperor's and Guardian's checks had gone out before, but the save loaded was from before those wins.
+- Round 216's boss lines work: `check boss:9038 (map 3200, a battle just won, boss rows for map 3200)`, and the same for 9016.
+- Round 216's level cap works. At cap 30 with the party at 67, enemies stood at 29 to 30 and bosses at 28 to 30, `held since party level 29` (bosses 27). At party level 68 the numbers were the same. Casual and Normal both kept the cap, with custom scaling on and then off. With scaling off, enemies had the game's own numbers.
+- No `extras: failed at` line in the session.
+- The session ran four hours, much of it idle. The Lua heap went up and down between 10 and 23 MB with no growth, and the tick stayed at about 12.6 ms (idea 66).
+- Not covered: a second load of the save, and an Arena rank cleared on a fresh seed.
+
 ## Round 212, with what was left of rounds 204 and 206 (the user, 2026-12-16, on the laptop: mixed chaos, idea 28; built: mod 1.1.3 build 7886577e, apworld build 73906f07)
 
 Passed, every check but one, which goes to the testers. UE4SS v3.0.1 Beta, a Gronoa start on foot with `mastery_rank_checks: any_character`. The log had no errors from the mod, and no check was sent twice.
