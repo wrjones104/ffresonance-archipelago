@@ -2324,23 +2324,9 @@ state.mixedChaos = function()
     end
     return false
 end
-state.welcomeText = function()
-    local lines = { "Welcome to Archipelago" .. (seedCfg.player and (", " .. seedCfg.player) or "") .. "!" }
-    local goal, lock = seedCfg.goal, seedCfg.finalboss
-    if goal and goal.kind == "tablet_shards" then
-        lines[#lines + 1] = string.format("Goal: receive %d Tablet Shards.", goal.needShards)
-    elseif goal and goal.kind == "final_boss" then
-        lines[#lines + 1] = "Goal: win the last battle at the top of the Crystal Tower."
-        local needs = {}
-        for _, n in ipairs({ { lock and lock.needCharacters, "party members" }, { lock and lock.needVisions, "Visions" },
-                             { lock and lock.needFragments, "Crystal Fragments" } }) do
-            if (n[1] or 0) > 0 then needs[#needs + 1] = n[1] .. " " .. n[2] end
-        end
-        if #needs > 0 then
-            local list = #needs > 1 and (table.concat(needs, ", ", 1, #needs - 1) .. " and " .. needs[#needs]) or needs[1]
-            lines[#lines + 1] = "You need " .. list .. "."
-        end
-    end
+-- The seed's settings as lists, for the welcome window and the Seed tab (round 221).
+-- What is shuffled, and what is where the game has it.
+state.seedShuffles = function()
     -- nil: a client older than round 131 did not say, so the kind is left out
     local shuffled, vanilla = {}, {}
     for _, k in ipairs({ { "partymembers", "party members" }, { "visions", "Visions" }, { "keyitems", "key items" } }) do
@@ -2365,8 +2351,10 @@ state.welcomeText = function()
             shuffled[#shuffled + 1] = k[2] .. (#notes > 0 and " (" .. table.concat(notes, ", ") .. ")" or "")
         end
     end
-    if #shuffled > 0 then lines[#lines + 1] = "Shuffled: " .. table.concat(shuffled, ", ") .. "." end
-    if #vanilla > 0 then lines[#lines + 1] = "In their usual places: " .. table.concat(vanilla, ", ") .. "." end
+    return shuffled, vanilla
+end
+-- The optional checks that are on, and the ones that are off.
+state.seedOptionalChecks = function()
     local on, off = {}, {}
     for _, k in ipairs({ { "radar", "radar treasures" }, { "forge", "Aileen's forge" }, { "quests", "side quests" } }) do
         local list = seedCfg[k[1]] and on or off
@@ -2381,8 +2369,10 @@ state.welcomeText = function()
         local list = (seedCfg[k[1]] or 0) >= 1 and on or off
         list[#list + 1] = k[2]
     end
-    lines[#lines + 1] = "Optional checks: " .. (#on > 0 and table.concat(on, ", ") or "none") ..
-        (#off > 0 and (". Off: " .. table.concat(off, ", ")) or "") .. "."
+    return on, off
+end
+-- DeathLink and the shuffled music, each with its mode; empty with both off.
+state.seedExtras = function()
     local extras, dl = {}, state.deathlink
     if dl.on then
         extras[1] = "DeathLink (" .. (dl.mode == "hp" and dl.hp .. "% HP loss" or dl.mode == "doom" and "Doom" or "death") .. ")"
@@ -2390,6 +2380,32 @@ state.welcomeText = function()
     if state.music.seed ~= 0 then
         extras[#extras + 1] = "shuffled music (" .. (state.music.mode == "area" and "every area" or "per track") .. ")"
     end
+    return extras
+end
+state.welcomeText = function()
+    local lines = { "Welcome to Archipelago" .. (seedCfg.player and (", " .. seedCfg.player) or "") .. "!" }
+    local goal, lock = seedCfg.goal, seedCfg.finalboss
+    if goal and goal.kind == "tablet_shards" then
+        lines[#lines + 1] = string.format("Goal: receive %d Tablet Shards.", goal.needShards)
+    elseif goal and goal.kind == "final_boss" then
+        lines[#lines + 1] = "Goal: win the last battle at the top of the Crystal Tower."
+        local needs = {}
+        for _, n in ipairs({ { lock and lock.needCharacters, "party members" }, { lock and lock.needVisions, "Visions" },
+                             { lock and lock.needFragments, "Crystal Fragments" } }) do
+            if (n[1] or 0) > 0 then needs[#needs + 1] = n[1] .. " " .. n[2] end
+        end
+        if #needs > 0 then
+            local list = #needs > 1 and (table.concat(needs, ", ", 1, #needs - 1) .. " and " .. needs[#needs]) or needs[1]
+            lines[#lines + 1] = "You need " .. list .. "."
+        end
+    end
+    local shuffled, vanilla = state.seedShuffles()
+    if #shuffled > 0 then lines[#lines + 1] = "Shuffled: " .. table.concat(shuffled, ", ") .. "." end
+    if #vanilla > 0 then lines[#lines + 1] = "In their usual places: " .. table.concat(vanilla, ", ") .. "." end
+    local on, off = state.seedOptionalChecks()
+    lines[#lines + 1] = "Optional checks: " .. (#on > 0 and table.concat(on, ", ") or "none") ..
+        (#off > 0 and (". Off: " .. table.concat(off, ", ")) or "") .. "."
+    local extras = state.seedExtras()
     if #extras > 0 then lines[#lines + 1] = "Extras: " .. table.concat(extras, ", ") .. "." end
     lines[#lines + 1] = "You can check your settings and progress in the Archipelago menu."
     -- Round 132 (the user): a blank line between items; the window looked crowded.
@@ -3497,6 +3513,21 @@ state.palaceLines = function()
     return { "Tablet Shards: " .. collected .. " collected",
              "Oblivion Palace Chests: " .. math.max(0, paid - opened) .. " ready to open" }
 end
+-- Adds `list` to `lines` as rows of the Seed tab. A row is one line on the screen, so a long list goes
+-- over several, each with the prefix. PAGE_ROW is the longest row players had before round 221.
+state.PAGE_ROW = 89
+state.addPageRows = function(lines, prefix, list)
+    local row
+    for _, entry in ipairs(list) do
+        if row and #row + #", " + #entry <= state.PAGE_ROW then
+            row = row .. ", " .. entry
+        else
+            lines[#lines + 1] = row
+            row = prefix .. entry
+        end
+    end
+    lines[#lines + 1] = row
+end
 -- The Archipelago page's lines, from what the client has sent and the loaded save.
 state.apMenuPage = function()
     if not seedCfg.heard then return { "No seed yet: start the Archipelago client and connect." } end
@@ -3536,12 +3567,18 @@ state.apMenuPage = function()
     else
         lines[#lines + 1] = "Continents: no locks"
     end
-    local kinds = {}
+    local kinds = { "chests" }
     for _, k in ipairs({ { "shinies", "shinies" }, { "shards", "Tablet Shards" }, { "crystals", "crystals" },
-                         { "bosses", "bosses" }, { "radar", "radar treasures" }, { "quests", "side quests" } }) do
+                         { "bosses", "bosses" } }) do
         if seedCfg[k[1]] then kinds[#kinds + 1] = k[2] end
     end
-    lines[#lines + 1] = "Locations: chests" .. (#kinds > 0 and ", " .. table.concat(kinds, ", ") or "")
+    for _, check in ipairs((state.seedOptionalChecks())) do kinds[#kinds + 1] = check end
+    state.addPageRows(lines, "Locations: ", kinds)
+    -- Round 221 (the user): the rest of the seed's settings, as the welcome window has them.
+    local shuffled, vanilla = state.seedShuffles()
+    state.addPageRows(lines, "Shuffled: ", shuffled)
+    state.addPageRows(lines, "In their usual places: ", vanilla)
+    state.addPageRows(lines, "Extras: ", state.seedExtras())
     -- Round 109: every seed starts on foot by its continent's town; the airship waits there when
     -- the seed starts with it. Round 118: the user's wording.
     lines[#lines + 1] = "Start: on foot" .. (seedCfg.continent and

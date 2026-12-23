@@ -4047,6 +4047,7 @@ assert body.split("\n") == [
     "Continents open: Lanzelt",
     "Continents locked: Grandshelt, Kolobos",
     "Locations: chests, shinies, side quests",
+    "Shuffled: the airship",
     "Start: on foot on Lanzelt",
     "Scaling: on for enemies and bosses (Normal)",
     "QoL: Fast travel from anywhere",
@@ -4075,6 +4076,29 @@ inbox("cfg\tesperitems\t0\n")
 tick(2)
 assert not any(l.startswith("Summons:") for l in list(L.eval("package.loaded.game.APMENU.paged").values())[1].split("\n")), \
     "the game's own summons need no line"
+# Round 221 (the user): the rest of the seed's settings. A row is one line on the screen, so a long
+# list goes over several rows, each with its prefix.
+LONGEST_ROW = 89
+inbox("".join("cfg\t" + "\t".join(line.split()) + "\n" for line in (
+    "shards 1", "crystals 1", "bosses 1", "radar 1", "forge 1", "arena 4", "arms 1", "ships 1", "shops 1", "restock 0",
+    "partymembers 1", "visions 1", "keyitems 0", "airship 0", "chocobo 0", "skills 2", "awaken 2", "ranks 2", "rankeach 1",
+    "skilldeal 1001:401080=220010", "deathlink 1", "deathlink_mode doom", "music_mode area", "music 4242")))
+tick(2)
+body = list(L.eval("package.loaded.game.APMENU.paged").values())[1].split("\n")
+first = body.index("Locations: chests, shinies, Tablet Shards, crystals, bosses, radar treasures")
+assert body[first + 1:first + 8] == [
+    "Locations: Aileen's forge, side quests, the Arena (ranks 1 to 4), the Chamber of Arms",
+    "Locations: merchant ships, shops (no restock)",
+    "Shuffled: party members, Visions, the airship, the Chocobo, party skills (mixed chaos)",
+    "Shuffled: Vision awakenings (mixed chaos), Mastery Ranks (mixed chaos, each character)",
+    "In their usual places: key items, summons",
+    "Extras: DeathLink (Doom), shuffled music (every area)",
+    "Start: on foot on Lanzelt; the Chocobo is an item",
+], body
+assert max(map(len, body)) <= LONGEST_ROW, body
+inbox("cfg\tdeathlink\t0\ncfg\tmusic\t0\ncfg\tradar\t0\ncfg\tforge\t0\ncfg\tarms\t0\ncfg\tships\t0\ncfg\tshops\t0\n")
+tick(2)
+assert not any(l.startswith("Extras:") for l in list(L.eval("package.loaded.game.APMENU.paged").values())[1].split("\n")),     "both off: no row"
 # Round 122 (roadmap C.1): the scaling line follows the player's settings. Ideas 49 and 56:
 # enemies and bosses each on or off, a strength each, or Custom. Round 168: the user's wording.
 def scaling_line(*settings):

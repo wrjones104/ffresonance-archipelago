@@ -2808,6 +2808,16 @@ Passed, every open check.
 - **Round 213:** Normal's band at level 1 off Grandshelt, at party level 3 to 5 in Grandshelt, and at 20 to 30 in a region ahead; the 6% cut for an empty slot; the later logic for Salome, Jotunn and Malboro Varietas; Casual on a `mixed_skill_chaos` seed.
 - **Round 212:** a passive that came as an item has its effect with no AP spent.
 
+## Round 221 (the user, 2026-12-23: the Seed tab; built: mod 1.1.6 build 76eb66f0, apworld unchanged, d50d7072)
+
+**Built:** the Seed tab had the same gaps as the welcome window.
+- The "Locations" rows also name the Arena with its ranks, the Chamber of Arms, merchant ships, Aileen's forge and shops.
+- New rows: "Shuffled", "In their usual places" and "Extras" (DeathLink and the music, with their modes). A row with nothing to say is left out.
+- The window and the tab take their lists from the same functions (`state.seedShuffles`, `state.seedOptionalChecks`, `state.seedExtras`), so a new option goes in one place.
+- A row is one line on the screen, so a long list goes over several rows, each with its prefix (`state.addPageRows`). A row holds at most 89 characters, the length of the longest "Locations" row before.
+
+Not tested in game yet: the checks are in [playtesting.md](playtesting.md).
+
 ## Round 220 (the user, 2026-12-23: the welcome window; built: mod 1.1.6 build 748b69b1, apworld unchanged, d50d7072)
 
 **Built:** the welcome window had nothing new since round 155, so it left out much of what a seed can turn on. It needs no new seed, as the client sent all of this already.
