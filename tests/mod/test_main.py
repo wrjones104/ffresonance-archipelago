@@ -1359,11 +1359,43 @@ inbox("cfg\tgoal\tfinal_boss\t0\t0\ncfg\tfinalboss\t2\t6\t1\t12\t0\t0\ncfg\tforg
 L.execute('commands["ffrap_welcome"]("ffrap_welcome", {})')
 tick(2)
 assert welcomes()[-1].startswith("Welcome to Archipelago, Jones!\n\nGoal: win the last battle at the top of the Crystal Tower.\n\n"
-                                 "The tower's top needs 6 party members and 12 Visions.\n\n"), welcomes()[-1]
+                                 "You need 6 party members and 12 Visions.\n\n"), welcomes()[-1]
 assert ("Shuffled: party members, key items.\n\nIn their usual places: Visions, summons.\n\n") in welcomes()[-1], welcomes()[-1]
 # Round 137: the options of rounds 135 and 136 are listed too
 assert ("Optional checks: radar treasures, Aileen's forge, side quests, the Arena (ranks 1 to 2). "
         "Off: the Chamber of Arms, merchant ships, shops.\n\n") in welcomes()[-1], welcomes()[-1]
+assert "skills" not in welcomes()[-1] and "Extras" not in welcomes()[-1], "nothing the client did not send"
+G.welcomeOpen = False
+# Round 220 (the user): the features since then: the airship and the Chocobo as items, the three skill
+# shuffles, shops that do not restock, DeathLink and the music. `welcome` shows it after more cfg lines.
+def welcome(*cfg):
+    G.welcomeOpen = False
+    inbox("".join("cfg\t" + "\t".join(line.split()) + "\n" for line in cfg))
+    L.execute('commands["ffrap_welcome"]("ffrap_welcome", {})')
+    tick(2)
+    return welcomes()[-1]
+text = welcome("skills 0", "awaken 0", "ranks 0", "airship 1", "chocobo 1", "deathlink 0")
+assert "Shuffled: party members, key items.\n\n" in text, "starting with the airship and the Chocobo"
+assert "In their usual places: Visions, summons, party skills, Vision awakenings, Mastery Ranks.\n\n" in text, text
+assert "Extras" not in text, text
+text = welcome("airship 0", "chocobo 0", "skills 1", "awaken 1", "ranks 1", "rankeach 0", "shops 1", "restock 0",
+               "deathlink 1", "deathlink_mode doom")
+assert "Shuffled: party members, key items, the airship, the Chocobo, party skills, Vision awakenings, Mastery Ranks.\n\n" in text, text
+assert "side quests, the Arena (ranks 1 to 2), shops (no restock). Off:" in text, text
+assert "\n\nExtras: DeathLink (Doom).\n\n" in text, text
+# Chaos: a deal among the characters' own skills, then one with a skill from outside them (mixed chaos)
+text = welcome("skills 2", "skilldeal 1001:401080=403090,1003:403090=401080", "awaken 2", "restock 1",
+               "deathlink_mode hp", "deathlink_hp 45", "music_mode area", "music 4242")
+assert "party skills (chaos), Vision awakenings (chaos), Mastery Ranks.\n\n" in text, text
+assert "(ranks 1 to 2), shops. Off:" in text, text
+assert "\n\nExtras: DeathLink (45% HP loss), shuffled music (every area).\n\nYou can check" in text, text
+text = welcome("skilldeal 1001:401080=220010,1003:403090=401080", "ranks 2", "rankeach 1", "deathlink_mode death",
+               "music_mode track")
+assert ("party skills (mixed chaos), Vision awakenings (mixed chaos), Mastery Ranks (mixed chaos, each character).\n\n"
+        in text), text
+assert "Extras: DeathLink (death), shuffled music (per track).\n\n" in text, text
+# The checks below go on with a seed without these
+welcome("airship 1", "chocobo 1", "skills 0", "awaken 0", "ranks 0", "rankeach 0", "shops 0", "deathlink 0", "music 0")
 G.welcomeOpen = False
 # Round 109: far from the arrival (where the world map puts a new game): moved. Found below the
 # arrival after it (its island not loaded yet): moved again, but only once more.

@@ -23,7 +23,7 @@ key items.
    - **Map Tracker, compact (1080p)**: smaller pictures for 1080p screens and laptops.
 5. Click **AP** at the top, enter the server, your slot name and password, and connect.
 
-The title bar shows the build, for example `Map Tracker, compact (1080p), v1.1.6 build b53dc141`.
+The title bar shows the build, for example `Map Tracker, compact (1080p), v1.1.6 build f1aaa09a`.
 Say which build you have when you report something.
 
 ## What it shows

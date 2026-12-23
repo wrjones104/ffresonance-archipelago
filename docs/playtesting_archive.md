@@ -2808,6 +2808,17 @@ Passed, every open check.
 - **Round 213:** Normal's band at level 1 off Grandshelt, at party level 3 to 5 in Grandshelt, and at 20 to 30 in a region ahead; the 6% cut for an empty slot; the later logic for Salome, Jotunn and Malboro Varietas; Casual on a `mixed_skill_chaos` seed.
 - **Round 212:** a passive that came as an item has its effect with no AP spent.
 
+## Round 220 (the user, 2026-12-23: the welcome window; built: mod 1.1.6 build 748b69b1, apworld unchanged, d50d7072)
+
+**Built:** the welcome window had nothing new since round 155, so it left out much of what a seed can turn on. It needs no new seed, as the client sent all of this already.
+- "Shuffled" and "In their usual places" list party skills, Vision awakenings and Mastery Ranks too, with "chaos", "mixed chaos" or "each character" after them. The airship and the Chocobo are listed when they are items.
+- Mixed chaos has no line of its own from the client. The mod knows it by the deal: only mixed chaos gives a character a skill that is on no character's own list.
+- Shops say "(no restock)" with `restock_shop` off.
+- An "Extras" line names DeathLink with its mode, and the shuffled music with its mode. It is left out when both are off.
+- The goal's second line is "You need ...", not "The tower's top needs ..." (the user's wording).
+
+Not tested in game yet: the checks are in [playtesting.md](playtesting.md).
+
 ## Round 219 (2026-12-23: Umbra, and the story's music; built: mod 1.1.6 build 33c2a3d7, apworld build e83757eb, pack build b53dc141)
 
 `main` moved to 1.1.6: v1.1.5 was released on 2026-12-22 from dddadbe, before this round.
@@ -2820,7 +2831,15 @@ Passed, every open check.
 
 The leftover tutorial scenes (idea 78) are not in this round, as the user wanted no more to test before the release.
 
-Not tested in game yet: the checks are in [playtesting.md](playtesting.md).
+**The user's logic change (2026-12-23, commit 9cf2b15, apworld build d50d7072, pack build f1aaa09a):** the Forest Path's North Woods (3271, chest 1 and a shard) and all of the Wandering Lands (3272, Umbra too) also ask for Tellus in the Forest Path (9048).
+
+**Results (the user, 2026-12-23, mod 33c2a3d7, apworld d50d7072, pack f1aaa09a):** passed so far.
+- Umbra stands at Archwitch Fina's spot, the fight starts, and the win sends both checks.
+- The Cave of Waters plays Luka's song. Leviathan's fight plays his own, and Lake Dorr's music comes back after it.
+- Both of Leviathan's cues play. The loop, the default, is the right one.
+- The tracker pack: its build in the title bar, the map following the player, the continent unlocks' colors and names, the counters, the pins of bosses, side quests, shops and Umbra, the received items lighting up, and the Items tab fitting the screen.
+
+The checks still open are in [playtesting.md](playtesting.md).
 
 ## Round 218 (2026-12-22: PR #4 by SoriiOnABudget merged; built: mod 1.1.5 build d768d986, apworld build fa2ecaa3)
 

@@ -2310,6 +2310,20 @@ state.arenaPatch = function()
     local ok, written = pcall(game.ArenaFirstWinPatch, ranks, espers)
     log("arena: " .. tostring(written) .. " first-time rewards give the stand-in" .. (ok and "" or " (failed)"))
 end
+-- Mixed chaos (round 212) has no cfg line. Only it deals a character a skill that is on no
+-- character's own list.
+state.mixedChaos = function()
+    local own = {}
+    for _, slots in pairs(seedCfg.skillDeal or {}) do
+        for slot in pairs(slots) do own[slot] = true end
+    end
+    for _, slots in pairs(seedCfg.skillDeal or {}) do
+        for _, skill in pairs(slots) do
+            if not own[skill] then return true end
+        end
+    end
+    return false
+end
 state.welcomeText = function()
     local lines = { "Welcome to Archipelago" .. (seedCfg.player and (", " .. seedCfg.player) or "") .. "!" }
     local goal, lock = seedCfg.goal, seedCfg.finalboss
@@ -2324,7 +2338,7 @@ state.welcomeText = function()
         end
         if #needs > 0 then
             local list = #needs > 1 and (table.concat(needs, ", ", 1, #needs - 1) .. " and " .. needs[#needs]) or needs[1]
-            lines[#lines + 1] = "The tower's top needs " .. list .. "."
+            lines[#lines + 1] = "You need " .. list .. "."
         end
     end
     -- nil: a client older than round 131 did not say, so the kind is left out
@@ -2337,6 +2351,20 @@ state.welcomeText = function()
         local list = seedCfg.esperitems >= 1 and shuffled or vanilla
         list[#list + 1] = "summons"
     end
+    -- Round 220 (the user): what came after round 138 too. A seed that starts with the airship or the
+    -- Chocobo has no item for it.
+    if seedCfg.airship == false then shuffled[#shuffled + 1] = "the airship" end
+    if seedCfg.chocobo == false then shuffled[#shuffled + 1] = "the Chocobo" end
+    local chaos = state.mixedChaos() and "mixed chaos" or "chaos"
+    for _, k in ipairs({ { "skills", "party skills" }, { "awaken", "Vision awakenings" }, { "ranks", "Mastery Ranks" } }) do
+        local mode = seedCfg[k[1]]
+        if mode == 0 then vanilla[#vanilla + 1] = k[2]
+        elseif mode then
+            local notes = { mode == 2 and chaos or nil }
+            if k[1] == "ranks" and seedCfg.rankeach == 1 then notes[#notes + 1] = "each character" end
+            shuffled[#shuffled + 1] = k[2] .. (#notes > 0 and " (" .. table.concat(notes, ", ") .. ")" or "")
+        end
+    end
     if #shuffled > 0 then lines[#lines + 1] = "Shuffled: " .. table.concat(shuffled, ", ") .. "." end
     if #vanilla > 0 then lines[#lines + 1] = "In their usual places: " .. table.concat(vanilla, ", ") .. "." end
     local on, off = {}, {}
@@ -2348,12 +2376,21 @@ state.welcomeText = function()
     local ranks = seedCfg.arena or 0
     if ranks >= 1 then on[#on + 1] = ranks == 1 and "the Arena (rank 1)" or ("the Arena (ranks 1 to " .. ranks .. ")")
     else off[#off + 1] = "the Arena" end
-    for _, k in ipairs({ { "arms", "the Chamber of Arms" }, { "ships", "merchant ships" }, { "shops", "shops" } }) do
+    for _, k in ipairs({ { "arms", "the Chamber of Arms" }, { "ships", "merchant ships" },
+                         { "shops", seedCfg.restock == false and (seedCfg.shops or 0) >= 1 and "shops (no restock)" or "shops" } }) do
         local list = (seedCfg[k[1]] or 0) >= 1 and on or off
         list[#list + 1] = k[2]
     end
     lines[#lines + 1] = "Optional checks: " .. (#on > 0 and table.concat(on, ", ") or "none") ..
         (#off > 0 and (". Off: " .. table.concat(off, ", ")) or "") .. "."
+    local extras, dl = {}, state.deathlink
+    if dl.on then
+        extras[1] = "DeathLink (" .. (dl.mode == "hp" and dl.hp .. "% HP loss" or dl.mode == "doom" and "Doom" or "death") .. ")"
+    end
+    if state.music.seed ~= 0 then
+        extras[#extras + 1] = "shuffled music (" .. (state.music.mode == "area" and "every area" or "per track") .. ")"
+    end
+    if #extras > 0 then lines[#lines + 1] = "Extras: " .. table.concat(extras, ", ") .. "." end
     lines[#lines + 1] = "You can check your settings and progress in the Archipelago menu."
     -- Round 132 (the user): a blank line between items; the window looked crowded.
     return table.concat(lines, "\n\n")

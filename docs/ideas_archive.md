@@ -1389,7 +1389,7 @@ Awakening a vision fully costs one of each tier, so 26 visions need 78. A defaul
 
 ## 22. A welcome window on an Archipelago new game
 
-**Status:** Implemented (rounds 130 to 132, mod builds `14e1934e`, `e12b7a1f`, `b2010ab2`, apworld build `f487fd9c`; passed on 2026-11-30 and shipped in v0.33.0; updated in round 155 to list `shuffle_summons`).
+**Status:** Implemented (rounds 130 to 132, mod builds `14e1934e`, `e12b7a1f`, `b2010ab2`, apworld build `f487fd9c`; passed on 2026-11-30 and shipped in v0.33.0; updated in round 155 to list `shuffle_summons`, and in round 220, mod build `748b69b1`, to list the skill shuffles, the airship and the Chocobo as items, DeathLink and the music shuffle; round 220 is not tested in game yet).
 
 **Idea (round 37, 2026-11-08):** a dialogue window when an Archipelago new game starts: a short welcome to the mod and some tips. Planned for v0.33.0 ([roadmap.md](roadmap.md), milestone 1).
 

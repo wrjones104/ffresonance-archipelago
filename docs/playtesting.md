@@ -2,25 +2,29 @@
 
 Only open items that still need to be tested in game live here. Once tested, record the results in [docs/playtesting_archive.md](playtesting_archive.md) and remove completed items from this file. Automated suite tests are documented in [tests/README.md](../tests/README.md).
 
-Current builds: mod and world `1.1.6` (mod build `33c2a3d7`, apworld build `d50d7072`), on the game as updated on 2026-12-10. The last release is v1.1.5 (tester pre-release, tag `1.1.5`, from dddadbe, 2026-12-22: mod build `d768d986`, apworld build `fa2ecaa3`).
+Current builds: mod and world `1.1.6` (mod build `748b69b1`, apworld build `d50d7072`), on the game as updated on 2026-12-10. The last release is v1.1.5 (tester pre-release, tag `1.1.5`, from dddadbe, 2026-12-22: mod build `d768d986`, apworld build `fa2ecaa3`).
 
 Install: copy `Scripts`, `Assets` and the apworld from `dist`. Send the `[FFRAP]` lines of `UE4SS.log`. If the game crashes, send `Mods/FFRArchipelago/ap_trace.txt`, the crash folder, and the log before starting the game again.
 
 ## Open
 
+### Round 220: the welcome window
+
+The window now covers what came after round 138. Copy `Scripts` only. It works on any seed: type `ffrap_welcome` in the console on a save linked to the seed.
+
+- [ ] The log shows mod `1.1.6` (build `748b69b1`).
+- [ ] With the last battle as the goal, the line under it starts with "You need", not "The tower's top needs".
+- [ ] "Shuffled" and "In their usual places" match your yaml: party skills, Vision awakenings and Mastery Ranks (with chaos, or mixed chaos), and the airship and the Chocobo when they are items.
+- [ ] With `death_link` or `music_shuffle` on, an "Extras" line names them with their mode. With both off, there is no such line.
+- [ ] On a seed with most options on, the whole window fits the screen, with the OK button. Send a screenshot.
+
 ### Round 219: Umbra, and the story's music
 
-Umbra is a boss check in the Wandering Lands. Leviathan's fight and the Cave of Waters have the music they have in the story. Copy `Scripts` and the apworld. Umbra needs a new seed with `include_bosses` on. The music works on any seed, but `music_shuffle` must be off.
+Umbra's fight and the music passed. These are left. Umbra needs a new seed with `include_bosses` on.
 
-- [ ] The log shows mod `1.1.6` (build `33c2a3d7`) and the client apworld build `d50d7072`.
-- [ ] Umbra stands in the Wandering Lands, at the spot where Archwitch Fina stands on the Battlefield. Say if his sprite is a white square, floats or sinks.
-- [ ] Walking up to him starts the fight. After the win the screen comes back, he is gone, and the log has `check boss:9049` and `check fragment:9049`.
 - [ ] Lose to him, or leave the map before fighting: he is there again, and the fight starts again.
 - [ ] Say how hard he is at your level. He is weak to light, but counters light hits. Any other hit makes him charge power.
 - [ ] On a seed made before this build, he is not in the Wandering Lands.
-- [ ] The Cave of Waters plays the song with Luka's voice, from walking in. A save loaded inside the cave can keep the old track until you leave and come back.
-- [ ] Leviathan's fight plays his own song, and Lake Dorr's music comes back after it.
-- [ ] Type `ffrap_leviathan full` in the console and fight him again (another save, or lose first). Say which is right: this, or `ffrap_leviathan loop`, which is the default. If one is silent, say so.
 - [ ] On a save that is not a seed's, the Cave of Waters and other music are the game's own.
 - [ ] Optional, with `music_shuffle` on: both places play a shuffled track.
 
@@ -56,17 +60,9 @@ A tester playing in another language saw the stand-ins in shops, not the Archipe
 
 Pack v1.1.6, mod and apworld 1.1.6. The pack's build is in PopTracker's title bar after the layout's name. Install and use: [docs/poptracker.md](poptracker.md). Say which layout you use (1440p or compact) and send a screenshot with anything that looks wrong.
 
-- [ ] The title bar shows the pack's build (`v1.1.6 build f1aaa09a`) after loading it. Say which build you have.
-- [ ] The map tab follows you: walk into a town, a dungeon, and back to the world map. It should switch within about a second.
-- [ ] Each continent unlock has its own color and short name.
-- [ ] The counters at the top of the Items tab: "Done" matches the client's count, and PopTracker does not stutter while they update.
-- [ ] Bosses, side quests and shops have pins in the right places, and a place's world map pin turns green when a check inside is in logic.
 - [ ] A hinted check is marked on the map until it is found.
-- [ ] Umbra has a pin where he stands in the Wandering Lands, and his face is in the Items tab.
 - [ ] With `include_chamber_of_arms` and the side quests on, Dabih is listed in the Chamber of Arms.
 - [ ] Green and red checks match what you can reach. Name any check that is red but reachable, or green but locked, and how you got there.
 - [ ] Each check's pin sits where the chest, shiny or shard is in the game. Name any that are off.
-- [ ] Party members, Visions and key items light up when received.
 - [ ] A Vision's stars match its awakening level in the save (0 to 3), after an upgrade too.
 - [ ] Story and cave bosses light up when beaten, and checks past a beaten boss turn green.
-- [ ] The whole Items tab fits your screen in the layout you picked.

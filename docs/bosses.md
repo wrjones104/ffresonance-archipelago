@@ -276,6 +276,7 @@ So only Ignis has a ready host on his own map. The others need a host chosen wit
 - His flag is 1966. The save holds 2048 flags, so there is room above it.
 - His script (battle event 7180) only plays lines at the start of the fight. The mod clears it, as it does for the other story bosses. The fight has no guest, no fixed party and no lose event.
 - A seed made before v1.1.6 does not hold him. The client writes `cfg umbra` from the server's location list, and without it he does not stand there (`G.SetUmbra`).
+- His checks, and the rest of the Wandering Lands, also ask for Tellus in the Forest Path, 9048 (the user, 2026-12-23).
 
 **Round 135 survey: fights seen by a flag or a counter.** These need no trigger rewrite, as their own chains run at story 8000. Like the Arena (built in round 135), each can be a boss location checked by what its win writes, with logic for its chain's places:
 - The espers: Ramuh (flag 92), Titan (96), Ifrit (94), Shiva (95), Bahamut (98), and Odin's Shadow by counter 17 at 30 (his win sets no flag). Their first steps are the rumour NPCs in the table below.
