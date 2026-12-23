@@ -2818,7 +2818,7 @@ Passed, every open check.
 **Results (the user, 2026-12-23, mod 4ce0630a, apworld 3e0ad6c8):** passed. The optional check with `each_character` goes to the testers.
 - UE4SS v4.0.0, with `music_shuffle` and DeathLink on: the first copy teaches rank 1, the second rank 3, and both skills stay. No errors from the mod in the log.
 - UE4SS v3.0.1, a new seed with `music_shuffle` off: the Seed tab, the Mastery Bonuses list, the Cave of Waters, and the wins against Leviathan, Umbra and Lazarov. No errors from the mod in the log.
-- The user asked why Lid got "Lid: Mechamog Scan" with progressive party skills. It is as designed: the six Mechabo quest skills have no level, so `Progressive Lid Skill` leaves them out, and each is always its own item (idea 28).
+- The user asked why Lid got "Lid: Mechamog Scan" with progressive party skills. It is as designed: the six Mechabo quest skills have no level, so `Progressive Lid Skill` leaves them out, and each is always its own item (idea 28). The option's text and the README say so now (apworld build f3b49dfb, text only).
 - A boss win stays in the save (round 217's open check): with Umbra beaten and saved, a load of the save from before the fight brought him back, and a load of the save from after it kept him gone. The `boss flags:` line came once in the whole log. The game was not restarted in between, but the win and the mark of the move are both flags in the save.
 - Off-line, 266 seeds with random options, solo and two players: 259 filled and can be won. The other 7 stopped with the "Turn off a shuffle option" message, as they had more items than filler to replace.
 

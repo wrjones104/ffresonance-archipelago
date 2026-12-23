@@ -2,7 +2,7 @@
 
 Only open items that still need to be tested in game live here. Once tested, record the results in [docs/playtesting_archive.md](playtesting_archive.md) and remove completed items from this file. Automated suite tests are documented in [tests/README.md](../tests/README.md).
 
-Current builds: mod and world `1.1.6` (mod build `4ce0630a`, apworld build `3e0ad6c8`), on the game as updated on 2026-12-10. The last release is v1.1.5 (tester pre-release, tag `1.1.5`, from dddadbe, 2026-12-22: mod build `d768d986`, apworld build `fa2ecaa3`).
+Current builds: mod and world `1.1.6` (mod build `4ce0630a`, apworld build `f3b49dfb`), on the game as updated on 2026-12-10. The last release is v1.1.5 (tester pre-release, tag `1.1.5`, from dddadbe, 2026-12-22: mod build `d768d986`, apworld build `fa2ecaa3`).
 
 Install: copy `Scripts`, `Assets` and the apworld from `dist`. Send the `[FFRAP]` lines of `UE4SS.log`. If the game crashes, send `Mods/FFRArchipelago/ap_trace.txt`, the crash folder, and the log before starting the game again.
 

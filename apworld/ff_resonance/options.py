@@ -394,6 +394,8 @@ class PartySkillItems(Choice):
     one_per_skill: each skill is its own item, such as "Rain: Tackle".
     progressive: each character has a Progressive skill item. Each copy teaches that character's
     next skill, in the order they learn them by level.
+    The six skills Lid gets from the Mechabo quests have no level, so each is always its own item,
+    such as "Lid: Mechamog Scan".
     """
     display_name = "Party Skill Items"
     option_one_per_skill = 0
