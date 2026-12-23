@@ -12,34 +12,24 @@ Install: copy `Scripts`, `Assets` and the apworld from `dist`. Send the `[FFRAP]
 
 `mastery_rank_items: progressive` gives each Vision one item, such as "Progressive Y'shtola Mastery Rank". Each copy teaches the skill of its next rank. Copy `Scripts` and the apworld, and generate a new seed with `shuffle_mastery_ranks: vanilla` and `mastery_rank_items: progressive`.
 
-- [ ] The log shows mod `1.1.6` (build `4ce0630a`) and the client apworld build `3e0ad6c8`.
-- [ ] The first copy of a Vision's item teaches its rank 1 skill, whatever MRP you have. The Vision's Mastery Bonuses list shows that skill with no lock, and the skill works in a battle.
-- [ ] The second copy teaches its rank 3 skill, and the rank 1 skill stays.
 - [ ] Optional: with `mastery_rank_checks: each_character`, "Progressive Y'shtola Mastery Rank (Lid)" gives the skill to Lid only.
 
 ### Round 219: Umbra, and the story's music
 
-Umbra's fight and the music passed. These are left. Umbra needs a new seed with `include_bosses` on.
+Everything passed but his difficulty, which goes to the testers: the user beat him with the scaling turned down. He is in the highest tier (D). Umbra needs a new seed with `include_bosses` on.
 
-- [ ] Lose to him, or leave the map before fighting: he is there again, and the fight starts again.
 - [ ] Say how hard he is at your level. He is weak to light, but counters light hits. Any other hit makes him charge power.
-- [ ] On a seed made before this build, he is not in the Wandering Lands.
-- [ ] On a save that is not a seed's, the Cave of Waters and other music are the game's own.
-- [ ] Optional, with `music_shuffle` on: both places play a shuffled track.
 
 ### Round 218: Chloe's weapon event and the Bow's pedestal (PR #4)
 
 Chloe's weapon event is a check now ("Quest: Chloe's Weapon"), and its Ancient Bow opens Dabih's pedestal in the Chamber of Arms, a check with `include_chamber_of_arms` on. Copy `Scripts` and the apworld, and generate a new seed with `include_side_quests` and `include_chamber_of_arms` on.
 
-- [ ] The log shows mod `1.1.5` (build `d768d986`) and the client apworld build `fa2ecaa3`, or the current builds above.
-- [ ] After Secrets Unearthed, Chloe in Felicitas starts the event, and in the Chamber of Arms she gives the Archipelago item: the pop-up names it, and the check goes out (`quest:100` in the log). No Ancient Bow comes with it.
-- [ ] With the Ancient Bow received, Dabih's pedestal starts the fight, and the win sends `boss:9952` and its Crystal Fragment. The window after it names the check's item, not the Artemis Bow.
 - [ ] Say how hard Dabih is at your level. He is weak to ice and light, and the logic asks for one of them.
 - [ ] On a seed made before this build, with the side quests on (a 1.0.1 or 1.1.4 seed): Chloe gives the real Ancient Bow, and no `check quest:100` line comes.
 
 ### Round 217: the bosses' new flags
 
-Lazarov and Archwitch Fina came back and were beaten on 2026-12-22. Two checks are left. Copy `Scripts` only.
+Lazarov and Archwitch Fina came back and were beaten on 2026-12-22. Two checks are left. Copy `Scripts` only. On 2026-12-23 the user beat Lazarov on UE4SS v3.0.1, saved and quit. The log ends there, so the load after it is still to be seen.
 
 - [ ] Save after a boss win, quit the game and load again. The `boss flags:` line does not come back, and Lazarov stays gone.
 - [ ] On a seed where the Arena is not started: clear its first rank. No `check boss:9029` line comes.

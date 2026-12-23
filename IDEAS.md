@@ -200,7 +200,7 @@ More on synchro (2026-12-15, off-line, after round 204). The game calls the leve
 - Full generation with the largest settings (each character, cutoff 9, both chaos modes) makes 1,845 locations and fills in about a second.
 - Known and left: a Vision moved to another member leaves the old wearer's skill in the new one's menu list until the next battle. It can't be used.
 
-**Round 222 (mod build 4ce0630a, apworld build 3e0ad6c8): progressive Mastery Ranks (the user, 2026-12-23).** Not tested in game yet.
+**Round 222 (mod build 4ce0630a, apworld build 3e0ad6c8): progressive Mastery Ranks (the user, 2026-12-23).** Passed on UE4SS v3.0.1 and v4.0.0.
 - Option `mastery_rank_items` (one_per_rank by default, or progressive), slot data for Universal Tracker only. The mod needs no setting: a progressive item is rank 0 in the game id, and `state.heldRanks` counts it as the Vision's next rank with a skill.
 - "Progressive Camille Mastery Rank" and "Progressive Camille Mastery Rank (Lid)", with as many copies as the seed has ranks for that Vision.
 
@@ -570,7 +570,7 @@ Along the same lines, I would also want an option for players to start with all 
 - Maps 3272 and 10042 share their layout: the save point is at (16688, -825, 203) on both. So Fina's spot (16981, 1662, 302) should hold for him, as a `spot` boss with battle sprite 2067.
 - The game's own door to him (uid 3) is off from story 7090, and needs no change.
 
-**Built (round 219, mod 1.1.6 build 33c2a3d7, apworld build e83757eb):** `boss:9049` and its Crystal Fragment, with win flag 1966. The logic asks for tier D and for light or dark resistance. He has a pin and a face in the PopTracker pack. He stands there only in seeds that hold him (`cfg umbra`), so he needs a new seed. The fight and its checks passed (the user, 2026-12-23). His checks also ask for Tellus in the Forest Path (the user, commit 9cf2b15, apworld build d50d7072). Losing to him, his difficulty and an older seed are still to test.
+**Built (round 219, mod 1.1.6 build 33c2a3d7, apworld build e83757eb):** `boss:9049` and its Crystal Fragment, with win flag 1966. The logic asks for tier D and for light or dark resistance. He has a pin and a face in the PopTracker pack. He stands there only in seeds that hold him (`cfg umbra`), so he needs a new seed. The fight and its checks passed (the user, 2026-12-23). His checks also ask for Tellus in the Forest Path (the user, commit 9cf2b15, apworld build d50d7072). Losing to him and an older seed passed too. Only his difficulty is still to test, by the testers.
 
 ## 77. The story's music for Leviathan and the Cave of Waters
 
@@ -581,7 +581,7 @@ Along the same lines, I would also want an option for players to start with all 
 - Cave of Waters (3080): `bgmList` has `BGM_PP_RURUKA_INORINOUTA` (Luka's song) below story 3040 and `BGM_PP_DUNGEON_CAVE1` from 3040. An open start is at 8000.
 - `music.lua` writes the same fields, and puts the shipped values back when the shuffle is off. Both changes belong there, and `music_shuffle` should still win over them.
 
-**Built (round 219, mod 1.1.6 build 33c2a3d7):** with the shuffle off, a seed's save plays Luka's song in the Cave of Waters. Leviathan's fight no longer keeps the field's music, with the shuffle on too. It works on seeds already being played. Both passed (the user, 2026-12-23). A save that is not a seed's is still to test.
+**Built (round 219, mod 1.1.6 build 33c2a3d7):** with the shuffle off, a seed's save plays Luka's song in the Cave of Waters. Leviathan's fight no longer keeps the field's music, with the shuffle on too. It works on seeds already being played. Both passed (the user, 2026-12-23). A save that is not a seed's keeps the game's own music, which passed too.
 
 **Leviathan's cue:** the loop is right (the user, 2026-12-23). The fight uses `BGM_PP_VS_LEVIATHAN_B`, a loop with no intro, as his battle group names it. `ffrap_leviathan full` changes it to `BGM_PP_VS_LEVIATHAN`, which the story's scene starts from its chorus.
 

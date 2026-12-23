@@ -2815,7 +2815,11 @@ Passed, every open check.
 - Each copy teaches the Vision's next rank with a skill (1, 3, 5, 7, 9), in the order the copies arrive. With chaos, that is the skill dealt to the rank.
 - The checks, the logic and the tracker pack are the same as before.
 
-Not tested in game yet: the checks are in [playtesting.md](playtesting.md).
+**Results (the user, 2026-12-23, mod 4ce0630a, apworld 3e0ad6c8):** passed. The optional check with `each_character` goes to the testers.
+- UE4SS v4.0.0, with `music_shuffle` and DeathLink on: the first copy teaches rank 1, the second rank 3, and both skills stay. No errors from the mod in the log.
+- UE4SS v3.0.1, a new seed with `music_shuffle` off: the Seed tab, the Mastery Bonuses list, the Cave of Waters, and the wins against Leviathan, Umbra and Lazarov. No errors from the mod in the log.
+- The user asked why Lid got "Lid: Mechamog Scan" with progressive party skills. It is as designed: the six Mechabo quest skills have no level, so `Progressive Lid Skill` leaves them out, and each is always its own item (idea 28).
+- Off-line, 266 seeds with random options, solo and two players: 259 filled and can be won. The other 7 stopped with the "Turn off a shuffle option" message, as they had more items than filler to replace.
 
 ## Round 221 (the user, 2026-12-23: the Seed tab; built: mod 1.1.6 build 76eb66f0, apworld unchanged, d50d7072)
 
@@ -2858,7 +2862,10 @@ The leftover tutorial scenes (idea 78) are not in this round, as the user wanted
 - Both of Leviathan's cues play. The loop, the default, is the right one.
 - The tracker pack: its build in the title bar, the map following the player, the continent unlocks' colors and names, the counters, the pins of bosses, side quests, shops and Umbra, the received items lighting up, and the Items tab fitting the screen.
 
-The checks still open are in [playtesting.md](playtesting.md).
+**The rest (the user, 2026-12-23, mod 4ce0630a):** passed.
+- Umbra is there again after a loss, or after leaving the map before the fight. He is not there on a seed made before this build.
+- A save that is not a seed's has the game's own music. With `music_shuffle` on, both places play a shuffled track.
+- How hard he is stays open, as the user had the scaling turned down. The user wants him in the highest tier: he is close to the last story boss before the Crystal Tower, and very hard in the base game. He is in it (D, level 50).
 
 ## Round 218 (2026-12-22: PR #4 by SoriiOnABudget merged; built: mod 1.1.5 build d768d986, apworld build fa2ecaa3)
 
@@ -2870,6 +2877,8 @@ The checks still open are in [playtesting.md](playtesting.md).
 - The pack had no source for the Ancient Bow, so its logic never showed Dabih. A side quest is a source now.
 
 Not tested in game yet: the checks are in [playtesting.md](playtesting.md).
+
+**Results (the user, 2026-12-23, mod 4ce0630a, apworld 3e0ad6c8):** passed: Chloe's event gives the Archipelago item and sends `quest:100`, no Ancient Bow comes with it, and Dabih's pedestal starts the fight and sends `boss:9952`. His difficulty and an older seed are still open.
 
 ## Round 217 (the user, 2026-12-21: no Lazarov on the balcony; built: mod 1.1.5 build 1513238c, apworld unchanged, f1ee6044)
 
