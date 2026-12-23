@@ -2,7 +2,7 @@
 
 Only open items that still need to be tested in game live here. Once tested, record the results in [docs/playtesting_archive.md](playtesting_archive.md) and remove completed items from this file. Automated suite tests are documented in [tests/README.md](../tests/README.md).
 
-Current builds: mod and world `1.1.6` (mod build `33c2a3d7`, apworld build `e83757eb`), on the game as updated on 2026-12-10. The last release is v1.1.5 (tester pre-release, tag `1.1.5`, from dddadbe, 2026-12-22: mod build `d768d986`, apworld build `fa2ecaa3`).
+Current builds: mod and world `1.1.6` (mod build `33c2a3d7`, apworld build `d50d7072`), on the game as updated on 2026-12-10. The last release is v1.1.5 (tester pre-release, tag `1.1.5`, from dddadbe, 2026-12-22: mod build `d768d986`, apworld build `fa2ecaa3`).
 
 Install: copy `Scripts`, `Assets` and the apworld from `dist`. Send the `[FFRAP]` lines of `UE4SS.log`. If the game crashes, send `Mods/FFRArchipelago/ap_trace.txt`, the crash folder, and the log before starting the game again.
 
@@ -12,7 +12,7 @@ Install: copy `Scripts`, `Assets` and the apworld from `dist`. Send the `[FFRAP]
 
 Umbra is a boss check in the Wandering Lands. Leviathan's fight and the Cave of Waters have the music they have in the story. Copy `Scripts` and the apworld. Umbra needs a new seed with `include_bosses` on. The music works on any seed, but `music_shuffle` must be off.
 
-- [ ] The log shows mod `1.1.6` (build `33c2a3d7`) and the client apworld build `e83757eb`.
+- [ ] The log shows mod `1.1.6` (build `33c2a3d7`) and the client apworld build `d50d7072`.
 - [ ] Umbra stands in the Wandering Lands, at the spot where Archwitch Fina stands on the Battlefield. Say if his sprite is a white square, floats or sinks.
 - [ ] Walking up to him starts the fight. After the win the screen comes back, he is gone, and the log has `check boss:9049` and `check fragment:9049`.
 - [ ] Lose to him, or leave the map before fighting: he is there again, and the fight starts again.
@@ -56,7 +56,7 @@ A tester playing in another language saw the stand-ins in shops, not the Archipe
 
 Pack v1.1.6, mod and apworld 1.1.6. The pack's build is in PopTracker's title bar after the layout's name. Install and use: [docs/poptracker.md](poptracker.md). Say which layout you use (1440p or compact) and send a screenshot with anything that looks wrong.
 
-- [ ] The title bar shows the pack's build (`v1.1.6 build b53dc141`) after loading it. Say which build you have.
+- [ ] The title bar shows the pack's build (`v1.1.6 build f1aaa09a`) after loading it. Say which build you have.
 - [ ] The map tab follows you: walk into a town, a dungeon, and back to the world map. It should switch within about a second.
 - [ ] Each continent unlock has its own color and short name.
 - [ ] The counters at the top of the Items tab: "Done" matches the client's count, and PopTracker does not stutter while they update.

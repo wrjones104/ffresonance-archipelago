@@ -272,6 +272,34 @@ class TestDefault(FFResonanceTestBase):
         self.assertFalse(pool & {game_id * 1000 + 1 for game_id in COLOSSEUM_PROOFS})
 
 
+class TestPharmBehindTellus(FFResonanceTestBase):
+    options = {"include_tablet_shards": True, "include_bosses": True, "start_with_airship": False,
+               "final_boss_characters": 2, "final_boss_visions": 0, "final_boss_fragments": 3}
+
+    def test_north_woods_and_wandering_lands_are_behind_tellus(self) -> None:
+        south_chest = chest_location(self, "chest:3271:0")
+        north_chest = chest_location(self, "chest:3271:1")
+        north_shard = self.multiworld.get_location(NAME_OF_KEY["shiny:3271:1"], self.player)
+        wandering_chest = chest_location(self, "chest:3272:0")
+        wandering_shard = self.multiworld.get_location(NAME_OF_KEY["shiny:3272:0"], self.player)
+        umbra = self.multiworld.get_location("Wandering Lands: Umbra", self.player)
+
+        self.collect_by_name(["Airship", "Pharm Unlock", "Gronoa Unlock", "Mysidia Unlock", "Fina", "Nichol"])
+        self.collect_visions(4)
+        self.assertTrue(south_chest.can_reach(self.multiworld.state))
+        for loc in (north_chest, north_shard, wandering_chest, wandering_shard, umbra):
+            self.assertFalse(loc.can_reach(self.multiworld.state), loc.name)
+
+        self.collect_by_name(["Jake"])
+        self.collect_visions(5)
+        for loc in (north_chest, north_shard, wandering_chest, wandering_shard):
+            self.assertTrue(loc.can_reach(self.multiworld.state), loc.name)
+        self.assertFalse(umbra.can_reach(self.multiworld.state), "Tier D needs 6 continents")
+
+        self.collect_by_name(["Lanzelt Unlock", "Kolobos Unlock"])
+        self.assertTrue(umbra.can_reach(self.multiworld.state))
+
+
 class TestDeathLink(FFResonanceTestBase):
     """DeathLink on: the client reads it from the slot data; older mods still connect, without DeathLink."""
     options = {"death_link": True}
@@ -1547,9 +1575,9 @@ class TestData(FFResonanceTestBase):
         areas = {b["key"]: b["area"] for b in BOSSES}
         self.assertEqual((areas[f"boss:{MARAUDER}"], areas[f"boss:{LIQUID_THUNDER}"]), ("Lanzelt", "Dirnado"))
         self.assertFalse([b["name"] for b in BOSSES if b["kind"] == "story" and b["vanilla"] is not None])
-        # Round 219: Umbra, on Pharm's plateau, past Ignis at the top of Mt. Reizan.
+        # Round 219: Umbra, on Pharm's plateau, past Ignis (Mt. Reizan) and Tellus (Forest Path).
         umbra = next(b for b in BOSSES if b["name"] == "Wandering Lands: Umbra")
-        self.assertEqual((umbra["key"], umbra["area"], umbra["after_boss"], umbra["tier"]), ("boss:9049", "Pharm", [9046], "D"))
+        self.assertEqual((umbra["key"], umbra["area"], umbra["after_boss"], umbra["tier"]), ("boss:9049", "Pharm", [9048, 9046], "D"))
         # a fragment sits where its boss does, with the same fights before it
         bosses = {int(b["key"].split(":")[1]): b for b in BOSSES}
         for f in FRAGMENTS:

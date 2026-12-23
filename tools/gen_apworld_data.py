@@ -210,8 +210,9 @@ NO_ROUTE_CHESTS = {"chest:2012:1"}
 # Round 78 (the user): every chest in Dragon's Maw (3010) is past Intangir, airship or not. Its
 # Tablet Shard and the Rogue Magitek Weapon are too.
 # Round 158: the Battlefield (10042) is reached through Fina's Psyche (3210's door 18, then 10044).
+# Wandering Lands (3270, 3272) lies past Tellus in the Forest Path (9048).
 AFTER_BOSS = {3210: [9038], 3211: [9038], 3212: [9038], 10042: [9038], 10044: [9038], 3250: [9075, 9074, 9073],
-              3010: [7042]}
+              3010: [7042], 3270: [9048], 3272: [9048]}
 # Round 158: a boss's place where its map's own name would mislead: the Battlefield is a memory
 # inside Fina's Psyche.
 BOSS_PLACES = {10042: "Fina's Psyche"}
@@ -238,7 +239,9 @@ AFTER_BOSS_KEYS = {9051: {"chest:3280:2", "chest:3280:5", "chest:3280:6", "chest
                    **{group: {"chest:3180:1", "chest:3180:3", "chest:3180:4", "shiny:3180:14", "boss:9031"}
                       for group in (9088, 9089)},
                    # Earth Shrine Chests 4 to 6 (x 14900) are past Belmodar's triggers (x 11592 to 11767).
-                   9004: {"chest:3000:4", "chest:3000:5", "chest:3000:6"}}
+                   9004: {"chest:3000:4", "chest:3000:5", "chest:3000:6"},
+                   # Forest Path's North Woods checks lie past Tellus (9048).
+                   9048: {"chest:3271:1", "shiny:3271:1"}}
 # Round 74: places past a boss fight on the world map. A tester found them in logic with a party
 # the boss would beat. Each entry gives the world-map doors on the boss's far side and more maps:
 # every location on those maps and on the maps their doors lead to is past the boss, and so are
