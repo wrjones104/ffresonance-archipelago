@@ -25,26 +25,6 @@ Lazarov and Archwitch Fina came back and were beaten on 2026-12-22. Two checks a
 - [ ] Save after a boss win, quit the game and load again. The `boss flags:` line does not come back, and Lazarov stays gone.
 - [ ] On a seed where the Arena is not started: clear its first rank. No `check boss:9029` line comes.
 
-### Round 216: 25 fragments, and the feel past the level cap
-
-The cap itself passed on 2026-12-22. Copy `Scripts` and the apworld.
-
-- [ ] A new seed with no `final_boss_fragments` in its yaml: the Seed tab asks for 25 fragments.
-- [ ] Raise a cap you had set. The next `scale:` line has the higher levels.
-- [ ] Say how the EXP, gil and MRP feel once you are past the cap: they stop growing with the levels.
-
-### Round 215: learned passives in the Skills list, and shop prices up to 3,000
-
-Copy `Scripts` and the apworld. The first checks need a `mixed_skill_chaos` seed where a character has received a passive (such as "Archwitch Fina: HP +20%"). An existing seed works for them. The last one needs a new seed.
-
-- [ ] The log shows the line `skill list: SetActionIdList hook registered` once you are on the field.
-- [ ] Open Equipment & Abilities on that character and point at **Skills** on the left. The Skill List shows the passive after the active skills, with its name and icon. The log says `skill list: <name> shows 1 passives`.
-- [ ] Move to the other categories (the Vision, Limit Bursts, Summon Esper) and back. The passive shows only under Skills.
-- [ ] Move onto the passive in the Skill List. Say what the tooltip shows, and whether anything looks wrong.
-- [ ] A character with no passive has the same list as before.
-- [ ] If the game crashes or freezes in that menu, send `ap_trace.txt`: its last line names the step. If the passive is missing, send the `skill list:` lines.
-- [ ] A new seed with shopsanity and no `shop_price_max` in the yaml: no shop slot costs more than 3,000 gil.
-
 ### Round 214: shops and the Arena in another language
 
 A tester playing in another language saw the stand-ins in shops, not the Archipelago items: the mod matched the stand-ins' English names. It now reads them from the game in its own language. This is not in v1.1.4: test it with the next release. Copy `Scripts` and the apworld. It needs a seed with shopsanity on, and for the last check `arena_ranks` 1 or more. Set the game's text language to anything but English (German, French, Japanese).
@@ -55,18 +35,6 @@ A tester playing in another language saw the stand-ins in shops, not the Archipe
 - [ ] The buy dialog names the Archipelago item. Buying it sends the check.
 - [ ] Optional: the Colosseum's first-time reward line names the Archipelago item.
 - [ ] Switch back to English: shops still show the Archipelago items.
-
-### Round 213: Normal's band, the low-level cap, small parties, late Cave Masters (ideas 65 and 68)
-
-Copy `Scripts` and the apworld, and generate a new seed. Play on vanilla skills (no `mixed_skill_chaos`) unless a check says otherwise. The `scale:` line in the log gives each band.
-
-- [ ] The log shows mod `1.1.4` (build `d2b7c333`, the v1.1.4 release) or a later build, and the client apworld build `67e92685`.
-- [ ] A level 1 start off Grandshelt (Mysidia, Pharm or Gronoa) on Normal: enemies are at level 1 (`1 to 1` in the `scale:` line), and the first fights can be won. Say how hard they hit.
-- [ ] A Grandshelt start on Normal at party level 3 to 5: field enemies take more than one or two hits, and the first boss is a real fight (round 159's report, which this round must not bring back).
-- [ ] Party level 20 to 30 on Normal with four members, in a region ahead of the party: enemies sit two levels over the centre at most. Say how long hallway fights take, and whether they still feel spongy.
-- [ ] With three members, the `scale:` line's enemy HP and attack are 6% lower than with four (one empty slot).
-- [ ] Salome's Crystal Fragment and fight come into logic only with five members and four continents; Jotunn's and Malboro Varietas's only with six continents and the Airship.
-- [ ] Optional, on a `mixed_skill_chaos` seed: Casual, for enemies and bosses, feels like vanilla Normal.
 
 ### PopTracker map tracker beta (idea 47)
 
@@ -85,9 +53,3 @@ Pack v1.1.5, mod and apworld 1.1.5. The pack's build is in PopTracker's title ba
 - [ ] A Vision's stars match its awakening level in the save (0 to 3), after an upgrade too.
 - [ ] Story and cave bosses light up when beaten, and checks past a beaten boss turn green.
 - [ ] The whole Items tab fits your screen in the layout you picked.
-
-### Round 212: mixed chaos (idea 28)
-
-Everything else passed (2026-12-16). This one goes to the v1.1.3 testers. It needs a seed with `mixed_skill_chaos: true`.
-
-- [ ] A character who receives a passive ("Rain: HP +20%") has its effect with no AP spent. Say whether a menu lists it.

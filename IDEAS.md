@@ -232,7 +232,7 @@ More on synchro (2026-12-15, off-line, after round 204). The game calls the leve
 - Slot data `mastery_rank_deal` (the tracker takes it back); the client sends `cfg rankdeal`. `awakening.RankSkill` gives a rank's dealt skill to `GateRanks` and to the Mastery Bonuses list. The abilities menu reads the rows, so it needed no change.
 - A Vision's Master Skill turns on its rank rows, so it should give the dealt skills (round 205 showed that it reads them live). Not tried in a chaos seed.
 
-**Round 212 (mod build 7886577e, apworld build 73906f07): mixed chaos. Passed, and released in v1.1.3 (tester, 2026-12-16).** One check is left for the testers: the effect of a passive that came as an item. `mixed_skill_chaos`, one switch, built before v1.1.3 so that all the shuffled skills ship together (the user, 2026-12-16).
+**Round 212 (mod build 7886577e, apworld build 73906f07): mixed chaos. Passed, and released in v1.1.3 (tester, 2026-12-16).** The last check, the effect of a passive that came as an item, passed on 2026-12-23. `mixed_skill_chaos`, one switch, built before v1.1.3 so that all the shuffled skills ship together (the user, 2026-12-16).
 - It sets `shuffle_party_skills` and `shuffle_vision_awakening` to chaos. It sets `shuffle_mastery_ranks` to chaos only when that is on, as the ranks add up to 1,040 checks. So the slot data, the client and the tracker needed nothing new.
 - `locations.deal_mixed_skills` deals one pool over the members' level slots, the awakening slots of the seed's Visions and, with ranks shuffled, their rank slots. Any slot takes an active or a passive. `swap_until_settled` is the swap loop the three older deals had each written out.
 - The rules: nobody has a skill twice, counting what they keep. Pinned skills stay. A signature move stays on an awakening slot. Every Vision has an active before any awakening, as the mod's stand-in for a level not received must be one. Each capability the boss logic counts is on at least one awakening slot, since it does not count the ranks.
@@ -245,7 +245,7 @@ More on synchro (2026-12-15, off-line, after round 204). The game calls the leve
 - `tools/gen_poptracker.py` (idea 47) reads `SKILL_CAPS` too, so the pack's logic knows what a Vision skill dealt to a character does.
 - 80 seeds over four sets of options kept every rule, and the 40 that were filled can all be won. About 3 in 10 of the members' skills are passives.
 
-**Round 215 (mod build 9f8071e0): learned passives in the Skills list (the user, 2026-12-21). To test.** The user's Archwitch Fina had HP +20% from mixed chaos, and no menu showed it.
+**Round 215 (mod build 9f8071e0): learned passives in the Skills list (the user, 2026-12-21). Passed (2026-12-23).** The user's Archwitch Fina had HP +20% from mixed chaos, and no menu showed it.
 - The equipment menu's Skill List (`WBP_UnitSkillPanel_ActionList`) is filled by its Blueprint `SetActionIdList`, from the ids of the command picked on the left. Each entry (`WBP_ActionEntryBase`) looks its skill up by id with `FindActionData`, whatever its kind: the Resonance panel shows a master skill the same way. Passive rows have the same name, icon and description fields as active ones.
 - `G.SKILL_PANEL`: a hook on `SetActionIdList` marks the list when it is on the member's first command (Skills) and the member has a passive it does not show. The fast tick calls `SetActionIdList` again with the passives after the actives. The call is not made from the hook, as it would run the hooked function again under UE4SS's Lua lock.
 - Not known until it is tried: whether UE4SS turns the Lua table into the function's int array on both v3 and v4, and what the tooltip shows for a passive. A failed call is logged (`skill list: failed`).
@@ -552,6 +552,45 @@ Along the same lines, I would also want an option for players to start with all 
 
 **The user (2026-12-21):** a cap where scaled enemies and bosses stop growing, 25 to 99, on the Archipelago page with the other scaling settings, changed at any time. One cap for both. It does nothing with scaling off.
 
-**Built (round 216, mod 1.1.5 build 21b49d32):** `levelcap` (row `FFRAP_LevelCap`, default 99, no cap), or `ffrap_set levelcap <25-99>`. How it works is in [docs/scaling.md](docs/scaling.md), step 9. It is a setting of the player's, not a yaml option, as the rest of scaling is. Not yet tested in game.
+**Built (round 216, mod 1.1.5 build 21b49d32):** `levelcap` (row `FFRAP_LevelCap`, default 99, no cap), or `ffrap_set levelcap <25-99>`. How it works is in [docs/scaling.md](docs/scaling.md), step 9. It is a setting of the player's, not a yaml option, as the rest of scaling is. Passed (the user, 2026-12-22 and 2026-12-23).
 
 **To find out:** which caps feel right, and whether EXP, gil and MRP stopping at the cap slows a run too much.
+
+## 76. Umbra's second fight as a boss location
+
+**The user (2026-12-23):** add Umbra to the next release, in the Wandering Lands, where Archwitch Fina stands on the Battlefield.
+
+**Known (off-line):**
+- Group 9049, unit 2067, level 50 (tier D), 260,000 HP, map 3272. Weak to light, halves dark. He counters light attacks, and charges power when hit by anything else.
+- His script (7180) only plays `C07_718_01`'s lines at the start. The fight has no lose event, guest or fixed party.
+- Maps 3272 and 10042 share their layout: the save point is at (16688, -825, 203) on both. So Fina's spot (16981, 1662, 302) should hold for him, as a `spot` boss with battle sprite 2067.
+- The game's own door to him (uid 3) is off from story 7090, and needs no change.
+
+**To do:** a win flag clear of 1250 to 1289, the location and its Crystal Fragment, his logic rule, his PopTracker pin, and the mod showing him only on seeds that hold him.
+
+## 77. The story's music for Leviathan and the Cave of Waters
+
+**From players (the user, 2026-12-23):** Leviathan's fight should have its own music, and the Cave of Waters the track with Luka's voice.
+
+**Known (off-line):**
+- Leviathan: group 9021 names `BGM_PP_VS_LEVIATHAN_B`, but it is the one group with `isForceContinueBGM` on, so the fight keeps the field's music. In the story, the scene before it (`C03_317_01`) starts `BGM_PP_VS_LEVIATHAN` from its chorus. The mod skips that scene. Turn the field off, then hear which of the two cues is right.
+- Cave of Waters (3080): `bgmList` has `BGM_PP_RURUKA_INORINOUTA` (Luka's song) below story 3040 and `BGM_PP_DUNGEON_CAVE1` from 3040. An open start is at 8000.
+- `music.lua` writes the same fields, and puts the shipped values back when the shuffle is off. Both changes belong there, and `music_shuffle` should still win over them.
+
+## 78. Skip the leftover tutorial scenes
+
+**The user (2026-12-23):** cut these story and tutorial scenes. They can wait for the release after next.
+
+| Scene | What starts it | What to do |
+|---|---|---|
+| Fast travel, after Scott in Dream of an Idealist | `SubEv_C01_Rain_02` runs `Tutorial_FastTravel_Scott` next | empty its `ContinuousEventList` |
+| Dilmagia's notice board | `SubEv_C02_BulletinBoard`, flag 221 off | set 221 |
+| Water Shrine's box | `SubEv_05Old_Dng44_GimEv`, flag 318 off | set 318 |
+| Colosseum, outside | `SubEv_C01_Arena_01`, flag 154 off | set 154 |
+| Colosseum, the man inside | `SubEv_C01_Arena_02` on the door, flag 155 off | set 155 |
+| Mobliz Shipyard's top floor | `C02_Moburizu_001_01` to `003_01`, flags 206 to 208; the levers set 209 | set 206 to 209, and check lift 73 |
+| Last Resonance, in the final battle | battle event 8170 of group 9055, which holds only `Tutorial_AllOutBattle` | clear the group's `battleEventId` |
+
+- The shipyard's levers start switched off, and the right one turns lift 73 on. `G.WakeShipyardElevators` turns 73 on already, so the levers should not be needed. This is the one that can block a player if it is wrong.
+- Flag 222 off plays a "you cannot come back for a while" warning in the shipyard. It is not true in an open world, so it could go too.
+- All of it is in the mod, so it can work on a seed that is already being played.

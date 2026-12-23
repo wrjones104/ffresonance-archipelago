@@ -2800,6 +2800,14 @@ The user: start the rest of the boss work (Evan, Lazarov, Gilgamesh, the charact
 
 **Results (the user, 2026-12-11, mod 0d3c9a47):** passed. Talking to the receptionist, the menu's first battle shows the Archipelago item from the first frame, and every battle after it too. Nothing is left open for v0.34.0.
 
+## Rounds 212, 213, 215 and 216: what was left (the user, 2026-12-23)
+
+Passed, every open check.
+- **Round 216:** a new seed with no `final_boss_fragments` in its yaml asks for 25 fragments. Raising a set cap gives higher levels in the next `scale:` line. EXP, gil and MRP past the cap seem fine, but the user did not play long past it. They hope players set the cap near where they expect to peak, and the modifiers can be raised if it feels slow.
+- **Round 215:** a learned passive shows in the Skills list after the active skills, only under Skills, and the tooltip looks right. A character with no passive has the same list as before. With shopsanity and no `shop_price_max`, no slot costs more than 3,000 gil.
+- **Round 213:** Normal's band at level 1 off Grandshelt, at party level 3 to 5 in Grandshelt, and at 20 to 30 in a region ahead; the 6% cut for an empty slot; the later logic for Salome, Jotunn and Malboro Varietas; Casual on a `mixed_skill_chaos` seed.
+- **Round 212:** a passive that came as an item has its effect with no AP spent.
+
 ## Round 218 (2026-12-22: PR #4 by SoriiOnABudget merged; built: mod 1.1.5 build d768d986, apworld build fa2ecaa3)
 
 **Merged:** the PopTracker maps, pins, counters and hint marks (idea 47), Chloe's weapon event as "Quest: Chloe's Weapon" (`quest:100`), and Dabih, the Bow's pedestal, as a Chamber of Arms location. The PR's own notes called this round 215.
