@@ -23,7 +23,7 @@ SLOT_OPTIONS = ("tablet_shards_required", "include_shinies", "include_crystals",
                 "include_chamber_of_arms", "include_merchant_ships", "shopsanity", "restock_shop",
                 "shuffle_party_skills", "party_skill_level_cutoff", "party_skill_items",
                 "shuffle_vision_awakening", "vision_awakening_items",
-                "shuffle_mastery_ranks", "mastery_rank_checks", "mastery_rank_cutoff")
+                "shuffle_mastery_ranks", "mastery_rank_checks", "mastery_rank_items", "mastery_rank_cutoff")
 
 
 class FFResonanceSettings(settings.Group):

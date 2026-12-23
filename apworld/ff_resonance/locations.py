@@ -158,6 +158,12 @@ def chosen_ranks(world: FFResonanceWorld) -> list[dict]:
             and loc["rank"]["rank"] <= cutoff and loc["rank"]["vision"] in visions]
 
 
+def rank_item(world: FFResonanceWorld, rank: dict) -> int:
+    """The AP item for a rank's skill: its own, or with progressive ranks its Vision's (rank 0)."""
+    progressive = world.options.mastery_rank_items.value == world.options.mastery_rank_items.option_progressive
+    return rank["item"] - (rank["rank"] if progressive else 0)
+
+
 def rank_rule(world: FFResonanceWorld, rank: dict):
     """The Vision, the member who must earn the rank (when it is one member's), and RANK_CONTINENTS."""
     names = [ITEMS[rank["vision"]]["name"]]
@@ -563,7 +569,7 @@ def create_regions_and_locations(world: FFResonanceWorld) -> None:
         elif "awaken" in loc:
             world.vanilla_items.append(awakening_item(world, loc["awaken"]["vision"], loc["awaken"]["level"]))
         elif "rank" in loc:
-            world.vanilla_items.append(loc["rank"]["item"])
+            world.vanilla_items.append(rank_item(world, loc["rank"]))
         elif loc["vanilla"] is not None and location.item is None and not hammer_twice:
             world.vanilla_items.append(loc["vanilla"])
         # A gift's second item goes into the pool in place of a filler.

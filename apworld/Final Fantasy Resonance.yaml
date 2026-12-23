@@ -466,6 +466,14 @@ Final Fantasy Resonance:
     any_character: 50
     each_character: 0
 
+  mastery_rank_items:
+    # one_per_rank: each rank is its own item, such as "Camille: Mastery Rank 5".
+    # progressive: each Vision has a Progressive Mastery Rank item. Each copy teaches the skill of its
+    # next rank, in order. With each_character, every character has their own, such as "Progressive
+    # Camille Mastery Rank (Lid)".
+    one_per_rank: 50
+    progressive: 0
+
   mastery_rank_cutoff:
     # With shuffle_mastery_ranks on, ranks past this one are not shuffled: characters earn their
     # skills with MRP as usual. Rank 7 takes about 1,200 MRP with a Vision, and rank 9 about 5,000.

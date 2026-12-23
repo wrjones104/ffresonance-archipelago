@@ -2571,6 +2571,38 @@ class TestMasteryRanksUnshuffledPartyAndVisions(RankTestBase):
         self.assertEqual({name.split("(")[1] for name in self.ranks()}, {"Rain)", "Lid)"})
 
 
+class TestMasteryRanksProgressive(RankTestBase):
+    """Round 222: a progressive item per Vision, one copy for each rank up to the cutoff."""
+    options = {"shuffle_mastery_ranks": "vanilla", "mastery_rank_items": "progressive", "shuffle_visions": True}
+
+    def test_a_copy_per_rank_and_no_item_for_one_rank(self) -> None:
+        copies = collections.Counter(self.rank_items())
+        self.assertEqual(len(copies), VISIONS)
+        self.assertEqual(set(copies.values()), {RANKS_TO_7})
+        self.assertEqual(copies["Progressive Camille Mastery Rank"], RANKS_TO_7)
+        self.assertEqual(sum(copies.values()), len(self.ranks()))
+
+    def test_the_mod_gets_rank_0(self) -> None:
+        item = ITEMS[self.world.item_name_to_id["Progressive Camille Mastery Rank"]]
+        self.assertEqual((item["kind"], item["game_id"] % 10), ("rank", 0))
+
+    def test_the_slot_data_has_the_option(self) -> None:
+        self.assertEqual(json.loads(json.dumps(self.world.fill_slot_data()))["mastery_rank_items"], 1)
+        rebuilt = TestTrackerRebuild.rebuilt(self).worlds[1]
+        self.assertEqual(rebuilt.options.mastery_rank_items.value, 1)
+
+
+class TestMasteryRanksProgressiveEachCharacter(RankTestBase):
+    options = {"shuffle_mastery_ranks": "chaos", "mastery_rank_items": "progressive", "mastery_rank_checks": "each_character",
+               "mastery_rank_cutoff": 9, "shuffle_visions": True, "shuffle_party_members": True}
+
+    def test_each_member_has_their_own_copies(self) -> None:
+        copies = collections.Counter(self.rank_items())
+        self.assertEqual(len(copies), VISIONS * MEMBERS)
+        self.assertEqual(set(copies.values()), {ALL_RANKS})
+        self.assertEqual(copies["Progressive Camille Mastery Rank (Lid)"], ALL_RANKS)
+
+
 DUAL_SPELLBLADE, BARTZ = 1414, 13105
 
 

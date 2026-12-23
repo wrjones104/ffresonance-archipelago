@@ -462,6 +462,19 @@ class MasteryRankChecks(Choice):
     default = 0
 
 
+class MasteryRankItems(Choice):
+    """
+    one_per_rank: each rank is its own item, such as "Camille: Mastery Rank 5".
+    progressive: each Vision has a Progressive Mastery Rank item. Each copy teaches the skill of its
+    next rank, in order. With each_character, every character has their own, such as "Progressive
+    Camille Mastery Rank (Lid)".
+    """
+    display_name = "Mastery Rank Items"
+    option_one_per_rank = 0
+    option_progressive = 1
+    default = 0
+
+
 class MasteryRankCutoff(Range):
     """
     With shuffle_mastery_ranks on, ranks past this one are not shuffled: characters earn their
@@ -593,6 +606,7 @@ class FFResonanceOptions(PerGameCommonOptions):
     vision_awakening_items: VisionAwakeningItems
     shuffle_mastery_ranks: ShuffleMasteryRanks
     mastery_rank_checks: MasteryRankChecks
+    mastery_rank_items: MasteryRankItems
     mastery_rank_cutoff: MasteryRankCutoff
     mixed_skill_chaos: MixedSkillChaos
     death_link: FFRDeathLink
@@ -613,7 +627,7 @@ option_groups = [
     OptionGroup("Items", [ShufflePartyMembers, ShuffleVisions, ShuffleKeyItems, ShuffleSummons, ExtraMagicite, EarlyHealingVision]),
     OptionGroup("Party Skills", [ShufflePartySkills, PartySkillLevelCutoff, PartySkillItems]),
     OptionGroup("Vision Awakening", [ShuffleVisionAwakening, VisionAwakeningItems]),
-    OptionGroup("Mastery Ranks", [ShuffleMasteryRanks, MasteryRankChecks, MasteryRankCutoff]),
+    OptionGroup("Mastery Ranks", [ShuffleMasteryRanks, MasteryRankChecks, MasteryRankItems, MasteryRankCutoff]),
     OptionGroup("Mixed Skills", [MixedSkillChaos]),
     OptionGroup("Death Link", [FFRDeathLink, DeathLinkMode, DeathLinkHpLoss]),
     OptionGroup("Cosmetics", [MusicShuffle]),

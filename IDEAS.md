@@ -193,12 +193,16 @@ More on synchro (2026-12-15, off-line, after round 204). The game calls the leve
 - Options: `shuffle_mastery_ranks` (off, vanilla, and chaos since round 211), `mastery_rank_checks` (any_character, each_character), `mastery_rank_cutoff` (1 to 9, 7).
 - Data: `gen_from_dump.vision_mastery` writes `data/game/vision_mastery.tsv`. `gen_apworld_data` makes `MASTERY_RANKS` in `data.py`.
 - Locations `rank:<vision>:<rank>` ("Camille Mastery Rank 5"), or `rank:<vision>:<rank>:<unit>` ("Camille Mastery Rank 5 (Lid)"), for the Visions the seed gives and the members who can join. A check is sent once the save's MRP meets the rank.
-- Items "Camille: Mastery Rank 5" and "Camille: Mastery Rank 5 (Lid)" (kind `rank`, game id unit * 1,000,000 + vision * 10 + rank, unit 0 for everyone's). One per rank. There is no progressive item yet.
+- Items "Camille: Mastery Rank 5" and "Camille: Mastery Rank 5 (Lid)" (kind `rank`, game id unit * 1,000,000 + vision * 10 + rank, unit 0 for everyone's). One per rank, or progressive since round 222.
 - Logic: the Vision, the member, and one more continent in reach for each rank (`RANK_CONTINENTS`: 1 for rank 1, up to 5 for rank 9). Boss logic does not count a rank's skill, so the items are useful, not progression.
 - The mod (`awakening.GateRanks`): the skill of every rank up to the cutoff is cleared from its row, and a received one sits in rank 0. Stat ranks, ranks past the cutoff and the Master Skills stay the game's.
 - With each character's own items, a Vision's rows are for its wearer. With nobody wearing it, they are for the first member with its Master Skill equipped (`RankUsers`). The fast tick writes them again when a Vision changes hands. A Vision nobody wears shows no rank skills in its list until someone puts it on.
 - Full generation with the largest settings (each character, cutoff 9, both chaos modes) makes 1,845 locations and fills in about a second.
 - Known and left: a Vision moved to another member leaves the old wearer's skill in the new one's menu list until the next battle. It can't be used.
+
+**Round 222 (mod build 4ce0630a, apworld build 3e0ad6c8): progressive Mastery Ranks (the user, 2026-12-23).** Not tested in game yet.
+- Option `mastery_rank_items` (one_per_rank by default, or progressive), slot data for Universal Tracker only. The mod needs no setting: a progressive item is rank 0 in the game id, and `state.heldRanks` counts it as the Vision's next rank with a skill.
+- "Progressive Camille Mastery Rank" and "Progressive Camille Mastery Rank (Lid)", with as many copies as the seed has ranks for that Vision.
 
 **Round 207 (mod build 52cc031d): the checks and skills in the Mastery Bonuses list (the user's ask). Passed (2026-12-15).**
 - The first build (c814cf61) froze the game as the list opened: its hook loaded the lock icon (see the lesson in CLAUDE.md). What a draw needs is now loaded on the tick.

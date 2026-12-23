@@ -325,6 +325,7 @@ AWAKEN_LEVELS = (1, 2, 3)
 # Idea 28 (round 206): the Mastery Ranks with a skill. A rank's item and location are its base + who *
 # 1_000_000 + vision * 10 + rank, where who is the member's unit id less 1000, or 0 for one that any
 # member earns or uses. The game id the mod gets is unit * 1_000_000 + vision * 10 + rank, unit 0 for any.
+# Rank 0 is a progressive item (round 222): the Vision's next rank with a skill.
 RANK_ITEM_BASE = 980_000_000
 RANK_LOCATION_BASE = 6_500_000_000
 # Each member's level table, DT_UnitLevelParameter<name> (G.LEVEL_TABLE in game.lua).
@@ -784,8 +785,8 @@ def read_awakenings(items: dict[int, dict], vision_ids: list[int]) -> list[dict]
 def read_mastery_ranks(items: dict[int, dict], vision_ids: list[int], units: dict[int, dict],
                        members: list[int]) -> list[dict]:
     """Idea 28 (round 206): a location and an item per Vision and Mastery Rank with a skill
-    (data/game/vision_mastery.tsv), once for any member (unit None) and once for each of them. No boss
-    logic counts a rank's skill."""
+    (data/game/vision_mastery.tsv), and a progressive item per Vision (round 222), once for any member
+    (unit None) and once for each of them. No boss logic counts a rank's skill."""
     ranks = []
     for r in read_tsv("game/vision_mastery.tsv"):
         vision, rank = int(r["vision"]), int(r["rank"])
@@ -799,6 +800,9 @@ def read_mastery_ranks(items: dict[int, dict], vision_ids: list[int], units: dic
             items[RANK_ITEM_BASE + place] = {"name": f"{name}: Mastery Rank {rank}{who}", "kind": "rank",
                                              "game_id": (unit or 0) * 1_000_000 + vision * 10 + rank, "count": 1,
                                              "category": "mastery"}
+            items[RANK_ITEM_BASE + place - rank] = {"name": f"Progressive {name} Mastery Rank{who}", "kind": "rank",
+                                                    "game_id": (unit or 0) * 1_000_000 + vision * 10, "count": 1,
+                                                    "category": "mastery"}
             ranks.append({"key": f"rank:{vision}:{rank}" + (f":{unit}" if unit else ""),
                           "name": f"{name} Mastery Rank {rank}{who}", "id": RANK_LOCATION_BASE + place,
                           "region": "Mastery Ranks", "area": OPEN_AREA, "open_world": True, "vanilla": None,

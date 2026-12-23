@@ -2808,6 +2808,15 @@ Passed, every open check.
 - **Round 213:** Normal's band at level 1 off Grandshelt, at party level 3 to 5 in Grandshelt, and at 20 to 30 in a region ahead; the 6% cut for an empty slot; the later logic for Salome, Jotunn and Malboro Varietas; Casual on a `mixed_skill_chaos` seed.
 - **Round 212:** a passive that came as an item has its effect with no AP spent.
 
+## Round 222 (the user, 2026-12-23: progressive Mastery Ranks; built: mod 1.1.6 build 4ce0630a, apworld build 3e0ad6c8)
+
+**Built:** `mastery_rank_items`, `one_per_rank` (the default, as before) or `progressive`. The user asked for it. It was not turned down before: round 206 only left it out.
+- Each Vision has one item, such as "Progressive Y'shtola Mastery Rank", with a copy for each rank up to the cutoff. With `each_character`, each member has their own, such as "Progressive Y'shtola Mastery Rank (Lid)".
+- Each copy teaches the Vision's next rank with a skill (1, 3, 5, 7, 9), in the order the copies arrive. With chaos, that is the skill dealt to the rank.
+- The checks, the logic and the tracker pack are the same as before.
+
+Not tested in game yet: the checks are in [playtesting.md](playtesting.md).
+
 ## Round 221 (the user, 2026-12-23: the Seed tab; built: mod 1.1.6 build 76eb66f0, apworld unchanged, d50d7072)
 
 **Built:** the Seed tab had the same gaps as the welcome window.
@@ -2816,7 +2825,7 @@ Passed, every open check.
 - The window and the tab take their lists from the same functions (`state.seedShuffles`, `state.seedOptionalChecks`, `state.seedExtras`), so a new option goes in one place.
 - A row is one line on the screen, so a long list goes over several rows, each with its prefix (`state.addPageRows`). A row holds at most 89 characters, the length of the longest "Locations" row before.
 
-Not tested in game yet: the checks are in [playtesting.md](playtesting.md).
+**Results (the user, 2026-12-23, mod 76eb66f0):** passed, every check. No row is cut off, and the Extras row follows `/deathlink`.
 
 ## Round 220 (the user, 2026-12-23: the welcome window; built: mod 1.1.6 build 748b69b1, apworld unchanged, d50d7072)
 
@@ -2827,7 +2836,7 @@ Not tested in game yet: the checks are in [playtesting.md](playtesting.md).
 - An "Extras" line names DeathLink with its mode, and the shuffled music with its mode. It is left out when both are off.
 - The goal's second line is "You need ...", not "The tower's top needs ..." (the user's wording).
 
-Not tested in game yet: the checks are in [playtesting.md](playtesting.md).
+**Results (the user, 2026-12-23, mod 76eb66f0):** passed, every check. The window fits the screen with most options on.
 
 ## Round 219 (2026-12-23: Umbra, and the story's music; built: mod 1.1.6 build 33c2a3d7, apworld build e83757eb, pack build b53dc141)
 

@@ -2,23 +2,20 @@
 
 Only open items that still need to be tested in game live here. Once tested, record the results in [docs/playtesting_archive.md](playtesting_archive.md) and remove completed items from this file. Automated suite tests are documented in [tests/README.md](../tests/README.md).
 
-Current builds: mod and world `1.1.6` (mod build `76eb66f0`, apworld build `d50d7072`), on the game as updated on 2026-12-10. The last release is v1.1.5 (tester pre-release, tag `1.1.5`, from dddadbe, 2026-12-22: mod build `d768d986`, apworld build `fa2ecaa3`).
+Current builds: mod and world `1.1.6` (mod build `4ce0630a`, apworld build `3e0ad6c8`), on the game as updated on 2026-12-10. The last release is v1.1.5 (tester pre-release, tag `1.1.5`, from dddadbe, 2026-12-22: mod build `d768d986`, apworld build `fa2ecaa3`).
 
 Install: copy `Scripts`, `Assets` and the apworld from `dist`. Send the `[FFRAP]` lines of `UE4SS.log`. If the game crashes, send `Mods/FFRArchipelago/ap_trace.txt`, the crash folder, and the log before starting the game again.
 
 ## Open
 
-### Rounds 220 and 221: the welcome window and the Seed tab
+### Round 222: progressive Mastery Ranks
 
-Both now show every setting that changes what a seed shuffles, with DeathLink and the music. Copy `Scripts` only. It works on any seed. For the window, type `ffrap_welcome` in the console on a save linked to the seed.
+`mastery_rank_items: progressive` gives each Vision one item, such as "Progressive Y'shtola Mastery Rank". Each copy teaches the skill of its next rank. Copy `Scripts` and the apworld, and generate a new seed with `shuffle_mastery_ranks: vanilla` and `mastery_rank_items: progressive`.
 
-- [ ] The log shows mod `1.1.6` (build `76eb66f0`).
-- [ ] With the last battle as the goal, the line under it starts with "You need", not "The tower's top needs".
-- [ ] "Shuffled" and "In their usual places" match your yaml: party skills, Vision awakenings and Mastery Ranks (with chaos, or mixed chaos), and the airship and the Chocobo when they are items.
-- [ ] With `death_link` or `music_shuffle` on, an "Extras" line names them with their mode. With both off, there is no such line.
-- [ ] On a seed with most options on, the whole window fits the screen, with the OK button. Send a screenshot.
-- [ ] The Archipelago entry's **Seed** tab has the same settings, in rows that start with "Locations:", "Shuffled:", "In their usual places:" and "Extras:". A long list goes over several rows. No row is cut off at the right.
-- [ ] With `/deathlink` typed in the client, the Extras row follows it the next time you open the page.
+- [ ] The log shows mod `1.1.6` (build `4ce0630a`) and the client apworld build `3e0ad6c8`.
+- [ ] The first copy of a Vision's item teaches its rank 1 skill, whatever MRP you have. The Vision's Mastery Bonuses list shows that skill with no lock, and the skill works in a battle.
+- [ ] The second copy teaches its rank 3 skill, and the rank 1 skill stays.
+- [ ] Optional: with `mastery_rank_checks: each_character`, "Progressive Y'shtola Mastery Rank (Lid)" gives the skill to Lid only.
 
 ### Round 219: Umbra, and the story's music
 

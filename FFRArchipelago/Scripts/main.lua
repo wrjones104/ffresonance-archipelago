@@ -552,7 +552,8 @@ local GRANTS = {
     progskill = function() return state.learnSkills(state.applied + 1) end,
     -- Round 198 (idea 28): a Vision's awakening (vision * 10 + level), or its next one (level 0).
     awaken = function() return state.gateAwakenings(state.applied + 1) end,
-    -- Round 206 (idea 28): a Vision's Mastery Rank skill (unit * 1000000 + vision * 10 + rank, unit 0 for all).
+    -- Round 206 (idea 28): a Vision's Mastery Rank skill (unit * 1000000 + vision * 10 + rank, unit 0 for
+    -- all), or its next one (rank 0, round 222).
     rank = function()
         if (seedCfg.ranks or 0) < 1 then return "ok", "Mastery Ranks are not shuffled" end
         return "ok", state.gateRanks(state.applied + 1) .. " slots written"
@@ -4107,7 +4108,8 @@ state.awakenDeal = function()
     return (seedCfg.awaken or 0) >= 2 and seedCfg.awakenDeal or nil
 end
 -- Round 206 (idea 28): the Mastery Rank items received in items 0 .. limit - 1, as held[unit][vision][rank];
--- unit 0 for items that work for everyone.
+-- unit 0 for items that work for everyone. Rank 0 is a Progressive one (round 222): the Vision's next
+-- rank with a skill, and every Vision has one at 1, 3, 5, 7 and 9.
 state.heldRanks = function(limit)
     local held = {}
     for i = 0, limit - 1 do
@@ -4116,6 +4118,10 @@ state.heldRanks = function(limit)
             local unit, vision, rank = it.id // 1000000, it.id % 1000000 // 10, it.id % 10
             held[unit] = held[unit] or {}
             held[unit][vision] = held[unit][vision] or {}
+            if rank == 0 then
+                rank = 1
+                while held[unit][vision][rank] do rank = rank + 2 end
+            end
             held[unit][vision][rank] = true
         end
     end

@@ -3256,6 +3256,22 @@ L.execute("package.loaded.awakening.rankWrites = 3 fastFn() fastFn()")
 rank_gates = L.eval("package.loaded.awakening.rankGates")
 assert len(rank_gates) == n + 4 and rank_gates[n + 4].menu is False, "closed: the wearers' rows, for battle"
 assert len(G.refreshed) == 1
+# Round 222 (the user): a Progressive item (rank 0) is the next rank with a skill, for everyone's items
+# and each member's own. A rank held by its own item (the server's !getitem) is passed over.
+PROGRESSIVE = 0
+inbox(f"seed\tS222:0:1\ncfg\topenworld\t1\ncfg\tranks\t1\ncfg\trankeach\t1\ncfg\trankcutoff\t{RANK_CUTOFF}\n"
+      + "".join(f"item\t{i}\trank\t{unit * 1000000 + vision * 10 + rank}\t1\tx\n" for i, (unit, vision, rank) in enumerate((
+          (LID, AMELIA, PROGRESSIVE), (LID, AMELIA, PROGRESSIVE), (0, AMELIA, 3), (0, AMELIA, PROGRESSIVE),
+          (0, AMELIA, PROGRESSIVE), (LID, ONION_KNIGHT, PROGRESSIVE)))), "w")
+L, G = boot5("SD_222", "0", {}, FAKE_AWAKENING)
+L.globals().G = G
+L.execute(SCALE_STUB)
+G.chests = L.table()
+G.story, G.map = 8000, 2030
+tick(24)
+held = L.eval("package.loaded.mastery_list.info()").held
+assert set(held[LID][AMELIA]) == {1, 3} and set(held[LID][ONION_KNIGHT]) == {1}, "each member's own, in order"
+assert set(held[0][AMELIA]) == {1, 3, 5}, set(held[0][AMELIA])
 # Round 211 (chaos): cfg rankdeal reaches the gate and the Mastery Bonuses list as deal[vision][rank]
 GUARD, CHAKRA = 400640, 400440
 inbox(f"seed\tS211:0:1\ncfg\topenworld\t1\ncfg\tranks\t2\ncfg\trankeach\t0\ncfg\trankcutoff\t{RANK_CUTOFF}\n"
