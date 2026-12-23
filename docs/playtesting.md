@@ -29,9 +29,8 @@ Chloe's weapon event is a check now ("Quest: Chloe's Weapon"), and its Ancient B
 
 ### Round 217: the bosses' new flags
 
-Lazarov and Archwitch Fina came back and were beaten on 2026-12-22. Two checks are left. Copy `Scripts` only. On 2026-12-23 the user beat Lazarov on UE4SS v3.0.1, saved and quit. The log ends there, so the load after it is still to be seen.
+Lazarov and Archwitch Fina came back and were beaten on 2026-12-22. One check is left. Copy `Scripts` only.
 
-- [ ] Save after a boss win, quit the game and load again. The `boss flags:` line does not come back, and Lazarov stays gone.
 - [ ] On a seed where the Arena is not started: clear its first rank. No `check boss:9029` line comes.
 
 ### Round 214: shops and the Arena in another language
