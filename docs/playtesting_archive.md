@@ -2808,6 +2808,20 @@ Passed, every open check.
 - **Round 213:** Normal's band at level 1 off Grandshelt, at party level 3 to 5 in Grandshelt, and at 20 to 30 in a region ahead; the 6% cut for an empty slot; the later logic for Salome, Jotunn and Malboro Varietas; Casual on a `mixed_skill_chaos` seed.
 - **Round 212:** a passive that came as an item has its effect with no AP spent.
 
+## Round 219 (2026-12-23: Umbra, and the story's music; built: mod 1.1.6 build 33c2a3d7, apworld build e83757eb, pack build b53dc141)
+
+`main` moved to 1.1.6: v1.1.5 was released on 2026-12-22 from dddadbe, before this round.
+
+**Built (the user's requests, ideas 76 and 77):**
+- Umbra (group 9049) is a boss location in the Wandering Lands, with a Crystal Fragment. How: [bosses.md](bosses.md), round 219.
+- The Cave of Waters plays Luka's song. Its map row has the song only below story 3040, and an open start is at 8000.
+- Leviathan's fight plays his song. His group is the only one with `isForceContinueBGM` on, so the fight kept Lake Dorr's music. In the story, the scene before the fight has already started the song, and the mod skips that scene.
+- `music_shuffle` still wins: with it on, the Cave of Waters and Leviathan's fight play their shuffled tracks. Until now a shuffled track for Leviathan was never heard.
+
+The leftover tutorial scenes (idea 78) are not in this round, as the user wanted no more to test before the release.
+
+Not tested in game yet: the checks are in [playtesting.md](playtesting.md).
+
 ## Round 218 (2026-12-22: PR #4 by SoriiOnABudget merged; built: mod 1.1.5 build d768d986, apworld build fa2ecaa3)
 
 **Merged:** the PopTracker maps, pins, counters and hint marks (idea 47), Chloe's weapon event as "Quest: Chloe's Weapon" (`quest:100`), and Dabih, the Bow's pedestal, as a Chamber of Arms location. The PR's own notes called this round 215.

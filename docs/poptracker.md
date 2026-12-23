@@ -23,7 +23,7 @@ key items.
    - **Map Tracker, compact (1080p)**: smaller pictures for 1080p screens and laptops.
 5. Click **AP** at the top, enter the server, your slot name and password, and connect.
 
-The title bar shows the build, for example `Map Tracker, compact (1080p), v1.1.5 build 6130aae7`.
+The title bar shows the build, for example `Map Tracker, compact (1080p), v1.1.6 build b53dc141`.
 Say which build you have when you report something.
 
 ## What it shows
@@ -47,7 +47,7 @@ Say which build you have when you report something.
 
 - Three radar treasures lie out at sea, off every world map picture. Their pins sit on the edge of the nearest picture, on the side the treasure lies.
 - The three Mog Tag quests, Aileen's Forge, the merchant ships and the skill checks are in lists, with no pin on a map.
-- Siren, Aether and Leviathan show their face, not a full sprite: their sheets have no whole frame.
+- Siren, Aether, Leviathan and Umbra show their face, not a full sprite: their sheets have no whole frame.
 - The radar and Tablet Shard icons are stand-ins: the game has no icon for either.
 
 ## Building the pack

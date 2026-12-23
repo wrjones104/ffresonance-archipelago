@@ -269,6 +269,7 @@ G.QUESTS = { { key = "quest:13", counter = 28, value = 40, map = 2030, before = 
              { key = "quest:6", counter = 7, value = 60, map = 3160, before = 50, rows = { "ChrEv_0070_006_01" } },
              { key = "quest:34", counter = 44, value = 20, rows = { "SubEv_C05_MogChase_06_NPC01_01" } } }
 G.CHLOE_QUEST = "quest:100"
+function G.SetUmbra(on) G.umbra = on end
 function G.QuestsPatch(second, chloe)
   G.questPatches = (G.questPatches or 0) + 1; G.questSecond, G.questChloe = second, chloe; return 2 end
 G.MECHABO = { counter = 16, start = 10, delivered = 219, lid = 1004, tackle = 404110, requests = { 17, 26 }, hunt = 1001 }
@@ -3437,6 +3438,22 @@ for seed, chloe in (("S218old", ""), ("S218new", "cfg\tchloe\t1\n")):
     tick(12)
     assert G.questPatches and bool(G.questChloe) == bool(chloe), "the row patch is told whether she is in the seed"
     assert ("check\tquest:100\n" in read("ap_out.txt")) == bool(chloe), (seed, read("ap_out.txt")[-200:])
+
+# Round 219: Umbra stands in the Wandering Lands only in a seed that holds him (`cfg umbra`)
+for seed, umbra in (("S219new", "cfg\tumbra\t1\n"), ("S219old", "")):
+    inbox(f"seed\t{seed}:0:1\ncfg\topenworld\t1\ncfg\tbosses\t1\n{umbra}", "w")
+    L, G = boot5("SD_" + seed.upper(), "0", {})
+    L.globals().G = G
+    L.execute(SCALE_STUB)
+    G.chests = L.table()
+    tick(12)
+    assert G.umbra is bool(umbra), (seed, G.umbra)
+inbox("seed\tS219new:0:1\ncfg\tumbra\t1\n", "w")
+tick(2)
+assert G.umbra is True
+inbox("seed\tS219next:0:1\ncfg\topenworld\t1\n", "w")
+tick(2)
+assert G.umbra is False, "a new session without the line takes him away"
 
 inbox("seed\tS78n:0:1\ncfg\topenworld\t1\ncfg\tquests\t0\n", "w")
 L, G = boot5("SD_NOQUESTS", "0", {})

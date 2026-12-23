@@ -40,8 +40,8 @@ AWAKENING_COPIES = 2
 # Tier D's bosses are at five already, Behemoth among them since round 167.
 # Tier B: Pyroviper, Tellus (Tower of Mysidia), Byblos.
 # Tier C: Salome, Dad Bomb, Test Rider, Dragon, Gelidus, Lux, Elfdrit, Tellus (Wandering Lands),
-# Archaeoaevis, Yakhanati. Tier D (capped at 5): Jotunn, Malboro Varietas.
-MULTI_ACTION = {9093, 9109, 9038, 9110, 9111, 9074, 9073, 9076, 9044, 9039, 9040, 9048, 9075, 9072, 9035}
+# Archaeoaevis, Yakhanati. Tier D (capped at 5): Jotunn, Malboro Varietas, Umbra.
+MULTI_ACTION = {9093, 9109, 9038, 9110, 9111, 9074, 9073, 9076, 9044, 9039, 9040, 9048, 9075, 9072, 9035, 9049}
 MULTI_ACTION_MOST = TIER_NEEDS["D"][0]
 
 # Round 152: Lid's Mechamog Scan (skill 404120) gives an enemy a weakness. The game adds it in the
@@ -261,6 +261,9 @@ BOSS_NEEDS: dict[int, Callable[[Callable[[str], bool]], bool]] = {
     9029: lambda has: has("earth") or has("heal"),                                            # Lazarov
     # Round 158: halves dark; Paradise Lost hits the whole party.
     9037: lambda has: has("water") or has("light") or has("aoe_heal"),                       # Archwitch Fina
+    # Round 219: halves dark, weak to light. He counters light hits, but any other hit makes him
+    # charge power, and his strongest skills are dark.
+    9049: lambda has: has("light") or has("resist_dark"),                                    # Umbra
     # Water does nothing to it.
     9061: lambda has: has("lightning"),                                                     # Alluvion
     9027: lambda has: has("water"),                                                         # Emperor of Zoldaad

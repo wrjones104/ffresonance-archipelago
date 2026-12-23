@@ -1,6 +1,6 @@
 # Boss logic
 
-What the logic asks of the party before a boss fight is in logic, for the 73 boss fights in [data/bosses.tsv](../data/bosses.tsv) (story bosses, cave masters, optional bosses, espers, the Arena's ranks and the Chamber of Arms). Section 6 covers where the Visions are when `shuffle_visions` is off.
+What the logic asks of the party before a boss fight is in logic, for the 75 boss fights in [data/bosses.tsv](../data/bosses.tsv) (story bosses, cave masters, optional bosses, espers, the Arena's ranks and the Chamber of Arms). Section 6 covers where the Visions are when `shuffle_visions` is off.
 
 The code is the reference: [apworld/ff_resonance/boss_logic.py](../apworld/ff_resonance/boss_logic.py) (`TIER_NEEDS`, `TIER_BASELINE`, `MULTI_ACTION`, `BOSS_NEEDS`), each boss's tier and level in `data/bosses.tsv`, and what each party member, Vision and piece of gear can do in [data/game/capabilities.tsv](../data/game/capabilities.tsv) (written by `tools/gen_from_dump.py` from the game's data). The tables in sections 4 and 5 were written from those files in round 163; [docs/explorer.html](explorer.html) shows the same data live.
 
@@ -183,6 +183,7 @@ Each boss's tier, its logic level (the level its capabilities are counted at, no
 | 9110 | Jotunn Cave | cave | 10058 Jotunn Cave | 42 | 5 (acts twice) | `fire or dark` |
 | 9111 | Malboro Varietas Cave | cave | 10059 Malboro Varietas Cave | 45 | 5 (acts twice) | `fire and cleanse` |
 | 9138 | Sephiroth | optional | 10218 Whirlpool Hollow | 45 | 5 | `light and aoe_heal and revive and (mechamog_scan or (any_magic and 3 of water, fire, earth, ice))` |
+| 9049 | Umbra | story | 3272 Wandering Lands | 50 | 5 (acts twice) | `light or resist_dark` |
 | 9050 | Dante | story | 3280 Crystal Tower | 50 | 5 | `earth or light` |
 | 9112 | Tartarosaurus Cave | cave | 10061 Tartarosaurus Cave | 50 | 5 | `ice` |
 | 9914 | Bahamut | esper | 20001 Airship | 50 | 5 | `aoe_heal and revive` |

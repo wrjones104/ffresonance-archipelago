@@ -6,7 +6,8 @@ array of _MAP_BGM_DATA { Condition, CueName }, and a battle group in `bgmCueName
 The seed gives the same remap on every run; each pool is a permutation of its own cues (map music
 among map music, battle music among battle music); rows with no music and the conditions are left
 alone; the shuffle is written only with the seed's save, written again after the game reloads a
-table, and put back for any other save."""
+table, and put back for any other save. With the shuffle off, a seed's save gets the story music of
+round 219 (idea 77): Luka's song in the Cave of Waters and Leviathan's own."""
 import sys
 from pathlib import Path
 
@@ -218,3 +219,53 @@ assert L.eval("M.Tick(true)") == 0, "no pass while nothing changed"
 L.execute("M.reset()")
 assert L.eval("M.mode") == "track" and L.eval("M.visits") == 0, "a new session starts per_track, at roll 0"
 print("every_area ok")
+
+# ---- the story music (round 219): the Cave of Waters and Leviathan, with the shuffle off
+LUKA, CAVE = "BGM_PP_RURUKA_INORINOUTA", "BGM_PP_DUNGEON_CAVE1"
+SONG, SONG_LOOP = "BGM_PP_VS_LEVIATHAN", "BGM_PP_VS_LEVIATHAN_B"
+ADD_STORY_ROWS = f"""
+makeStoryTables = function()
+    makeTables()
+    local dt = MAPS[1]
+    dt.rows[#dt.rows + 1] = {{ name = "Waters", row = {{ ID = 3080, bgmList = Array({{
+        {{ Condition = "{{progress:0}}<3040", CueName = "{LUKA}" }}, {{ Condition = "{{progress:0}}>=3040", CueName = "{CAVE}" }} }}) }} }}
+    dt.rows[#dt.rows + 1] = {{ name = "OtherCave", row = {{ ID = 3081, bgmList = Array({{ {{ Condition = "", CueName = "{CAVE}" }} }}) }} }}
+    leviathan = {{ ID = 9021, bgmCueName = "{SONG_LOOP}", isForceContinueBGM = true }}
+    GROUPS.rows[#GROUPS.rows + 1] = {{ name = "Leviathan", row = leviathan }}
+end
+makeStoryTables()"""
+
+
+def story_state(L):
+    return cues(L)[-2:], L.eval("leviathan.bgmCueName"), L.eval("leviathan.isForceContinueBGM")
+
+
+SHIPPED = ([f"{LUKA}+{CAVE}", CAVE], SONG_LOOP, True)
+STORY = ([f"{LUKA}+{LUKA}", CAVE], SONG_LOOP, False)
+L = runtime()
+L.execute(ADD_STORY_ROWS)
+others = cues(L)[:-2], group_cues(L)[:-1]
+assert L.eval("M.Tick(false)") == 0 and story_state(L) == SHIPPED, "not the seed's save: the game's own"
+L.execute("M.Tick(true) M.Tick(true)")
+assert story_state(L) == STORY, story_state(L)
+assert (cues(L)[:-2], group_cues(L)[:-1]) == others, "every other row keeps its music"
+assert has(L, "map: story music written, 1 music values") and has(L, "battle: story music written, 1 music values")
+assert L.eval("M.Tick(true)") == 0
+L.execute("makeStoryTables() M.Tick(true) M.Tick(true)")
+assert story_state(L) == STORY, "written again after a reload"
+L.execute("M.SAFETY_TICKS = 3 passes = 0 G.Int = function(v) passes = passes + 1 return v end for _ = 1, 10 do M.Tick(true) end")
+assert L.eval("passes") == 0, "no pass over the tables while nothing changed"
+# the user compares the two cues of his song
+assert L.eval('M.LeviathanCue("full")') == SONG and L.eval('M.LeviathanCue("other")') is None
+L.execute("M.Tick(true)")
+assert L.eval("leviathan.bgmCueName") == SONG
+L.execute('M.LeviathanCue("loop") M.Tick(true)')
+assert L.eval("leviathan.bgmCueName") == SONG_LOOP
+L.execute("M.Tick(false) M.Tick(false)")
+assert story_state(L) == SHIPPED, "another save gets the game's own back"
+# the shuffle wins, and Leviathan's fight plays its shuffled track
+L.execute(f'M.config("music", "{SEED}") M.Tick(true) M.Tick(true)')
+remap = dict(L.eval(f'M.Remap({SEED}, "map", {lua_list(MAP_CUES + [LUKA, CAVE])})').items())
+assert story_state(L)[0] == [f"{remap[LUKA]}+{remap[CAVE]}", remap[CAVE]], story_state(L)
+assert L.eval("leviathan.isForceContinueBGM") is False
+print("story music ok")

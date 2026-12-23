@@ -1,5 +1,6 @@
--- music.lua: the music shuffle for FFRArchipelago (IDEAS.md idea 9). A contributor built it in
--- rounds 193 to 195 (PR #2); round 196 cut it down to the two fields those rounds found.
+-- music.lua: the music shuffle for FFRArchipelago (IDEAS.md idea 9), and the story music an open
+-- world seed would miss (idea 77, round 219). A contributor built the shuffle in rounds 193 to 195
+-- (PR #2); round 196 cut it down to the two fields those rounds found.
 --
 -- Settings, from the seed through the client (ap_in.txt); the last line of each counts:
 --   cfg music <seed>              0: off. Any other number turns the shuffle on and seeds it.
@@ -17,6 +18,13 @@
 -- can load a table again (CLAUDE.md, rows do not stay): a table at a new address is written again.
 -- With the seed's own save only: any other save, or the title, gets the shipped values back.
 --
+-- The story music (M.STORY) is what a seed's save gets with the shuffle off:
+--   map 3080, the Cave of Waters: Luka's song. The game plays it only before story 3040, and an open
+--     world save starts at 8000.
+--   group 9021, Leviathan: his own song. His group is the only one with isForceContinueBGM: the
+--     field's music plays on into the fight, as the story starts his song in the scene before it.
+--     That scene is gone, so the flag is off for a seed's save, with the shuffle on too.
+--
 -- main.lua gives the module (setup):
 --   G     game.lua's table: G.MapDataTables, G.TableFamily, G.BATTLE_GROUP_TABLE, G.Int, G.ObjText,
 --         G.CurrentMap
@@ -31,7 +39,8 @@ M.rolled = {}                 -- pools whose shuffle was logged
 
 -- Round 194: a full pass read and wrote about 1000 values in 90 to 100 ms; run every 5 s, it was a
 -- stutter. A pass runs only when something changed: a table loaded again (its address), a new roll
--- (every_area, on entering an area), the save changing, or every SAFETY_TICKS as a check. One pool a
+-- (every_area, on entering an area), the save changing, or every SAFETY_TICKS as a check (the shuffle
+-- only: the story music is two rows). One pool a
 -- call, so a new roll costs two short passes (about 20 ms each, round 195).
 M.SAFETY_TICKS = 120          -- calls between checks with nothing changed (about a minute)
 M.CHECK_TICKS = 10            -- calls between looks at the tables' addresses
@@ -40,10 +49,21 @@ local hooks = nil
 local G = nil
 local orig, wrote = {}, {}    -- place key -> its shipped value, and the value last written
 local remaps = {}             -- pool name -> { sig = , map = { [cue] = cue } }
-local applied = false         -- the shuffle is in the tables (so going off must put them back)
+local applied = false         -- our music is in the tables (so going off must put them back)
 local lastMap = nil
 local calls = 0
-local passState = { key = {}, roll = {}, shuffle = {}, at = {} }   -- per pool: what its last pass wrote
+local passState = { key = {}, roll = {}, mode = {}, at = {} }   -- per pool: what its last pass wrote
+
+M.LEVIATHAN = 9021
+M.LEVIATHAN_CUES = {
+    full = "BGM_PP_VS_LEVIATHAN",      -- what the story's scene starts, at its chorus
+    loop = "BGM_PP_VS_LEVIATHAN_B",    -- what his battle group names
+}
+M.STORY = {                   -- pool -> row ID -> { [shipped cue] = the cue a seed's save gets }
+    map = { [3080] = { BGM_PP_DUNGEON_CAVE1 = "BGM_PP_RURUKA_INORINOUTA" } },
+    battle = { [M.LEVIATHAN] = {} },   -- M.LeviathanCue
+}
+
 local mapTracks = {}          -- map id -> its music lines, from the last map pass
 local loggedMap = nil         -- the map whose music was last logged
 
@@ -69,6 +89,15 @@ function M.config(key, value)
     if seed ~= M.seed then log(seed ~= 0 and ("shuffle on, seed " .. seed) or "shuffle off") end
     M.seed = seed
     return true
+end
+
+-- Which of Leviathan's cues his fight plays: "full" or "loop". Returns the cue, or nil for another word.
+function M.LeviathanCue(which)
+    local cue = M.LEVIATHAN_CUES[which]
+    if not cue then return nil end
+    M.STORY.battle[M.LEVIATHAN][M.LEVIATHAN_CUES.loop] = cue
+    passState.at.battle = nil
+    return cue
 end
 
 -- A new session: its own cfg line follows, or the shuffle is off.
@@ -180,9 +209,11 @@ function M.RollSeed()
     return (M.seed + M.visits * 7919) % 2147483647
 end
 
--- Reads and writes one pool's cues. `tracks` (map pool only) collects each map's lines for the log.
--- Returns the places written.
-local function Pass(pool, tables, shuffle, rollSeed, tracks)
+-- Reads and writes one pool's cues. `mode`: "shuffle", "story" (the shuffle is off) or "off" (not the
+-- seed's save). `tracks` (map pool only) collects each map's lines for the log. Returns the places
+-- written.
+local function Pass(pool, tables, mode, rollSeed, tracks)
+    local shuffle, story = mode == "shuffle", mode == "story" and M.STORY[pool.name] or {}
     -- First the shipped cue of every place: a value we did not write is the game's.
     local seen = {}
     EachRow(tables, function(rkey, row)
@@ -206,15 +237,20 @@ local function Pass(pool, tables, shuffle, rollSeed, tracks)
         end
     end
     local remap = remaps[pool.name].map
-    -- Then the shuffle, or the shipped cue back.
+    -- Then the shuffle or the story music, or the shipped cue back.
     local changed = 0
     EachRow(tables, function(rkey, row)
-        local id = tracks and G.Int(row.ID)
+        local id = G.Int(row.ID)
+        if pool.name == "battle" and id == M.LEVIATHAN and row.isForceContinueBGM ~= (mode == "off") then
+            row.isForceContinueBGM = mode == "off"
+            changed = changed + 1
+        end
+        local storyCues = story[id] or {}
         for _, slot in ipairs(pool.slots(row)) do
             local key = rkey .. "|" .. slot.key
             local o = orig[key]
             if o ~= nil then
-                local want = (shuffle and not Silent(o)) and (remap[o] or o) or o
+                local want = (shuffle and not Silent(o)) and (remap[o] or o) or storyCues[o] or o
                 if G.ObjText(slot.parent[slot.index]) ~= want then
                     local ok, err = pcall(function() slot.parent[slot.index] = want end)
                     if ok then
@@ -225,7 +261,7 @@ local function Pass(pool, tables, shuffle, rollSeed, tracks)
                     end
                 end
                 wrote[key] = want
-                if id then
+                if tracks and id then
                     tracks[id] = tracks[id] or {}
                     local line = string.format("%s %s -> %s", slot.key, o, want)
                     if not tracks[id][line] then
@@ -239,6 +275,8 @@ local function Pass(pool, tables, shuffle, rollSeed, tracks)
     return changed
 end
 
+M.DONE = { shuffle = "shuffled", story = "story music written,", off = "put back" }
+
 local function LogMap(map)
     if map == loggedMap or not mapTracks[map] then return end
     loggedMap = map
@@ -250,11 +288,12 @@ function M.Tick(on)
     if not G then return 0 end
     calls = calls + 1
     local shuffle = on and M.seed ~= 0
-    if not shuffle and not applied then return 0 end
+    local mode = shuffle and "shuffle" or on and "story" or "off"
+    if mode == "off" and not applied then return 0 end
     local okMap, map = pcall(G.CurrentMap)
     if okMap and map and map ~= lastMap then
         -- What this area plays: the roll made before the player came in.
-        LogMap(map)
+        if shuffle then LogMap(map) end
         if lastMap ~= nil and shuffle and M.mode == "area" then
             M.visits = M.visits + 1
             log(string.format("area %s entered: new roll %d", tostring(map), M.visits))
@@ -266,8 +305,8 @@ function M.Tick(on)
     for _, pool in ipairs(M.POOLS) do
         local n = pool.name
         local tables = nil
-        local stale = passState.roll[n] ~= rollSeed or passState.shuffle[n] ~= shuffle
-            or calls - (passState.at[n] or -M.SAFETY_TICKS) >= M.SAFETY_TICKS
+        local stale = passState.roll[n] ~= rollSeed or passState.mode[n] ~= mode
+            or passState.at[n] == nil or shuffle and calls - passState.at[n] >= M.SAFETY_TICKS
         if not stale and calls % M.CHECK_TICKS == 0 then
             tables = pool.tables()
             stale = TablesKey(tables) ~= passState.key[n]
@@ -275,20 +314,20 @@ function M.Tick(on)
         if stale then
             tables = tables or pool.tables()
             local tracks = n == "map" and {} or nil
-            changed = Pass(pool, tables, shuffle, rollSeed, tracks)
-            passState.key[n], passState.roll[n], passState.shuffle[n], passState.at[n] =
-                TablesKey(tables), rollSeed, shuffle, calls
+            changed = Pass(pool, tables, mode, rollSeed, tracks)
+            passState.key[n], passState.roll[n], passState.mode[n], passState.at[n] =
+                TablesKey(tables), rollSeed, mode, calls
             if tracks then mapTracks = tracks end
             if changed > 0 then
-                log(string.format("%s: %s %d music values", n, shuffle and "shuffled" or "put back", changed))
+                log(string.format("%s: %s %d music values", n, M.DONE[mode], changed))
             end
             break
         end
     end
-    if lastMap then LogMap(lastMap) end
-    applied = shuffle
+    if lastMap and shuffle then LogMap(lastMap) end
+    applied = mode ~= "off"
     for _, pool in ipairs(M.POOLS) do
-        if passState.shuffle[pool.name] ~= shuffle then applied = true end
+        if passState.mode[pool.name] ~= mode then applied = true end
     end
     return changed
 end

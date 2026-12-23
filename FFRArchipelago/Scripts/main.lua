@@ -64,7 +64,7 @@
 -- follows the save slots the linked game is saved to. While any other save is loaded, the mod
 -- grants nothing, reports nothing and leaves the chests vanilla.
 
-local VERSION = "1.1.5"
+local VERSION = "1.1.6"
 local PROTOCOL = 3        -- the bridge protocol; 3 adds DeathLink (deathlink.lua). The apworld's MOD_PROTOCOL is the oldest it takes
 
 local MOD_DIR = (debug.getinfo(1, "S").source:gsub("^@", ""):gsub("\\", "/"):match("^(.*/)Scripts/[^/]+$"))
@@ -578,6 +578,7 @@ local function newSession(key)
     state.scouts, state.walked, state.walkMap = {}, nil, nil
     seedCfg.party, seedCfg.finalboss, seedCfg.chocobo, seedCfg.airship, seedCfg.continent, seedCfg.radar = nil, nil, nil, nil, nil, nil
     seedCfg.chloe = nil
+    game.SetUmbra(false)
     seedCfg.quests, seedCfg.quest2, seedCfg.goal, seedCfg.checks, seedCfg.hidequests = nil, nil, nil, nil, nil
     seedCfg.forge, seedCfg.keyitems, seedCfg.server, seedCfg.player = nil, nil, nil, nil
     seedCfg.partymembers, seedCfg.visions, seedCfg.arena, seedCfg.arms, seedCfg.shops = nil, nil, nil, nil, nil
@@ -633,6 +634,8 @@ local function readInbox(initial)
             seedCfg.quests = f[3] == "1"
         elseif f[1] == "cfg" and f[2] == "chloe" then
             seedCfg.chloe = f[3] == "1"
+        elseif f[1] == "cfg" and f[2] == "umbra" then
+            game.SetUmbra(f[3] == "1")
         elseif f[1] == "cfg" and f[2] == "gifts" then
             seedCfg.gifts = f[3] == "1"
         elseif f[1] == "cfg" and f[2] == "quest2" then
@@ -2834,8 +2837,8 @@ local function tick()
             -- DeathLink, with the seed's save only.
             state.mark("deathlink")
             if sessionSave() then pcall(state.deathlink.tick) end
-            -- Round 193 (idea 9): the music shuffle, written with the seed's save only and put back
-            -- for any other. Round 195: every tick, so an area entered gets its new roll at once;
+            -- Round 193 (idea 9): the music shuffle, and round 219's story music without it,
+            -- written with the seed's save only and put back for any other. Round 195: every tick, so an area entered gets its new roll at once;
             -- music.lua writes the tables only when something changed.
             state.mark("music")
             pcall(state.music.Tick, sessionSave() and true or false)
@@ -4252,6 +4255,13 @@ command("ffrap_bossat", function()
     local detail, why = game.BossAt(log)
     log("boss at: " .. tostring(detail or why))
     notify("Boss at: " .. tostring(detail or why))
+end)
+
+-- Round 219: ffrap_leviathan <full|loop>: which of the two cues of his song his fight plays, until
+-- the game restarts, so the user can compare them by ear.
+command("ffrap_leviathan", function(p)
+    local cue = state.music.LeviathanCue(p[1])
+    notify(cue and ("Leviathan's fight plays " .. cue .. " from the next fight") or "usage: ffrap_leviathan <full|loop>")
 end)
 
 command("ffrap_functions", function(p)

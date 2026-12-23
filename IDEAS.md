@@ -130,7 +130,7 @@ The chapter-by-chapter progression (party, vehicles, gates, Visions, Espers) is 
 
 **The concern (round 49, 2026-11-09):** the game feels like exploration only: go to an area, get the chests, go to the next. Battles in between are mostly grinding. The user pictures something like FF4 Free Enterprise, where bosses are the real fun and your current setup is what makes each one a puzzle. The hard part is MRP, which needs battles. The likely answer is sliders: grind as much as you like, then turn encounters off until you want more (idea 18).
 
-Boss fights as checks (all 73 bosses, including story bosses, cave masters, optional bosses, espers, Arena ranks and battles, and Chamber of Arms awakenings) are built and archived in [docs/ideas_archive.md](docs/ideas_archive.md) and documented in [docs/bosses.md](docs/bosses.md). Round 218 (PR #4) made Chloe's weapon event a side quest location, which makes Dabih's Bow pedestal the 73rd. Hints bought with gil were dropped on 2026-12-07.
+Boss fights as checks (all 75 bosses, including story bosses, cave masters, optional bosses, espers, Arena ranks and battles, and Chamber of Arms awakenings) are built and archived in [docs/ideas_archive.md](docs/ideas_archive.md) and documented in [docs/bosses.md](docs/bosses.md). Round 218 (PR #4) made Chloe's weapon event a side quest location, which makes Dabih's Bow pedestal the 73rd. Hints bought with gil were dropped on 2026-12-07.
 
 **Still open:**
 1. **Bosses pay for growth.** Enemy and boss scaling and MRP retention are in (v0.31.0); dedicated bonus boss EXP and MRP payouts remain open.
@@ -566,7 +566,7 @@ Along the same lines, I would also want an option for players to start with all 
 - Maps 3272 and 10042 share their layout: the save point is at (16688, -825, 203) on both. So Fina's spot (16981, 1662, 302) should hold for him, as a `spot` boss with battle sprite 2067.
 - The game's own door to him (uid 3) is off from story 7090, and needs no change.
 
-**To do:** a win flag clear of 1250 to 1289, the location and its Crystal Fragment, his logic rule, his PopTracker pin, and the mod showing him only on seeds that hold him.
+**Built (round 219, mod 1.1.6 build 33c2a3d7, apworld build e83757eb):** `boss:9049` and its Crystal Fragment, with win flag 1966. The logic asks for tier D and for light or dark resistance. He has a pin and a face in the PopTracker pack. He stands there only in seeds that hold him (`cfg umbra`), so he needs a new seed. Not tested in game yet.
 
 ## 77. The story's music for Leviathan and the Cave of Waters
 
@@ -577,9 +577,13 @@ Along the same lines, I would also want an option for players to start with all 
 - Cave of Waters (3080): `bgmList` has `BGM_PP_RURUKA_INORINOUTA` (Luka's song) below story 3040 and `BGM_PP_DUNGEON_CAVE1` from 3040. An open start is at 8000.
 - `music.lua` writes the same fields, and puts the shipped values back when the shuffle is off. Both changes belong there, and `music_shuffle` should still win over them.
 
+**Built (round 219, mod 1.1.6 build 33c2a3d7):** with the shuffle off, a seed's save plays Luka's song in the Cave of Waters. Leviathan's fight no longer keeps the field's music, with the shuffle on too. It works on seeds already being played. Not tested in game yet.
+
+**To find out:** which of Leviathan's two cues is right. The fight uses `BGM_PP_VS_LEVIATHAN_B`, a loop with no intro, as his battle group names it. `ffrap_leviathan full` changes it to `BGM_PP_VS_LEVIATHAN`, which the story's scene starts from its chorus.
+
 ## 78. Skip the leftover tutorial scenes
 
-**The user (2026-12-23):** cut these story and tutorial scenes. They can wait for the release after next.
+**The user (2026-12-23):** cut these story and tutorial scenes. They can wait for the release after v1.1.6.
 
 | Scene | What starts it | What to do |
 |---|---|---|

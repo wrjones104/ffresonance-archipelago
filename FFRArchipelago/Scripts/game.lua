@@ -3640,6 +3640,8 @@ G.BOSSES = {
     { group = 9021, flag = 1962 }, { group = 9029, flag = 1963 },
     -- Round 158: Archwitch Fina on the Battlefield in Fina's Psyche.
     { group = 9037, flag = 1964 },
+    -- Round 219: Umbra in the Wandering Lands (G.SetUmbra).
+    { group = 9049, flag = 1966 },
     -- Round 135: bosses behind an option, sent when the seed's `cfg <option>` is at least `need`,
     -- and left to their own scaling. A boss whose win sets no flag is won once its counter
     -- (`progress`) reaches `value` (round 136). The Arena's ranks, each by its first clear's flag and keyed
@@ -3719,7 +3721,7 @@ local STORY_BOSS_FIGHT, STORY_BOSS_WIN, POT_FLAGS = "SubEv_C02_SymbolEnemy_Encou
     { Gim_EV_Majipot_Delete_02 = 915, Gim_EV_Majipot_Delete_01 = 914, Gim_EV_Majipot_Delete_03 = 916,
       Gim_EV_Majipot_Delete_05 = 918 }
 -- Kind "list" patches only the matching event list entry (`field`) on actors of `class`, leaving
--- doors functional once defeated. No game row uses the flags 1240 to 1249 and 1950 to 1965
+-- doors functional once defeated. No game row uses the flags 1240 to 1249 and 1950 to 1966
 -- (G.BOSS_FLAG_MOVE says why the bosses skip 1250 to 1289).
 G.STORY_BOSSES = {
     [3000] = { group = 9004, flag = 1240, event = "C01_008_02", unit = 10003, kind = "trigger" },
@@ -3820,6 +3822,12 @@ G.STORY_BOSSES = {
     [10042] = { group = 9037, flag = 1964, kind = "spot",
                 at = { X = 16981, Y = 1662, Z = 302 }, radius = 250,
                 sprite = { battle = 416, anim = "idle" } },
+    -- Round 219 (the user): Umbra (unit 2067) in the Wandering Lands (3272, Dng_09Pha_43). Its
+    -- ground is the Battlefield's (the save point is at the same coordinates on both), so he stands
+    -- where Archwitch Fina does there. His story fight waits behind a door at story 7090.
+    [3272] = { group = 9049, flag = 1966, kind = "spot",
+               at = { X = 16981, Y = 1662, Z = 302 }, radius = 250,
+               sprite = { battle = 2067, anim = "idle" } },
     -- Round 153 (the user): Leviathan in Lake Dorr, by the lake. The town has no zone, so his host
     -- is the interact point uid 1 (at -43266, 1037), whose first row is a line of Rain's
     -- (FEV_Town_05Old_20_Rain); its second, a step of counter 3's quest at 40, stays. Where the
@@ -3874,6 +3882,13 @@ for map, b in pairs(G.STORY_BOSSES) do
         G.STORY_BOSS_FIGHTS[one.fight or STORY_BOSS_FIGHT] = true
     end
 end
+-- Round 219: Umbra became a location after v1.1.5. In an older seed a win would send a check the
+-- server does not know, so he stands on his map only when `cfg umbra` says the seed holds him.
+G.UMBRA_MAP = 3272
+function G.SetUmbra(on)
+    G.STORY_BOSSES_ON[G.UMBRA_MAP] = on and { G.STORY_BOSSES[G.UMBRA_MAP] } or nil
+end
+G.SetUmbra(false)
 -- Every story boss fight row turns this flag on as the fight starts, and main.lua turns it off once
 -- the field has been back a while. A boss's fight needs it off, so the party coming back from the
 -- fight cannot start it again before the win row runs (round 62). Until round 134, part fifteen it

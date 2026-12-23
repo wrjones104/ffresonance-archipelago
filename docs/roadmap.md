@@ -6,7 +6,7 @@ What to build next, in order, and what goes together. The ideas themselves, with
 
 v1.0.0, the first full release, came out on 2026-12-11 (tag `1.0.0`, from e0959ea). Every story boss, cave master, optional boss and esper is a location; shops, the Arena, the Chamber of Arms and the merchant ships are options; the scaling is where testers like it; and the mod runs on the game's 2026-12-10 update under UE4SS v3 and v4. How we got here is in [roadmap_archive.md](roadmap_archive.md).
 
-Tester builds now come from `main` on the 1.1 line (1.1.0 to 1.1.4 so far), and the next stable release is a patch number on that line (CLAUDE.md, "Versions").
+Tester builds now come from `main` on the 1.1 line (1.1.0 to 1.1.5 so far), and the next stable release is a patch number on that line (CLAUDE.md, "Versions").
 
 A contributor opened the first outside pull request on 2026-12-11: DeathLink ([wrjones104/ffresonance-archipelago#1](https://github.com/wrjones104/ffresonance-archipelago/pull/1)). The same contributor's music shuffle ([wrjones104/ffresonance-archipelago#2](https://github.com/wrjones104/ffresonance-archipelago/pull/2)) was merged on 2026-12-14 and released in v1.1.2.
 

@@ -33,7 +33,7 @@ Mastery Ranks can be shuffled too (`shuffle_mastery_ranks`, off by default). Eac
 
 `mixed_skill_chaos` (off by default) puts the party's skills and the Visions' skills in one pool. Rain might learn a Vision's Blade Dance, and Cloud might come with Fina's Arcane Guard. It sets `shuffle_party_skills` and `shuffle_vision_awakening` to chaos for you, and the Mastery Rank skills join the pool if `shuffle_mastery_ranks` is on. Characters can learn passives this way, which are always on and cost no AP. Signature moves, such as Cloud's Braver, always go to a Vision.
 
-`music_shuffle` (off by default) shuffles the music: map music among map music, battle music among battle music. `per_track` swaps each track for another, the same one wherever it plays. `every_area` rolls new music each time you enter an area. Only the seed's save is changed.
+`music_shuffle` (off by default) shuffles the music: map music among map music, battle music among battle music. `per_track` swaps each track for another, the same one wherever it plays. `every_area` rolls new music each time you enter an area. Only the seed's save is changed. With the shuffle off, the Cave of Waters plays Luka's song and Leviathan's fight plays his theme, as they do in the story.
 
 ### Other options
 

@@ -60,6 +60,12 @@ class TestGenPoptracker(unittest.TestCase):
     def tearDownClass(cls) -> None:
         shutil.rmtree(cls.work, ignore_errors=True)
 
+    def test_moved_bosses_stand_where_the_mod_puts_them(self) -> None:
+        """Round 219: Umbra's pin is at his spot in game.lua, not at his story door."""
+        lua = (paths.SCRIPTS / "game.lua").read_text(encoding="utf-8")
+        for group, (map_id, x, y, z) in gen_poptracker.MOVED_BOSSES.items():
+            self.assertRegex(lua, rf"\[{map_id}\] = {{ group = {group}, [^\n]*\n\s+at = {{ X = {x}, Y = {y}, Z = {z} }}")
+
     def test_fight_takes_trigger_inside_a_picture(self) -> None:
         # Tellus has a trigger in the Wandering Lands (3270), far off that map's picture, and one on
         # the Forest Path (3271). The pin goes on the Forest Path (2026-12-21).

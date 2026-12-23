@@ -982,6 +982,21 @@ ok, detail = L.execute("return G.SyncStoryBossTrigger(say)")
 assert ok is True and detail.startswith(f"map 10042 group {ARCHWITCH}"), detail
 assert lua("talkRows.SubEv_C02_SymbolEnemy_Encount.encountGroupId") == ARCHWITCH
 assert lua(pot) == ARCHWITCH_FLAG
+# Round 219 (the user): Umbra (9049) in the Wandering Lands (3272), where the ground is the Battlefield's,
+# so at Archwitch Fina's spot. He stands there only in a seed that holds him (G.SetUmbra).
+UMBRA, UMBRA_FLAG, UMBRA_SPRITE, WANDERING_LANDS = 9049, 1966, 2067, 3272
+L.execute(f"mockMap = {WANDERING_LANDS}")
+ok, detail = L.execute("return G.SyncStoryBossTrigger(say)")
+assert ok is None and lua(pot) == 915, "a seed from before v1.1.6 has no Umbra"
+L.execute("G.SetUmbra(true)")
+assert lua(f"G.STORY_BOSSES_ON[{WANDERING_LANDS}][1].sprite.battle") == UMBRA_SPRITE
+assert all(lua(f"G.STORY_BOSSES_ON[{WANDERING_LANDS}][1].at.{axis}") == lua(f"G.STORY_BOSSES_ON[10042][1].at.{axis}") for axis in "XYZ")
+ok, detail = L.execute("return G.SyncStoryBossTrigger(say)")
+assert ok is True and detail.startswith(f"map {WANDERING_LANDS} group {UMBRA} flag {UMBRA_FLAG}"), detail
+assert lua("talkRows.SubEv_C02_SymbolEnemy_Encount.encountGroupId") == UMBRA and lua(pot) == UMBRA_FLAG
+L.execute("G.SetUmbra(false)")
+assert lua(f"G.STORY_BOSSES_ON[{WANDERING_LANDS}]") is None, "another seed's session takes him away"
+L.execute("G.SetUmbra(true)")
 L.execute("mockMap = 1000")   # the world map: no story boss (3060 has Adrastea since round 121)
 ok, detail = L.execute("return G.SyncStoryBossTrigger(say)")
 assert ok is None and lua(pot) == 915, "off a story boss map, magic pot win row restores flag 915"

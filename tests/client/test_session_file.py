@@ -53,6 +53,7 @@ async def main():
     assert "cfg\tkeyitems\t1" in lines, "round 107: key items are shuffled by default, also in old seeds"
     assert "cfg\tadamantite\t0" in lines, "round 133: an older seed keeps its Adamantite chests vanilla"
     assert "cfg\tchloe\t0" in lines, "round 218: Chloe's check is not in this seed's locations"
+    assert "cfg\tumbra\t0" in lines, "round 219: nor is Umbra's"
     assert "cfg\tarena\t0" in lines, "round 135: a seed without the option has no Arena locations"
     assert "cfg\tarms\t0" in lines, "round 135: nor Chamber of Arms locations"
     assert "cfg\tespers\t0" in lines and "cfg\tships\t0" in lines, "round 136: nor espers or merchant ships"

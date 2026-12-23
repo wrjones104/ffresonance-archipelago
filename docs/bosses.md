@@ -186,7 +186,7 @@ Every battle group with a Boss-category unit (155), walked back from its fight r
 | 9037 | Archwitch Fina | 10041, 10042 | native zone, story 5270 | round 158 (the user): a spot fight on the Battlefield (10042) at (16981, 1662, 302), battle sprite 416, flag 1964 |
 | 9042, 9043 | Lasswell | 3250 | door, story 6140 | not yet: a party member's duel |
 | 9047 | Alluvion | 3260 | runs after a door into map 2180 | not yet: shares map 3260 with Ignis |
-| 9049 | Umbra | 3272 Wandering Lands | after a door, which itself tests `{progress:0}<7090` | not yet: the door is off at 8000 |
+| 9049 | Umbra | 3272 Wandering Lands | after a door, which itself tests `{progress:0}<7090` | round 219 (the user): a spot fight at Archwitch Fina's coordinates (16981, 1662, 302), battle sprite 2067, flag 1966 |
 | 9054 to 9056 | Chaotic Darkness, Sol | 3281 | the tower top's chain | no: the final battle |
 | 9061 | Alluvion | 3110 Water Shrine | a door's `eventList2` and an after-arrival list | not yet |
 
@@ -270,6 +270,12 @@ So only Ignis has a ready host on his own map. The others need a host chosen wit
 - The rows that give the rank rewards, `Arena_RankClear_01` and `_02`, unlock `Achievement0013` and `Achievement0014`. The ending's looks to be `Achievement0008` (by its name, "Aspiration's End"). So the game's own code turns on flag 1250 + N when achievement N unlocks. `EAchievementId` goes from 0 to 39, so 1250 to 1289 are the game's. No table, map or Blueprint in the dump has these flags. The three matches are the evidence, as the code itself was not read.
 - Fourteen story bosses had flags in that block. Lazarov, Archwitch Fina and Guardian were hit in play. Ignis in the Weapons Factory (1261, "Kweh!", `Tutorial_Chocobo`) and Leviathan (1262, "Airship Enterprise", `Tutorial_AirShip`) could have been.
 - **Built:** they have flags 1950 to 1964 now, far from every flag the game's data uses (the last is 1527). A save from before moves its wins once (`G.MoveBossFlags`; flag 1965 marks it): Ignis on Mt. Reizan, Tellus in the Forest Path, Adrastea, Wave Lopros, Alluvion, the Emperor, Byblos, Dante and Behemoth stay beaten. Guardian, Ignis in the Weapons Factory, Leviathan, Lazarov and Archwitch Fina come back even if they were beaten, as their old flags cannot be trusted. Their checks are not sent twice.
+
+**Round 219 (the user, idea 76): Umbra's second fight, 9049, in the Wandering Lands (3272).** 34 story bosses.
+- Maps 3272 and 10042 (the Battlefield) share their ground: the save point is at (16688, -825, 203) on both. So he is a `spot` boss where Archwitch Fina stands, and no coordinates were needed.
+- His flag is 1966. The save holds 2048 flags, so there is room above it.
+- His script (battle event 7180) only plays lines at the start of the fight. The mod clears it, as it does for the other story bosses. The fight has no guest, no fixed party and no lose event.
+- A seed made before v1.1.6 does not hold him. The client writes `cfg umbra` from the server's location list, and without it he does not stand there (`G.SetUmbra`).
 
 **Round 135 survey: fights seen by a flag or a counter.** These need no trigger rewrite, as their own chains run at story 8000. Like the Arena (built in round 135), each can be a boss location checked by what its win writes, with logic for its chain's places:
 - The espers: Ramuh (flag 92), Titan (96), Ifrit (94), Shiva (95), Bahamut (98), and Odin's Shadow by counter 17 at 30 (his win sets no flag). Their first steps are the rumour NPCs in the table below.

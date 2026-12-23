@@ -53,7 +53,8 @@ BOSS_FACE_IDS: dict[str, int] = {
     "Zoldaad Castle: Emperor of Zoldaad": 426, "Zoldaad Castle: Lazarov": 415, "Nameless Ruins: Tellus": 421,
     "Arcane Library: Byblos": 428, "Fina's Psyche: Archwitch Fina": 416, "Tower of Mysidia: Tellus": 421,
     "Rugged Mountain Path: Lux": 417, "Gronoa Shrine: Elfdrit": 418, "Sanctissimus Shrine: Gelidus": 420,
-    "Mt. Reizan: Ignis": 413, "Forest Path: Tellus": 421, "Crystal Tower: Dante": 161,
+    "Mt. Reizan: Ignis": 413, "Forest Path: Tellus": 421, "Wandering Lands: Umbra": 400,
+    "Crystal Tower: Dante": 161,
     "Crystal Tower: Behemoth": 422, "Water Shrine: Alluvion": 411, "Sanctissimus Shrine: Arch Gargoyles": 248,
     "Sanctissimus Shrine: Yakhanati": 250, "Sanctissimus Shrine: Test Rider": 160,
     "Sanctissimus Shrine: Dad Bomb": 446, "Sanctissimus Shrine: Archaeoaevis": 448,
@@ -64,6 +65,9 @@ BOSS_FACE_IDS: dict[str, int] = {
     "Malboro Varietas Cave": 256, "Tartarosaurus Cave": 201, "Catacumba Cave": 268,
     "Necromonarch Cave": 272, "Humbaba Cave": 130, "Titanoraidos Cave": 208, "Malboro Menace Cave": 404,
 }
+# Bosses that stand away from their story trigger, by battle group (G.STORY_BOSSES' `at` in game.lua).
+# Umbra's own trigger is a door at the edge of the picture (round 219).
+MOVED_BOSSES: dict[int, tuple[int, str, str, str]] = {9049: (3272, "16981", "1662", "302")}
 BOSS_FACE_IMAGES: dict[str, str] = {
     name: f"images/icons/faces/ICON_UnitFace_mons{face:04d}.png" for name, face in BOSS_FACE_IDS.items()
 }
@@ -698,6 +702,7 @@ def load_spatial_lookup(data: Any) -> dict[str, Any]:
         xyz = (row["x"], row["y"], row["z"]) if row.get("x") else actor_xyz.get((row["map"], row["actor"], row["uid"]))
         if xyz and xyz[0] != "" and (group not in boss_coords or in_picture(int(row["map"]), xyz)):
             boss_coords[group] = (int(row["map"]), *xyz)
+    boss_coords.update(MOVED_BOSSES)
 
     # A side quest is pinned where its reward row is reached: the person who hands it out
     # (quest_steps.tsv; the user, 2026-12-20). A step with no place (0, 0) is left out.
