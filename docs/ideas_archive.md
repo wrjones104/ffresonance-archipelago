@@ -1045,7 +1045,7 @@ Until then the Options rows stay, and on a save not linked to the seed they chan
 
 ## 41. Deathlink
 
-**Status:** Implemented and released in v1.1.0 (tester pre-release, 2026-12-14, tag `1.1.0` on 99a58a7; mod build d29bddc0, apworld build c3ffc909). Contributor PR #1 (SoriiOnABudget) merged in 65bc227; the game's own kill built in rounds 172 to 188. Design in [docs/deathlink.md](deathlink.md). Left for the stable 1.1: trim the `ffrap_dlprobe` probes.
+**Status:** Implemented and released in v1.1.0 (tester pre-release, 2026-12-14, tag `1.1.0` on 99a58a7; mod build d29bddc0, apworld build c3ffc909). Contributor PR #1 (SoriiOnABudget) merged in 65bc227; the game's own kill built in rounds 172 to 188. Design in [docs/deathlink.md](deathlink.md). Left for the start of the 1.2 line: trim the `ffrap_dlprobe` probes (they share a block with the live skill swap and banner label).
 
 **Idea**: when the user's party falls in battle, send out a deathlink to the multiworld. Similarly, when a deathlink is received from the multiworld, the party falls.
 

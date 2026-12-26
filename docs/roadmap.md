@@ -6,7 +6,7 @@ What to build next, in order, and what goes together. The ideas themselves, with
 
 v1.0.0, the first full release, came out on 2026-12-11 (tag `1.0.0`, from e0959ea). Every story boss, cave master, optional boss and esper is a location; shops, the Arena, the Chamber of Arms and the merchant ships are options; the scaling is where testers like it; and the mod runs on the game's 2026-12-10 update under UE4SS v3 and v4. How we got here is in [roadmap_archive.md](roadmap_archive.md).
 
-Tester builds now come from `main` on the 1.1 line (1.1.0 to 1.1.5 so far), and the next stable release is a patch number on that line (CLAUDE.md, "Versions").
+Tester builds now come from `main` on the 1.1 line (1.1.0 to 1.1.5), and v1.1.6 is the stable release of that line (CLAUDE.md, "Versions").
 
 A contributor opened the first outside pull request on 2026-12-11: DeathLink ([wrjones104/ffresonance-archipelago#1](https://github.com/wrjones104/ffresonance-archipelago/pull/1)). The same contributor's music shuffle ([wrjones104/ffresonance-archipelago#2](https://github.com/wrjones104/ffresonance-archipelago/pull/2)) was merged on 2026-12-14 and released in v1.1.2.
 
@@ -16,7 +16,7 @@ A contributor opened the first outside pull request on 2026-12-11: DeathLink ([w
 
 Planned 2026-12-11 with the user. The two do not touch each other, so they can be built and tested in the same tester builds.
 
-**DeathLink (41): done, released in v1.1.0 (tester, 2026-12-14).** A contributor's PR #1 with the game's own kill: Execution, Doom, or Knockdown on the next enemy's own turn (`death_link_mode`), the "DeathLink: <name>" banner, and Retry greyed out after a DeathLink loss (rounds 172 to 188). Before the stable 1.1: trim the `ffrap_dlprobe` probes. Now in [docs/ideas_archive.md](ideas_archive.md).
+**DeathLink (41): done, released in v1.1.0 (tester, 2026-12-14).** A contributor's PR #1 with the game's own kill: Execution, Doom, or Knockdown on the next enemy's own turn (`death_link_mode`), the "DeathLink: <name>" banner, and Retry greyed out after a DeathLink loss (rounds 172 to 188). The `ffrap_dlprobe` probes stay in v1.1.6: the live DeathLink's skill swap and banner label (`G.SkillSwapArm`, `G.SkillLabelArm`) are in the same block, so a trim needs its own in-game DeathLink test. Do it first on the 1.2 line. Now in [docs/ideas_archive.md](ideas_archive.md).
 
 **Party skills, vanilla and chaos (28, steps 1 and 2): passed in rounds 189 to 192, with scouted rewards in the Level Up window; shipped in v1.1.1 (tester).** Each skill's level is a location, and the skill is an item. Decided with the user (2026-12-11): Limit Bursts stay with their member and are never shuffled; a yaml option sets a level cutoff (skills past it are learned as in the base game); a yaml option picks one item per skill or progressive skills. The logic work: level locations by tier, and boss capabilities counted from skill items, with a healing guarantee like `early_healing_vision`.
 

@@ -2800,6 +2800,14 @@ The user: start the rest of the boss work (Evan, Lazarov, Gilgamesh, the charact
 
 **Results (the user, 2026-12-11, mod 0d3c9a47):** passed. Talking to the receptionist, the menu's first battle shows the Archipelago item from the first frame, and every battle after it too. Nothing is left open for v0.34.0.
 
+## The check before the stable v1.1.6 (2026-12-26, mod 4ce0630a, apworld f3b49dfb)
+
+v1.1.6 was tagged and packaged as a tester build on 2026-12-23 but not published. Nothing shipped has changed since, so the same tag and files are the stable release.
+- The user's log of 2026-12-26 (UE4SS v4.0.0, a multiworld with shops, skills, awakenings and progressive Mastery Ranks): 25 minutes, 8 battles, Belmodar's group 9004 beaten, no errors from the mod and no crash.
+- Three boss checks went out with "no battle won since the game started" as the save loaded. That is right: the client had moved from another seed, so the mod sent all 92 of the save's checks again.
+- Every test passed. The zip, the apworld and the template match the tag.
+- The DeathLink probes were to be trimmed first. They stay, as the live DeathLink uses functions in the same block (roadmap, section 1).
+
 ## Rounds 212, 213, 215 and 216: what was left (the user, 2026-12-23)
 
 Passed, every open check.

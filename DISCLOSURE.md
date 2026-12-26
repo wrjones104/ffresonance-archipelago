@@ -17,6 +17,9 @@ Claude Code (Anthropic), using Claude Opus models, in the Claude desktop app.
 - Most of the text in `README.md`, `IDEAS.md` and the files in `docs/` (the design docs, the test plans and their archive), and the GitHub release notes, with notes from me reworded and checked against the game data.
 - Research: reading the installed mods (FFR Modding Tools / FFRSLib, FFRS_QoL) and FFR-Randomizer to find out which engine calls and data tables to use.
 
+**Contributed by SoriiOnABudget, also written with Claude:**
+- The first version of DeathLink, the music shuffle, most of the PopTracker map tracker, and Chloe's weapon event (pull requests 1 to 4). Their commits name Claude as author or co-author. SoriiOnABudget tested the first three in game or in PopTracker, and I tested Chloe's event. I changed parts of them with Claude after that.
+
 **Done by me:**
 - The project's direction and design: a separate project, the game mod as a proof of concept before the apworld, the location types, and the ideas in `IDEAS.md` (Tablet Shards, skipping the prologue, an open-world mode, vehicle gates).
 - The game knowledge in `docs/progression.md`.

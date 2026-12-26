@@ -80,7 +80,7 @@ Known conflict: the `ModSettings` UE4SS Lua mod (`Mods/ModSettings`, from FFR Mo
 
 ## Installation
 
-Download the `FFRArchipelago` mod zip and `ff_resonance.apworld` from the same release on the [GitHub releases page](https://github.com/wrjones104/ffresonance-archipelago/releases). The newest builds are pre-releases, and GitHub's "Latest" link skips those. DeathLink, the skill shuffles, the music shuffle and the PopTracker pack are only in the 1.1 pre-releases. Each release also has the template yaml.
+Download the `FFRArchipelago` mod zip and `ff_resonance.apworld` from the same release on the [GitHub releases page](https://github.com/wrjones104/ffresonance-archipelago/releases). The one marked "Latest" is the stable release. Newer builds marked "Pre-release" are for testing. Each release also has the template yaml, and releases from 1.1.4 on have the PopTracker pack.
 
 ### 1. Install UE4SS
 
