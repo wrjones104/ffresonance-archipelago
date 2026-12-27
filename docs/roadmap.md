@@ -6,7 +6,7 @@ What to build next, in order, and what goes together. The ideas themselves, with
 
 v1.0.0, the first full release, came out on 2026-12-11 (tag `1.0.0`, from e0959ea). Every story boss, cave master, optional boss and esper is a location; shops, the Arena, the Chamber of Arms and the merchant ships are options; the scaling is where testers like it; and the mod runs on the game's 2026-12-10 update under UE4SS v3 and v4. How we got here is in [roadmap_archive.md](roadmap_archive.md).
 
-Tester builds now come from `main` on the 1.1 line (1.1.0 to 1.1.5), and v1.1.6 is the stable release of that line (CLAUDE.md, "Versions").
+v1.1.6 is the stable release of the 1.1 line (2026-12-26). v1.1.7, a hotfix with round 223's boss scaling and quiet DeathLinks, is packaged from `release/1.1` and waits for its in-game test. `main` is on the 1.2 line (CLAUDE.md, "Versions").
 
 A contributor opened the first outside pull request on 2026-12-11: DeathLink ([wrjones104/ffresonance-archipelago#1](https://github.com/wrjones104/ffresonance-archipelago/pull/1)). The same contributor's music shuffle ([wrjones104/ffresonance-archipelago#2](https://github.com/wrjones104/ffresonance-archipelago/pull/2)) was merged on 2026-12-14 and released in v1.1.2.
 
@@ -70,7 +70,7 @@ Small items to pick up when a round has room:
 - A longer play on UE4SS v4, for other reads that hand back an object (61).
 - Test the Nexus "Change field Leader" mod, Party Members Only version, with ours, and list it in the README if it works (50, way 1). Its permissions do not let us take its code.
 - Remove the old autosave prologue-skip fallback once the direct open start (`ffrap_newstart`, v0.32.0) has full playtest mileage (52).
-- Open findings to watch: free achievements (60), three scaling strengths or two (64), the long-session slowdown (66), boss HP past level 40 (67).
+- Open findings to watch: free achievements (60), three scaling strengths or two (64), the long-session slowdown (66), boss HP after round 223's cut (67).
 - Artifacts: parked (26).
 
 ## What goes together

@@ -2816,6 +2816,23 @@ Passed, every open check.
 - **Round 213:** Normal's band at level 1 off Grandshelt, at party level 3 to 5 in Grandshelt, and at 20 to 30 in a region ahead; the 6% cut for an empty slot; the later logic for Salome, Jotunn and Malboro Varietas; Casual on a `mixed_skill_chaos` seed.
 - **Round 212:** a passive that came as an item has its effect with no AP spent.
 
+## Round 223 (the user, 2026-12-27: boss HP, Sanctity, quiet DeathLinks; built: mod 1.1.7 build e7fbfa8e on `release/1.1`, apworld build unchanged, f3b49dfb)
+
+**Reports on v1.1.6:**
+- The user: bosses are spongy, most of all around party level 30, and trying Custom scaling helped. Power is fine at 100%.
+- Gamer1758, on Discord, at about level 60 with both Finas, Lid and Sakura: Lux's Banish hit for about 1500 and her other attacks for barely 300.
+- The user: a received DeathLink should be a surprise, not a line on screen.
+
+**The user's log (2026-12-26, mod 1.1.6).** They remembered HP and power at 80%. The log ends on Custom with bosses at 103% level, 75% HP and 75% power. The 80s were set too, but no fight was fought on them: a setting changed right before a fight lands only back on the field.
+
+| Boss | Party level | Scaling | Boss HP | Time |
+|---|---|---|---|---|
+| Lux (9039) | 29 | Normal | about 100,000 | 622 s |
+| Dragon (9076) | 33 | Custom 103/75/75 | 89,000 (Normal: 160,000) | 241 s |
+| Gelidus (9044) | 34 | Custom 103/75/75 | 102,000 (Normal: 183,000) | 274 s |
+
+**Built:** Normal's bosses end at 103% level, 75% HP and 100% power, Casual's at 100/65/90 and Expert's at 110/95/110. The Custom boss sliders default to 103, 75 and 100. Boss power reaches Sanctity through `Divine`. A received DeathLink is only logged. `ffrap_scale show` in a battle logs the live stats. The reasons are in open_world.md, section 5; the in-game checks are open in playtesting.md.
+
 ## Round 222 (the user, 2026-12-23: progressive Mastery Ranks; built: mod 1.1.6 build 4ce0630a, apworld build 3e0ad6c8)
 
 **Built:** `mastery_rank_items`, `one_per_rank` (the default, as before) or `progressive`. The user asked for it. It was not turned down before: round 206 only left it out.

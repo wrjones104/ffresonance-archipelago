@@ -15,7 +15,9 @@ Idea 41. The `death_link` option (off by default). `/deathlink` in the client tu
   - `death`: the party falls at once.
   - `doom`: the battle stays the DeathLink's to its end. A wipe in it is the DeathLink's: nothing is sent, and Retry is greyed out from the cast. A battle won before the countdown ends costs nothing more.
   - `hp_loss`: a party that lives through the hit (about 20 s after the cast) gets the battle back. A later wipe is the player's own: it is sent, and Retry stays. Retry is greyed out only when the hit wiped the party.
-- **Receiving anywhere else** (field, town, menu, scene, shop): the DeathLink is held, and the mod says so on screen. It applies a couple of seconds into the next battle. A second one in a battle that already has one is dropped (`hp_loss`: until the party has lived through the first).
+- **Receiving anywhere else** (field, town, menu, scene, shop): the DeathLink is held. It applies a couple of seconds into the next battle. A second one in a battle that already has one is dropped (`hp_loss`: until the party has lived through the first).
+
+Nothing on screen says that a DeathLink came in, in a battle or out of one (the user, round 223): the enemy's cast is the surprise. The mod's log and the Archipelago client still show it. "Pick any command to end the battle" stays, since it only comes once the party is down.
 
 A lost battle ends on the game over screen, so a reserve member is no way out.
 

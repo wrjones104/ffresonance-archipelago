@@ -2,11 +2,22 @@
 
 Only open items that still need to be tested in game live here. Once tested, record the results in [docs/playtesting_archive.md](playtesting_archive.md) and remove completed items from this file. Automated suite tests are documented in [tests/README.md](../tests/README.md).
 
-Current builds: mod and world `1.1.6` (mod build `4ce0630a`, apworld build `f3b49dfb`), on the game as updated on 2026-12-10. These are the files chosen for the stable v1.1.6 (2026-12-26); what is open below goes to the players. The last release is v1.1.5 (tester pre-release, tag `1.1.5`, from dddadbe, 2026-12-22: mod build `d768d986`, apworld build `fa2ecaa3`).
+Current builds: mod and world `1.1.7` (mod build `e7fbfa8e`, apworld build `f3b49dfb`), in `dist/release/v1.1.7`, packaged from a256e90 on `release/1.1` and not released yet. `main` is at 1.2.0 with the same changes. The last release is v1.1.6 (stable, tag `1.1.6`, from 31abe95, 2026-12-26: mod build `4ce0630a`, the same apworld build).
 
 Install: copy `Scripts`, `Assets` and the apworld from `dist`. Send the `[FFRAP]` lines of `UE4SS.log`. If the game crashes, send `Mods/FFRArchipelago/ap_trace.txt`, the crash folder, and the log before starting the game again.
 
 ## Open
+
+### Round 223: boss HP, Sanctity and quiet DeathLinks (before v1.1.7 is released)
+
+Copy `Scripts` from `dist/release/v1.1.7/FFRArchipelago.zip`. A v1.1.6 seed goes on as it is. Your last settings were Custom on, with both strengths saved as Casual: turn **AP: Custom scaling** off and set **both** strengths to Normal.
+
+- [ ] The log shows `version 1.1.7 (build e7fbfa8e)`.
+- [ ] The `scale:` line at party level 25 to 30 with four members reads `bosses centre ... (103%), ... HP 75%, power 100%`.
+- [ ] A story boss around level 30 to 40 on Normal: say how long it took and whether it still feels too long. The `battle: won` line has the seconds.
+- [ ] Sanctity, with Lux (the write that is not proven). In a dungeon with a closed chest, with Custom on and **Boss power (%)** at 100, run `ffrap_bossfight 9039 quiet` and open the chest. In the battle, run `ffrap_scale show lux`, and note what Banishga hits for. Load the save, set Boss power to 50, close the menu, and do it again. The second `in battle:` line should have a `Divine` of about half the first, the same `Mind`, and Banishga should hit for clearly less. Send both logs. Load the save after, and do not save over it.
+- [ ] A boss that heals or uses Light magic does not heal for 0, hit for 0, or hit for a huge number.
+- [ ] A DeathLink received in the field shows nothing on screen, and the next battle has the cast. The log has `held for the next battle`.
 
 ### Round 222: progressive Mastery Ranks
 

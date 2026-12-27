@@ -467,6 +467,8 @@ Along the same lines, I would also want an option for players to start with all 
 
 **Round 213 (1.1.4, and v1.0.1 without the enemy cut):** a level 1 start in Mysidia met every enemy at level 4, and mid-game regions ahead were spongy. Both came from Normal's +3 band, which is +1 again; below counted level 9 every band's top is capped at `floor(level / 3)`. Normal enemies also lose 6% HP and power per empty party slot. The percentages stay: a first pass that moved every strength down one is held (`hold/main-scaling-reset`), since Grandshelt's in-band enemies were too easy at those numbers in round 159. History in open_world.md, section 5. Chaos seeds (`mixed_skill_chaos`) leave far fewer Vision passives; Casual is the suggestion there.
 
+**Round 223 (1.1.7):** all three strengths' bosses lost HP: from party level 25 Casual is at 65%, Normal at 75% and Expert at 95%.
+
 **To find out:** whether testers can tell the three apart after round 159. Dropping one means a strength row of two choices (every radio button table in the game is in use, round 52), and saved settings of 2 must map to the new top.
 
 ## 66. The game slows to a crawl in a long session
@@ -497,7 +499,9 @@ Along the same lines, I would also want an option for players to start with all 
 
 **Round 213 (the user, 1.1.4):** three late Cave Masters move up a tier, to match HP pools about 1.8 to 2.0 times a story boss's of the same level: Salome B to C, Jotunn C to D, Malboro Varietas C to D. Salome now needs five members (she acts twice) and four continents. Jotunn and Malboro Varietas needed five members already; tier D adds six continents and the Airship. It is on the 1.0 line too, in v1.0.1 (released 2026-12-18).
 
-**To find out:** whether boss HP past level 40 is still too high; whether the top of the scaling is too steep past party level 40 (field attack 115% on Normal since round 159); whether bosses whose first turn hits the whole party need a fire or other resist in logic, or a lower power.
+**Round 223 (the user, on v1.1.6):** boss HP was far too high around party level 30: Lux took ten minutes on Normal at level 29. Normal's bosses now end at 103% level, 75% HP and 100% power, in v1.1.7. Boss power also reaches Sanctity, after a tester's report on Lux's Banish. History in open_world.md, section 5.
+
+**To find out:** whether boss HP feels right after round 223, past level 40 too; whether the top of the scaling is too steep past party level 40 (field attack 115% on Normal since round 159); whether bosses whose first turn hits the whole party need a fire or other resist in logic, or a lower power.
 
 ## 69. The game's updates
 

@@ -193,7 +193,7 @@ These run in the UE4SS console (`ConsoleEnablerMod`). They're for development an
 | `ffrap_apmenu seedrows command\|heading` | The Seed tab's lines as Command rows, which take the cursor so a gamepad scrolls (`command`, the default since round 89), or as headings (`heading`) |
 | `ffrap_apmenu split on\|off` | The page's two tabs, Settings and Seed (`on`, the default), or one Archipelago tab with the seed's lines under the settings (`off`, as round 87 first was) |
 | `ffrap_feed [on\|off\|test [plain]\|check]` | Configure or test the bottom-right HUD item feed |
-| `ffrap_scale <level\|low high\|party [range]\|off> [at %] [hp %] [attack %] [magic %] [power %] [boss] [follow]` | Manual enemy scaling probe in `DT_UnitParameter` (`show <id\|name>` inspects rows) |
+| `ffrap_scale <level\|low high\|party [range]\|off> [at %] [hp %] [attack %] [magic %] [power %] [boss] [follow]` | Manual enemy scaling probe in `DT_UnitParameter` (`show <id\|name>` inspects rows; in a battle it also logs each enemy's live stats, Sanctity as `Divine`) |
 | `ffrap_noland <list\|here\|show [width]\|hide\|lock <box>\|unlock <box>\|refresh\|spawn [half] [top]\|move [half]\|channel <n> <0-2>\|cond <text>\|off>` | Probe and visualize `BP_MapNonLandingArea_C` airship no-landing boxes |
 | `ffrap_story [value]` | Set the loaded save's story counter (save and reload to apply; use on an unlinked save) |
 | `ffrap_airship [condition\|off\|state\|home]` | Inspect or rewrite `DT_MapAirShip` spawn condition, or park a seed's airship at its start (`home`) |
