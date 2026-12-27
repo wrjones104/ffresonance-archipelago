@@ -4463,7 +4463,8 @@ command("ffrap_scale", function(p)
     end
     local knobs = { hp = set.hp, attack = set.attack or set.power or 100, magic = set.magic or set.power or 100 }
     local first = tostring(args[1]):lower()
-    -- No arguments: show active scaling. "show": inspect one enemy's rows.
+    -- No arguments: show active scaling. "show": inspect one enemy's rows, and in a battle the
+    -- live stats of every enemy in it.
     if args[1] == nil and not follow and not withBosses then
         local line = scaleStatus()
         log("scale: " .. line)
@@ -4474,6 +4475,7 @@ command("ffrap_scale", function(p)
         local what = table.concat(args, " ", 2)
         log("scale: rows for \"" .. what .. "\": " .. scaleStatus())
         for _, l in ipairs(game.UnitRows(what)) do log("scale:   " .. l) end
+        for _, l in ipairs(game.EnemyBattleStats()) do log("scale:   " .. l) end
         notify("Unit rows for \"" .. what .. "\" written to the log")
         return
     end
@@ -4525,7 +4527,7 @@ local SETTINGS_FILE = MOD_DIR .. "settings.txt"
 -- Round 216 (the user): `levelcap` is the highest level scaling gives an enemy or a boss.
 local SETTING_DEFAULTS = { exp = 1, gil = 1, mrp = 1, encounters = true, encounterrate = 1, scaling = true, strength = 1,
                            bossscaling = true, bossstrength = 1, custom = false, fastskip = true,
-                           elevel = 103, ehp = 115, eatk = 115, blevel = 112, bhp = 115, bpower = 112, levelcap = 99 }
+                           elevel = 103, ehp = 115, eatk = 115, blevel = 103, bhp = 75, bpower = 100, levelcap = 99 }
 state.SLIDER_KEYS = { "elevel", "ehp", "eatk", "blevel", "bhp", "bpower" }
 local SETTING_RANGES = { exp = { 0, 10 }, gil = { 0, 10 }, mrp = { 0, 10 }, encounterrate = { 0.1, 5 }, strength = { 0, 2 },
                          bossstrength = { 0, 2 }, elevel = { 50, 120 }, ehp = { 30, 150 }, eatk = { 30, 150 },
@@ -4538,7 +4540,7 @@ local function setting(key)
     -- Before idea 56 one strength was for bosses too: a player who set it keeps it for both.
     if key == "bossstrength" then return setting("strength") end
     -- Before round 128 boss power was HP too: a player's Custom value keeps the bosses' HP.
-    if key == "bhp" then return setting("bpower") end
+    if key == "bhp" and settingsSet.bpower ~= nil then return settingsSet.bpower end
     return SETTING_DEFAULTS[key]
 end
 do
@@ -5151,10 +5153,14 @@ end)
 -- ahead sit at its top, 1.7 times a same-level enemy's HP at party level 25. Normal's band is +1
 -- again (round 101 found the same); its HP and power stay. Grandshelt's enemies sit inside the
 -- band, so only the percentages reach them, and round 159 found those too low at round 158's.
+-- Round 223 (the user, party level 29 to 35): bosses took too long to kill on Normal. Lux had
+-- 100,000 HP and took ten minutes; at Custom 103/75/75 Gelidus had 56% of Normal's HP and took four
+-- and a half. Normal ends at that level and HP, with power at 100, and Casual and Expert move with
+-- it. The starts stay: round 159 found the first bosses too weak.
 local SEED_SCALES = {
-    [0] = { at = { 95, 100 }, hp = { 85, 100 }, attack = { 85, 100 }, above = 1, bossAt = { 100, 103 }, bossHp = { 100, 105 }, bossPower = { 100, 105 } },
-    [1] = { at = { 100, 103 }, hp = { 95, 115 }, attack = { 95, 115 }, above = 1, bossAt = { 107, 112 }, bossHp = { 110, 115 }, bossPower = { 108, 112 } },
-    [2] = { at = { 103, 106 }, hp = { 105, 125 }, attack = { 105, 125 }, above = 3, bossAt = { 110, 115 }, bossHp = { 115, 125 }, bossPower = { 112, 118 } },
+    [0] = { at = { 95, 100 }, hp = { 85, 100 }, attack = { 85, 100 }, above = 1, bossAt = { 100, 100 }, bossHp = { 100, 65 }, bossPower = { 100, 90 } },
+    [1] = { at = { 100, 103 }, hp = { 95, 115 }, attack = { 95, 115 }, above = 1, bossAt = { 107, 103 }, bossHp = { 110, 75 }, bossPower = { 108, 100 } },
+    [2] = { at = { 103, 106 }, hp = { 105, 125 }, attack = { 105, 125 }, above = 3, bossAt = { 110, 110 }, bossHp = { 115, 95 }, bossPower = { 112, 110 } },
 }
 -- Round 77: bosses lose `emptySlotCut` % power for each empty slot of the `slots` in the party.
 -- Small parties were wiped by bosses' opening attacks and ran short of turns.
@@ -5185,14 +5191,17 @@ local SEED_RAMP = { below = 1, bossRange = 2, abovePer = 3, rampFrom = 5, rampTo
 
 -- Ideas 49 and 56: enemies take their strength's rows and bosses theirs. With Custom scaling
 -- each slider sets its pair's level-25 end, and the start keeps the enemy or boss strength's
--- ratio, so the early game ramps as before.
+-- ratio, so the early game ramps as before. Boss pairs fall (round 223), so a start is held to the
+-- strength's own or the slider's value: Boss HP at 115 would start at 169.
 local function seedScale()
     local e = SEED_SCALES[setting("strength")] or SEED_SCALES[1]
     local b = SEED_SCALES[setting("bossstrength")] or SEED_SCALES[1]
     local s = { at = e.at, hp = e.hp, attack = e.attack, above = e.above, bossAt = b.bossAt, bossHp = b.bossHp,
                 bossPower = b.bossPower }
     if setting("custom") then
-        local function top(pair, value) return { math.floor(value * pair[1] / pair[2] + 0.5), value } end
+        local function top(pair, value)
+            return { math.min(math.floor(value * pair[1] / pair[2] + 0.5), math.max(pair[1], value)), value }
+        end
         s.at, s.hp, s.attack = top(e.at, setting("elevel")), top(e.hp, setting("ehp")), top(e.attack, setting("eatk"))
         s.bossAt, s.bossHp, s.bossPower = top(b.bossAt, setting("blevel")), top(b.bossHp, setting("bhp")),
             top(b.bossPower, setting("bpower"))
@@ -5215,7 +5224,7 @@ function state.levelCapText()
     return cap < SETTING_RANGES.levelcap[2] and ", level cap " .. cap or ""
 end
 -- The scaling in force, for the log lines: "normal", "enemies casual, bosses expert",
--- "custom 103/115/115/112/115/112", "enemies off, bosses normal", each with ", level cap 40" when set.
+-- "custom 103/115/115/103/75/100", "enemies off, bosses normal", each with ", level cap 40" when set.
 function state.scaleName()
     local enemies, bosses, cap = setting("scaling"), setting("bossscaling"), state.levelCapText()
     if setting("custom") then
@@ -5303,7 +5312,7 @@ local function seedScaleToParty()
         lv, detail, state.countedLevel(lv), state.scaleName(), enemyPart, bossPart, even,
         bossEven ~= even and " (bosses " .. bossEven .. ")" or "", size))
     local knobs = { hp = hp, attack = attack, magic = attack, mrpLift = mrpLift, off = not setting("scaling") }
-    local bossKnobs = { hp = bossHp, attack = bossPower, magic = bossPower, mrpLift = bossMrpLift, off = not setting("bossscaling") }
+    local bossKnobs = { hp = bossHp, attack = bossPower, magic = bossPower, sanctity = bossPower, mrpLift = bossMrpLift, off = not setting("bossscaling") }
     local n, err = applyScale("clamp", a, b, true, knobs, { a = ba, b = bb, knobs = bossKnobs })
     return n, err, lv, size
 end

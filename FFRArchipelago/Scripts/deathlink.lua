@@ -62,9 +62,9 @@ D.on = false
 D.mode = "death"
 D.hp = 30
 local MODES = {
-    death = { skill = "Execution", held = "your party falls in the next battle" },
-    doom = { skill = "Doom", held = "Doom falls on your party in the next battle" },
-    hp = { skill = "Knockdown", held = "your party loses %d%% HP in the next battle" },
+    death = { skill = "Execution" },
+    doom = { skill = "Doom" },
+    hp = { skill = "Knockdown" },
 }
 
 local outSeq = 0              -- death lines written to this ap_out.txt
@@ -122,10 +122,6 @@ function D.config(key, value)
         return false
     end
     return true
-end
-
-local function heldText()
-    return string.format(MODES[D.mode].held, D.hp)
 end
 
 -- A new session: a new ap_out.txt numbers its deaths from 1, and no old DeathLink applies.
@@ -213,6 +209,7 @@ local function newDeath()
     return { source = f[4], cause = f[5] or "" }
 end
 
+-- Round 223 (the user): nothing on screen, so the enemy's cast is a surprise.
 local function receive(death, party)
     if battle and battle.linked then
         log("from " .. death.source .. ": this battle has one already")
@@ -221,10 +218,8 @@ local function receive(death, party)
     held = death
     if party then
         log("from " .. death.source .. ": in a battle, applying")
-        message("DeathLink from " .. death.source)
     else
         log("from " .. death.source .. ": held for the next battle")
-        message("DeathLink from " .. death.source .. ": " .. heldText())
     end
 end
 
