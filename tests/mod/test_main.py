@@ -1900,6 +1900,7 @@ function G.OnField() return G.onField end
 G.check = { 0, 0, nil, false }
 function G.ScaleCheck() return G.check[1], G.check[2], G.check[3], G.check[4] end
 function G.UnitRows(w) G.shown = w; return { "table T@1", "  298 Metal Gigantuar: level 45" } end
+function G.EnemyBattleStats() return { "in battle: Lux: Divine 214" } end
 logged = {}
 print = function(s) logged[#logged + 1] = tostring(s) end
 function G.ScaleEnemies(mode, a, b, boss, knobs)
@@ -1951,6 +1952,7 @@ assert any("scale: levels 18 to 24, follow on (party level 42); table check: 0 r
 # show: one enemy's rows, by name or id
 L.execute('commands["ffrap_scale"]("ffrap_scale", {"show", "metal", "gigantuar"})')
 assert G.shown == "metal gigantuar" and any("298 Metal Gigantuar: level 45" in l for l in logs()), logs()
+assert any("in battle: Lux: Divine 214" in l for l in logs()), "in a battle, the live stats too"
 # the table no longer holds what we wrote: logged and written again, on the field only
 L.execute('G.check = { 300, 12, "Metal Gigantuar (298): level 52, wrote 20", false }')
 L.execute("G.onField = false")
@@ -2275,6 +2277,7 @@ G.wins = 0
 function G.WinCount() return G.wins end
 function G.ScaleCheck() return 0, 0, nil, false end
 function G.ScaleEnemies(mode, a, b, boss, knobs, bossBand)
+  G.enemySanctity, G.bossSanctity = knobs.sanctity, bossBand and bossBand.knobs.sanctity
   G.scaleCalls[#G.scaleCalls + 1] = string.format("%s %s %s %s hp%d atk%d mag%d", mode, tostring(a), tostring(b),
     tostring(boss), knobs.hp, knobs.attack, knobs.magic) ..
     (bossBand and string.format("; bosses %d %d hp%d", bossBand.a, bossBand.b, bossBand.knobs.hp) or "") ..
@@ -2298,32 +2301,35 @@ G.story = 8000
 tick(10)
 # Normal by default. Round 159: Normal is round 158's Expert. Party level 10 is a quarter of the
 # way up the ramp: centre 101% (10), HP 100%, attack 100%, 1 each way (round 213: +1, was +3);
-# bosses 108% (11), HP 111%, power 109%, 2 each way. MRP is paid as at level 10: no lift.
-NORMAL_10 = "clamp 9 11 true hp100 atk100 mag100; bosses 9 13 hp111 atk109; MRP +0/+0"
+# bosses 106% (11), HP 101%, power 106%, 2 each way. MRP is paid as at level 10: no lift.
+NORMAL_10 = "clamp 9 11 true hp100 atk100 mag100; bosses 9 13 hp101 atk106; MRP +0/+0"
 assert calls() == [NORMAL_10], calls()
+assert G.bossSanctity == 106 and G.enemySanctity is None, "round 223: boss power reaches Sanctity, enemy power does not"
 tick(10)
 assert len(calls()) == 1, "once"
 G.partyLv = 30
 tick(10)
-assert calls()[-1] == "clamp 30 32 true hp115 atk115 mag115; bosses 32 36 hp115 atk112; MRP +0/+0", "the top of the ramp: centre 103% (31), HP 115%, attack 115%; bosses 112% (34), HP 115%, power 112%"
+# Round 223: the bosses' end is under their start (112/115/112 before).
+NORMAL_30 = "clamp 30 32 true hp115 atk115 mag115; bosses 29 33 hp75 atk100; MRP +0/+0"
+assert calls()[-1] == NORMAL_30, "the end of the ramp: centre 103% (31), HP 115%, attack 115%; bosses 103% (31), HP 75%, power 100%"
 # Round 100: above 30 the bands follow 3 levels for every 4 the party gains. Party level 40 counts
-# as 37.5: enemies centre 39 (103%), bosses 42 (112%). Round 158: past counted level 30 HP tapers,
+# as 37.5: enemies centre 39 (103%), bosses 39 (103%). Round 158: past counted level 30 HP tapers,
 # enemies' by 4.5% a level and bosses' by 1%: 7.5 levels over leave enemies 115 x 0.714 = 82%,
-# bosses 115 x 0.928 = 107%. Round 163: power tapers too, enemies' by 1.5% a level and bosses' by 1%:
-# 115 x 0.894 = 103%, 112 x 0.928 = 104%.
+# bosses 75 x 0.928 = 70%. Round 163: power tapers too, enemies' by 1.5% a level and bosses' by 1%:
+# 115 x 0.894 = 103%, 100 x 0.928 = 93%.
 G.partyLv = 40
 tick(10)
-assert calls()[-1] == "clamp 38 40 true hp82 atk103 mag103; bosses 40 44 hp107 atk104; MRP +0/+0", calls()
-# Level 60 counts as 52.5: the final boss (Chaotic Darkness, level 55) meets the party at 59.
-# 22.5 levels over: enemies' HP 115 x 0.363 = 42%, bosses' 115 x 0.799 = 92%; power 115 x 0.714 = 82%,
-# 112 x 0.799 = 89%.
+assert calls()[-1] == "clamp 38 40 true hp82 atk103 mag103; bosses 37 41 hp70 atk93; MRP +0/+0", calls()
+# Level 60 counts as 52.5: the final boss (Chaotic Darkness, level 55) meets the party at 55.
+# 22.5 levels over: enemies' HP 115 x 0.363 = 42%, bosses' 75 x 0.799 = 60%; power 115 x 0.714 = 82%,
+# 100 x 0.799 = 80%.
 G.partyLv = 60
 tick(10)
-assert calls()[-1] == "clamp 53 55 true hp42 atk82 mag82; bosses 57 61 hp92 atk89; MRP +0/+0", calls()
+assert calls()[-1] == "clamp 53 55 true hp42 atk82 mag82; bosses 52 56 hp60 atk80; MRP +0/+0", calls()
 L.execute('commands["ffrap_set"]("ffrap_set", {"strength", "casual"})')
 L.execute('commands["ffrap_set"]("ffrap_set", {"bossstrength", "casual"})')
 tick(10)
-assert calls()[-1] == "clamp 52 54 true hp36 atk71 mag71; bosses 52 56 hp84; MRP +0/+0", "casual at 60 (round 158's Normal): bosses at 54; the taper too"
+assert calls()[-1] == "clamp 52 54 true hp36 atk71 mag71; bosses 51 55 hp52 atk72; MRP +0/+0", "casual at 60: bosses at 53; the taper too"
 L.execute('commands["ffrap_set"]("ffrap_set", {"reset"})')
 G.partyLv = 3
 tick(10)
@@ -2341,8 +2347,8 @@ assert calls()[-1] == "clamp 2 4 true hp105 atk105 mag105; bosses 1 4 hp115 atk1
 # Round 213 (Lostii, a level 1 start in Mysidia): the cap keeps Expert's +3 band and the bosses' +2
 # at the party's own level for levels 1 and 2, +2 at 6 to 8, and lets the full band in from 9.
 for level, expected in ((1, "clamp 0 1 true hp105 atk105 mag105; bosses -1 1 hp115 atk112"),
-                        (6, "clamp 5 8 true hp106 atk106 mag106; bosses 5 9 hp116 atk112"),
-                        (9, "clamp 8 12 true hp109 atk109 mag109; bosses 8 12 hp117 atk113")):
+                        (6, "clamp 5 8 true hp106 atk106 mag106; bosses 5 9 hp114 atk112"),
+                        (9, "clamp 8 12 true hp109 atk109 mag109; bosses 8 12 hp111 atk112")):
     G.partyLv = level
     tick(10)
     assert calls()[-1] == expected + "; MRP +0/+0", (level, calls()[-1])
@@ -2403,11 +2409,12 @@ tick(10)
 assert any("strength custom 95/100/100/110/120/90:" in l for l in L.eval("logged").values()), scale_line()
 G.menuValues = None
 # Below the ramp each value keeps Normal's ratio: enemies at 100 x 100/103 = 97% (3), HP 100 x
-# 95/115 = 83%, power 100 x 95/115 = 83%; bosses 110 x 107/112 = 105% (3), HP 120 x 110/115 = 115%,
-# power 90 x 108/112 = 87%.
+# 95/115 = 83%, power 100 x 95/115 = 83%. Round 223: a boss start is held to the strength's own or the
+# slider's value, whichever is higher: bosses 110 x 107/103 is held at 110% (3) and HP 120 x 110/75 at
+# 120%; power 90 x 108/100 = 97%.
 G.partyLv = 3
 tick(10)
-assert calls()[-1] == "clamp 2 4 true hp83 atk83 mag83; bosses 1 4 hp115 atk87; MRP +0/+0", calls()
+assert calls()[-1] == "clamp 2 4 true hp83 atk83 mag83; bosses 1 4 hp120 atk97; MRP +0/+0", calls()
 SET("elevel", "500")
 assert any("elevel 120%" in l for l in L.eval("logged").values()), "a slider is held to its range"
 # Round 128: a Custom boss power set before Boss HP had its own slider keeps the bosses' HP too
@@ -2415,33 +2422,46 @@ SET("reset")
 SET("custom", "on")
 SET("bpower", "120")
 tick(10)
-assert re.search(r"; bosses \d+ \d+ hp115 atk116; MRP", calls()[-1]), calls()
+assert re.search(r"; bosses \d+ \d+ hp120; MRP", calls()[-1]), calls()
+SET("reset")
+# Custom with no slider moved is the strength itself, early bosses too
+SET("custom", "on")
+tick(10)
+assert calls()[-1] == NORMAL_3, calls()
 SET("reset")
 tick(10)
 assert calls()[-1] == NORMAL_3, calls()
 # Round 216 (the user): one level cap for enemies and bosses. Each kind is scaled for the party level
 # at which its centre reaches the cap, so level, HP, power and MRP all stop there. On Normal with a
-# cap of 40 that is party level 42 for enemies (counted 39, 103%) and 38 for bosses (counted 36, 112%).
-CAPPED_40 = "clamp 39 40 true hp77 atk100 mag100; bosses 38 40 hp108 atk105; MRP +0/+0"
+# cap of 40 that is party level 42 for both (counted 39, 103%).
+CAPPED_40 = "clamp 39 40 true hp77 atk100 mag100; bosses 38 40 hp69 atk91; MRP +0/+0"
 G.partyLv = 60
 SET("levelcap", "40")
 L.execute(CAPTURE)
 tick(10)
 assert calls()[-1] == CAPPED_40, calls()
-assert "strength normal, level cap 40:" in scale_line() and "held since party level 42" in scale_line() \
-    and "held since party level 38" in scale_line() and "MRP as level 39 (bosses 36)" in scale_line(), scale_line()
+assert "strength normal, level cap 40:" in scale_line() and scale_line().count("held since party level 42") == 2 \
+    and "MRP as level 39 (4 in the party)" in scale_line(), scale_line()
+# Expert's bosses (110%) reach the cap earlier than Normal's enemies: party level 38, counted 36
+SET("strength", "normal")
+SET("bossstrength", "expert")
+tick(10)
+assert "held since party level 42" in scale_line() and "held since party level 38" in scale_line() \
+    and "MRP as level 39 (bosses 36)" in scale_line(), scale_line()
+SET("bossstrength", "normal")
+tick(10)
 n = len(calls())
 G.partyLv = 99
 tick(10)
 assert len(calls()) == n + 1 and calls()[-1] == CAPPED_40, "a stronger party meets the same enemies"
 G.partyLv = 30
 tick(10)
-assert calls()[-1] == "clamp 30 32 true hp115 atk115 mag115; bosses 32 36 hp115 atk112; MRP +0/+0", "under the cap nothing changes"
+assert calls()[-1] == NORMAL_30, "under the cap nothing changes"
 assert "held since" not in scale_line(), scale_line()
 # A band's top stops at the cap before its centre does
-SET("levelcap", "33")
+SET("levelcap", "32")
 tick(10)
-assert calls()[-1].startswith("clamp 30 32 true hp115") and "bosses 31 33 hp115" in calls()[-1], calls()
+assert calls()[-1].startswith("clamp 30 32 true hp115") and "bosses 29 32 hp75" in calls()[-1], calls()
 # Changed at any time, from the page's slider too (the option save gives a float)
 G.partyLv = 60
 G.menuValues = L.eval("{ levelcap = 40.0 }")
@@ -4184,10 +4204,10 @@ assert list(L.eval("package.loaded.game.APMENU.modeAsked").values())[1] > 0, "th
 L.execute('commands["ffrap_set"]("ffrap_set", {"strength", "casual"})')
 L.execute('commands["ffrap_set"]("ffrap_set", {"bossstrength", "expert"})')
 L.execute('commands["ffrap_apmenu"]("ffrap_apmenu", {"mode", "ap"})')
-CASUAL_EXPERT = {"elevel": 100, "ehp": 100, "eatk": 100, "blevel": 115, "bhp": 125, "bpower": 118}
+CASUAL_EXPERT = {"elevel": 100, "ehp": 100, "eatk": 100, "blevel": 110, "bhp": 95, "bpower": 110}
 assert dict(L.eval("package.loaded.game.sliderWrites")) == CASUAL_EXPERT, dict(L.eval("package.loaded.game.sliderWrites"))
-assert L.eval("package.loaded.game.menuSeed.blevel") == 115, "the rows are seeded with them"
-assert any("the Custom sliders follow the strengths: 100/100/100/115/125/118" in s for s in logged())
+assert L.eval("package.loaded.game.menuSeed.blevel") == 110, "the rows are seeded with them"
+assert any("the Custom sliders follow the strengths: 100/100/100/110/95/110" in s for s in logged())
 L.execute("package.loaded.game.sliderWrites = nil")
 L.execute('commands["ffrap_set"]("ffrap_set", {"custom", "on"})')
 L.execute('commands["ffrap_set"]("ffrap_set", {"elevel", "60"})')
@@ -4262,7 +4282,7 @@ L.execute('commands["ffrap_set"]("ffrap_set", {"strength", "casual"})')
 L.execute('commands["ffrap_set"]("ffrap_set", {"custom", "on"})')
 L.execute("logged = {}")
 tick(1)
-CASUAL_BOTH = {"elevel": 100, "ehp": 100, "eatk": 100, "blevel": 103, "bhp": 105, "bpower": 105}
+CASUAL_BOTH = {"elevel": 100, "ehp": 100, "eatk": 100, "blevel": 100, "bhp": 65, "bpower": 90}
 assert shows() == [True] and dict(L.eval("package.loaded.game.sliderWrites")) == CASUAL_BOTH, shows()
 assert any("apmenu: 2 rows written" in s for s in logged()), logged()
 tick(1)

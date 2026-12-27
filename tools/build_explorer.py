@@ -19,16 +19,16 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_OUT = REPO_ROOT / "docs" / "explorer.html"
 
 SAMPLE_UNITS_BAKED: list[dict[str, Any]] = [
-    {"id": 2, "name": "Steel Bat", "category": "Enemy", "arena": False, "Level": 1, "MaxHitPoint": 68, "MaxBreakPoint": 50, "Attack": 30, "Defence": 30, "Intelligence": 15, "Mind": 30, "Agility": 13, "Experience": 12, "Money": 20},
-    {"id": 198, "name": "Wyvern", "category": "Enemy", "arena": False, "Level": 26, "MaxHitPoint": 4700, "MaxBreakPoint": 140, "Attack": 190, "Defence": 210, "Intelligence": 180, "Mind": 210, "Agility": 147, "Experience": 400, "Money": 500},
-    {"id": 186, "name": "Thunder Gigas", "category": "Enemy", "arena": False, "Level": 45, "MaxHitPoint": 18400, "MaxBreakPoint": 270, "Attack": 475, "Defence": 370, "Intelligence": 415, "Mind": 370, "Agility": 180, "Experience": 3400, "Money": 1700},
-    {"id": 401, "name": "Belmodar", "category": "Boss", "arena": False, "Level": 4, "MaxHitPoint": 2000, "MaxBreakPoint": 145, "Attack": 54, "Defence": 30, "Intelligence": 15, "Mind": 28, "Agility": 17, "Experience": 300, "Money": 750},
-    {"id": 451, "name": "Siren", "category": "Boss", "arena": False, "Level": 11, "MaxHitPoint": 20000, "MaxBreakPoint": 550, "Attack": 165, "Defence": 70, "Intelligence": 165, "Mind": 70, "Agility": 50, "Experience": 700, "Money": 2100},
-    {"id": 440, "name": "Liquid Thunder", "category": "Boss", "arena": False, "Level": 13, "MaxHitPoint": 10000, "MaxBreakPoint": 400, "Attack": 205, "Defence": 90, "Intelligence": 205, "Mind": 90, "Agility": 70, "Experience": 1350, "Money": 1500},
-    {"id": 421, "name": "Tellus (Nameless Ruins)", "category": "Boss", "arena": False, "Level": 39, "MaxHitPoint": 135000, "MaxBreakPoint": 1050, "Attack": 430, "Defence": 300, "Intelligence": 290, "Mind": 300, "Agility": 175, "Experience": 15000, "Money": 19500},
-    {"id": 422, "name": "Behemoth", "category": "Boss", "arena": False, "Level": 52, "MaxHitPoint": 320000, "MaxBreakPoint": 1400, "Attack": 600, "Defence": 410, "Intelligence": 600, "Mind": 410, "Agility": 300, "Experience": 150000, "Money": 75000},
-    {"id": 2505, "name": "Sephiroth", "category": "Boss", "arena": False, "Level": 45, "MaxHitPoint": 250000, "MaxBreakPoint": 1350, "Attack": 560, "Defence": 546, "Intelligence": 560, "Mind": 546, "Agility": 300, "Experience": 14500, "Money": 12000},
-    {"id": 4023, "name": "Omega (Arena Rank 4)", "category": "Boss", "arena": True, "Level": 99, "MaxHitPoint": 9999999, "MaxBreakPoint": 15000, "Attack": 2020, "Defence": 960, "Intelligence": 760, "Mind": 1210, "Agility": 720, "Experience": 0, "Money": 0},
+    {"id": 2, "name": "Steel Bat", "category": "Enemy", "arena": False, "Level": 1, "MaxHitPoint": 68, "MaxBreakPoint": 50, "Attack": 30, "Defence": 30, "Intelligence": 15, "Mind": 30, "Divine": 0, "Agility": 13, "Experience": 12, "Money": 20},
+    {"id": 198, "name": "Wyvern", "category": "Enemy", "arena": False, "Level": 26, "MaxHitPoint": 4700, "MaxBreakPoint": 140, "Attack": 190, "Defence": 210, "Intelligence": 180, "Mind": 210, "Divine": 0, "Agility": 147, "Experience": 400, "Money": 500},
+    {"id": 186, "name": "Thunder Gigas", "category": "Enemy", "arena": False, "Level": 45, "MaxHitPoint": 18400, "MaxBreakPoint": 270, "Attack": 475, "Defence": 370, "Intelligence": 415, "Mind": 370, "Divine": 0, "Agility": 180, "Experience": 3400, "Money": 1700},
+    {"id": 401, "name": "Belmodar", "category": "Boss", "arena": False, "Level": 4, "MaxHitPoint": 2000, "MaxBreakPoint": 145, "Attack": 54, "Defence": 30, "Intelligence": 15, "Mind": 28, "Divine": 0, "Agility": 17, "Experience": 300, "Money": 750},
+    {"id": 451, "name": "Siren", "category": "Boss", "arena": False, "Level": 11, "MaxHitPoint": 20000, "MaxBreakPoint": 550, "Attack": 165, "Defence": 70, "Intelligence": 165, "Mind": 70, "Divine": 0, "Agility": 50, "Experience": 700, "Money": 2100},
+    {"id": 440, "name": "Liquid Thunder", "category": "Boss", "arena": False, "Level": 13, "MaxHitPoint": 10000, "MaxBreakPoint": 400, "Attack": 205, "Defence": 90, "Intelligence": 205, "Mind": 90, "Divine": 0, "Agility": 70, "Experience": 1350, "Money": 1500},
+    {"id": 421, "name": "Tellus (Nameless Ruins)", "category": "Boss", "arena": False, "Level": 39, "MaxHitPoint": 135000, "MaxBreakPoint": 1050, "Attack": 430, "Defence": 300, "Intelligence": 290, "Mind": 300, "Divine": 0, "Agility": 175, "Experience": 15000, "Money": 19500},
+    {"id": 422, "name": "Behemoth", "category": "Boss", "arena": False, "Level": 52, "MaxHitPoint": 320000, "MaxBreakPoint": 1400, "Attack": 600, "Defence": 410, "Intelligence": 600, "Mind": 410, "Divine": 0, "Agility": 300, "Experience": 150000, "Money": 75000},
+    {"id": 2505, "name": "Sephiroth", "category": "Boss", "arena": False, "Level": 45, "MaxHitPoint": 250000, "MaxBreakPoint": 1350, "Attack": 560, "Defence": 546, "Intelligence": 560, "Mind": 546, "Divine": 0, "Agility": 300, "Experience": 14500, "Money": 12000},
+    {"id": 4023, "name": "Omega (Arena Rank 4)", "category": "Boss", "arena": True, "Level": 99, "MaxHitPoint": 9999999, "MaxBreakPoint": 15000, "Attack": 2020, "Defence": 960, "Intelligence": 760, "Mind": 1210, "Divine": 0, "Agility": 720, "Experience": 0, "Money": 0},
 ]
 
 
@@ -509,7 +509,7 @@ def load_sample_units(repo_root: Path) -> list[dict[str, Any]]:
     raw = json.loads(dt_path.read_text(encoding="utf-8"))
     rows = raw.get("Rows", raw)
     by_id = {v["ID"]: v for v in rows.values() if isinstance(v, dict) and "ID" in v}
-    fields = ("Level", "MaxHitPoint", "MaxBreakPoint", "Attack", "Defence", "Intelligence", "Mind", "Agility", "Experience", "Money")
+    fields = ("Level", "MaxHitPoint", "MaxBreakPoint", "Attack", "Defence", "Intelligence", "Mind", "Divine", "Agility", "Experience", "Money")
     for unit in units:
         row = by_id.get(unit["id"])
         if row:
@@ -1845,6 +1845,8 @@ python tools/crashstack.py &lt;crash_folder_or_dmp&gt;</code></pre>
         out[k] = v;
       }
     }
+    const divine = (orig.Divine || 0) * curveRatio("Mind", orig.Level, level, curves);
+    out.Divine = Math.floor((out.Mind + divine) * (knobs.sanctity ?? 100) / 100 + 0.5) - out.Mind;
     return out;
   }
 
@@ -1852,7 +1854,7 @@ python tools/crashstack.py &lt;crash_folder_or_dmp&gt;</code></pre>
     const R = SC.seed_ramp;
     const ePreset = SC.seed_scales[cfg.enemyPreset === "off" ? "1" : cfg.enemyPreset];
     const bPreset = SC.seed_scales[cfg.bossPreset === "off" ? "1" : cfg.bossPreset];
-    const topPair = (pair, val) => [Math.floor(val * pair[0] / pair[1] + 0.5), val];
+    const topPair = (pair, val) => [Math.min(Math.floor(val * pair[0] / pair[1] + 0.5), Math.max(pair[0], val)), val];
     const s = {
       at: cfg.custom ? topPair(ePreset.at, cfg.sliders.elevel) : ePreset.at,
       hp: cfg.custom ? topPair(ePreset.hp, cfg.sliders.ehp) : ePreset.hp,
@@ -1893,7 +1895,7 @@ python tools/crashstack.py &lt;crash_folder_or_dmp&gt;</code></pre>
     const bandA = isBoss ? ba : a;
     const bandB = isBoss ? bb : b;
     const knobs = isBoss
-      ? { hp: bossHp, attack: bossPower, magic: bossPower, mrpLift: bossMrpLift }
+      ? { hp: bossHp, attack: bossPower, magic: bossPower, sanctity: bossPower, mrpLift: bossMrpLift }
       : { hp, attack, magic: attack, mrpLift };
 
     let want = { ...unit };
@@ -1967,13 +1969,12 @@ python tools/crashstack.py &lt;crash_folder_or_dmp&gt;</code></pre>
     $("#sc-eff-hdr").textContent = cfg.diff === "expert" ? "In-Battle (Expert)" : "In-Battle (Normal)";
     const statRows = [
       ["Level", "Level"], ["MaxHitPoint", "HP"], ["MaxBreakPoint", "Break"], ["Attack", "Attack"],
-      ["Defence", "Defence"], ["Intelligence", "Intelligence"], ["Mind", "Mind"], ["Agility", "Agility"],
+      ["Defence", "Defence"], ["Intelligence", "Intelligence"], ["Mind", "Mind"], ["Sanctity", "Sanctity"], ["Agility", "Agility"],
       ["Experience", "EXP"], ["Money", "Gil"],
     ];
+    const stat = (row, k) => k === "Sanctity" ? row.Mind + (row.Divine || 0) : row[k];
     $("#sc-table").innerHTML = statRows.map(([k, lbl]) => {
-      const base = unit[k];
-      const mod = r.want[k];
-      const eff = r.eff[k];
+      const base = stat(unit, k), mod = stat(r.want, k), eff = stat(r.eff, k);
       const ratio = base > 0 ? (mod / base).toFixed(2) + "x" : "-";
       return `<tr><td>${lbl}</td><td class="mono">${base.toLocaleString()}</td><td class="mono"><strong>${mod.toLocaleString()}</strong></td><td class="mono">${eff.toLocaleString()}</td><td class="mono muted">${ratio}</td></tr>`;
     }).join("") + `<tr><td>Battle MRP</td><td class="mono">1.00x</td><td class="mono"><strong>${r.mrpRatio.toFixed(2)}x</strong></td><td class="mono">${(r.mrpRatio * (cfg.diff === "expert" ? 1.5 : 1)).toFixed(2)}x</td><td class="mono muted">DT_BattleGroup</td></tr>`;

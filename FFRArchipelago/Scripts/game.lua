@@ -1699,6 +1699,22 @@ function G.BattleSides()
     return party, enemies
 end
 
+-- Round 223: the stats the battle itself uses for each enemy, a line of text each, for
+-- `ffrap_scale show`. GetDivine should give the whole Sanctity, the row's Divine and Mind together.
+function G.EnemyBattleStats()
+    local _, enemies = G.BattleSides()
+    local lines = {}
+    for _, e in ipairs(enemies or {}) do
+        local parts = {}
+        for _, stat in ipairs({ "Level", "PhysicalAttack", "MagicalAttack", "MagicalDefense", "Mind", "Divine" }) do
+            local ok, v = pcall(function() return Int(e.param["Get" .. stat](e.param)) end)
+            parts[#parts + 1] = stat .. " " .. (ok and tostring(v) or "unreadable")
+        end
+        lines[#lines + 1] = string.format("in battle: %s: HP %d/%d, %s", e.name, e.hp, e.max, table.concat(parts, ", "))
+    end
+    return lines
+end
+
 -- The battle's party, or nil off a battle.
 function G.BattleParty()
     return (G.BattleSides())
@@ -8255,6 +8271,10 @@ end
 -- stats in ENEMY_CURVE. `knobs` (optional) holds percentages: hp (MaxHitPoint), attack
 -- (Attack) and magic (Intelligence), 100 when missing. A stat that is 0 stays 0, and no other stat goes
 -- below 1. `curves` goes to CurveRatio (G.BOSS_CURVE for bosses).
+-- Round 223 (a tester: Lux's Banish hit far harder than her other attacks): Light magic and healing
+-- use Sanctity, which the game takes from Mind plus the row's own Divine. Mind is magic defence too,
+-- so the `sanctity` percentage of the sum is written through Divine alone, which can go under 0.
+-- Divine grows with Mind; it used to stay at the shipped value (Holy Dragon: 600, made for level 80).
 function G.ScaledStats(orig, level, knobs, curves)
     knobs = knobs or {}
     local out = { Level = level }
@@ -8267,6 +8287,9 @@ function G.ScaledStats(orig, level, knobs, curves)
             out[k] = v
         end
     end
+    local mind = out.Mind
+    local sanctity = mind + (orig.Divine or 0) * G.CurveRatio("Mind", orig.Level, level, curves)
+    out.Divine = math.floor(sanctity * (knobs.sanctity or 100) / 100 + 0.5) - mind
     return out
 end
 
@@ -8485,7 +8508,7 @@ function G.ScaleEnemies(mode, a, b, withBosses, knobs, bossBand)
     local changed, sample, lines, gameChanged = 0, nil, {}, 0
     local wanted, mrpLevels = {}, {}
     local bossUnits, arenaUnits = BossUnitIds()
-    local fields = { "Level" }
+    local fields = { "Level", "Divine" }
     for _, k in ipairs(GROWTH_ORDER) do fields[#fields + 1] = k end
     for _, dt in ipairs(family) do
         pcall(function()
@@ -8545,10 +8568,10 @@ function G.ScaleEnemies(mode, a, b, withBosses, knobs, bossBand)
                     if diff then
                         changed = changed + 1
                         lines[#lines + 1] = string.format(
-                            "%d\t%s\tlevel %d -> %d\tHP %d\tAttack %d\tIntelligence %d\tDefence %d\tMind %d\tEXP %d",
+                            "%d\t%s\tlevel %d -> %d\tHP %d\tAttack %d\tIntelligence %d\tDefence %d\tMind %d\tDivine %d\tEXP %d",
                             id, AsText(row.Name) or "?", orig.Level, Int(row.Level) or -1, Int(row.MaxHitPoint) or -1,
                             Int(row.Attack) or -1, Int(row.Intelligence) or -1, Int(row.Defence) or -1,
-                            Int(row.Mind) or -1, Int(row.Experience) or -1)
+                            Int(row.Mind) or -1, Int(row.Divine) or 0, Int(row.Experience) or -1)
                         if not sample then
                             sample = string.format("%s (%d): level %d -> %d, HP %d -> %d, Attack %d -> %d, EXP %d -> %d",
                                 AsText(row.Name) or "?", id, orig.Level, Int(row.Level) or -1, orig.MaxHitPoint,
@@ -8633,10 +8656,10 @@ function G.UnitRows(what)
                     if (id and rid == id) or (needle and needle ~= "" and name:lower():find(needle, 1, true)) then
                         local orig = scaleOriginals[rid]
                         out[#out + 1] = string.format(
-                            "  %d %s (row %s, category %s): level %s, HP %s, Attack %s, Intelligence %s, Defence %s; game's level %s; last rescale wanted %s",
+                            "  %d %s (row %s, category %s): level %s, HP %s, Attack %s, Intelligence %s, Defence %s, Mind %s, Divine %s; game's level %s; last rescale wanted %s",
                             rid or -1, name, RowName(rowName), tostring(Int(row.Category)), tostring(Int(row.Level)),
                             tostring(Int(row.MaxHitPoint)), tostring(Int(row.Attack)), tostring(Int(row.Intelligence)),
-                            tostring(Int(row.Defence)), tostring(orig and orig.Level or Int(row.Level)),
+                            tostring(Int(row.Defence)), tostring(Int(row.Mind)), tostring(Int(row.Divine)), tostring(orig and orig.Level or Int(row.Level)),
                             tostring(scaleWanted and scaleWanted[rid] or "nothing"))
                     end
                 end)
@@ -9977,12 +10000,12 @@ G.OPTION_ROWS = {
       label = "AP: Boss scaling", help = "Bosses follow your party's level. Off: the game's own levels." },
     { key = "bossstrength", row = "FFRAP_BossStrength", copy = OPTION_CHOICE, choices = 3, default = 1, when = "standard",
       label = "AP: Boss strength", help = "How strong scaled bosses are. It stacks with the game's own difficulty." },
-    { key = "blevel", row = "FFRAP_BossLevel", copy = OPTION_SLIDER, min = 70, max = 130, default = 112, when = "custom",
+    { key = "blevel", row = "FFRAP_BossLevel", copy = OPTION_SLIDER, min = 70, max = 130, default = 103, when = "custom",
       label = "AP: Boss level (%)", help = "Bosses' level as a % of your party's." },
-    { key = "bhp", row = "FFRAP_BossHp", copy = OPTION_SLIDER, min = 30, max = 200, default = 115, when = "custom",
+    { key = "bhp", row = "FFRAP_BossHp", copy = OPTION_SLIDER, min = 30, max = 200, default = 75, when = "custom",
       label = "AP: Boss HP (%)", help = "Bosses' HP as a % of the game's." },
-    { key = "bpower", row = "FFRAP_BossPower", copy = OPTION_SLIDER, min = 30, max = 200, default = 112, when = "custom",
-      label = "AP: Boss power (%)", help = "Bosses' Attack and Intelligence as a % of the game's." },
+    { key = "bpower", row = "FFRAP_BossPower", copy = OPTION_SLIDER, min = 30, max = 200, default = 100, when = "custom",
+      label = "AP: Boss power (%)", help = "Bosses' Attack, Intelligence and Sanctity as a % of the game's." },
     -- Round 216 (the user): one cap for both kinds, with the strengths and with Custom.
     { key = "levelcap", row = "FFRAP_LevelCap", copy = OPTION_SLIDER, min = 25, max = 99, default = 99,
       label = "AP: Scaling level cap", help = "Scaled enemies and bosses stop growing at this level. 99: no cap. It does nothing with scaling off." },

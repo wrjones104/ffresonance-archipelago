@@ -1431,7 +1431,7 @@ print("party members and HasVision: ok")
 # level 70, and the hp and power knobs.
 import math
 CURVE = {"MaxHitPoint": (0.3675, 0.08917), "Attack": (0.3207, 0.02946), "Intelligence": (0.5644, 0.03269),
-         "Defence": (0.7752, 0.00867), "Experience": (-0.0647, 0.12967)}
+         "Defence": (0.7752, 0.00867), "Mind": (0.7289, 0.01236), "Experience": (-0.0647, 0.12967)}
 # Round 77: Defence grows at the curve's factor to the power 0.75; bosses' HP has its own curve.
 DEFENCE_GROWTH = 0.75
 BOSS_CURVE = {"MaxHitPoint": (0.91163, 0.02766)}
@@ -1465,6 +1465,16 @@ assert 38 <= down3.Attack <= 46 and down3.Attack == scaled(189, "Attack", 30, 3)
 k = L.eval("G.ScaledStats({ Level = 10, MaxHitPoint = 500, Attack = 80, Intelligence = 50, Defence = 60 }, 10,"
            " { hp = 50, attack = 80, magic = 120 })")
 assert k.MaxHitPoint == 250 and k.Attack == 64 and k.Intelligence == 60 and k.Defence == 60, dict(k)
+# Round 223: Sanctity is Mind and the row's Divine together. Boss power reaches it through Divine
+# alone, so Mind (magic defence) is untouched, and Divine grows with Mind.
+LUX_MIND, POWER = 330, 80
+lux = L.eval(f"G.ScaledStats({{ Level = 41, Mind = {LUX_MIND} }}, 52, {{ sanctity = {POWER} }}, G.BOSS_CURVE)")
+assert lux.Mind == scaled(LUX_MIND, "Mind", 41, 52), "magic defence as before"
+assert lux.Mind + lux.Divine == math.floor(lux.Mind * POWER / 100 + 0.5) and lux.Divine < 0, dict(lux)
+dragon = L.eval("G.ScaledStats({ Level = 60, Mind = 710, Divine = 600 }, 30)")
+assert dragon.Mind == scaled(710, "Mind", 60, 30) and dragon.Divine == scaled(600, "Mind", 60, 30), dict(dragon)
+kept = L.eval("G.ScaledStats({ Level = 35, Mind = 280, Divine = 400 }, 35)")
+assert kept.Mind == 280 and kept.Divine == 400, "at its own level nothing changes"
 # above level 70 the curve stops growing
 assert abs(L.eval("G.CurveRatio('MaxHitPoint', 70, 99)") - 1.0) < 1e-9
 # Round 147 (the user): the Arena's curve has no top, so a level 90 unit moved to 46 loses its 44
@@ -1500,9 +1510,9 @@ assert L.eval("G.ScaledLevel(9, 'off', 20)") == 9
 L.execute(r"""
 unitRows = {
   bat = { ID = 2, Category = 2, Name = FText("Steel Bat"), Level = 1, MaxHitPoint = 68, MaxBreakPoint = 50,
-          Attack = 30, Defence = 30, Intelligence = 15, Mind = 30, Agility = 13, Experience = 12, Money = 20 },
+          Attack = 30, Defence = 30, Intelligence = 15, Mind = 30, Divine = 0, Agility = 13, Experience = 12, Money = 20 },
   boss = { ID = 9004, Category = 3, Name = FText("Belmodar"), Level = 4, MaxHitPoint = 2000, MaxBreakPoint = 100,
-           Attack = 60, Defence = 40, Intelligence = 30, Mind = 40, Agility = 20, Experience = 100, Money = 300 },
+           Attack = 60, Defence = 40, Intelligence = 30, Mind = 40, Divine = 0, Agility = 20, Experience = 100, Money = 300 },
   rain = { ID = 1001, Category = 1, Name = FText("Rain"), Level = 1, MaxHitPoint = 300, MaxBreakPoint = 0,
            Attack = 30, Defence = 20, Intelligence = 10, Mind = 10, Agility = 10, Experience = 0, Money = 0 },
 }
@@ -1538,6 +1548,13 @@ assert n == 2 and L.eval("unitRows.bat.MaxHitPoint") == scaled(68, "MaxHitPoint"
 L.execute("G.ScaleEnemies('clamp', 1, 3, true, { hp = 50 }, { a = 20, b = 20, knobs = { hp = 100 } })")
 assert L.eval("unitRows.boss.Level") == 20 and L.eval("unitRows.boss.MaxHitPoint") == scaled_boss(2000, 4, 20)
 assert L.eval("unitRows.bat.Level") == 1 and L.eval("unitRows.bat.MaxHitPoint") == scaled(68, "MaxHitPoint", 1, 1, 50)
+# Round 223: the row gets the Divine that carries boss power, and "off" gives the shipped one back
+L.execute("G.ScaleEnemies('clamp', 1, 3, true, { hp = 50 }, { a = 20, b = 20, knobs = { hp = 100, sanctity = 50 } })")
+boss_mind = L.eval("unitRows.boss.Mind")
+assert boss_mind == scaled(40, "Mind", 4, 20) and L.eval("unitRows.boss.Divine") == math.floor(boss_mind / 2 + 0.5) - boss_mind
+assert L.eval("unitRows.bat.Divine") == 0, "a plain enemy's stays"
+L.execute("G.ScaleEnemies('off')")
+assert L.eval("unitRows.boss.Divine") == 0 and L.eval("unitRows.boss.Mind") == 40
 # Idea 56: a band whose knobs say `off` keeps its kind at the game's own stats, while the other is scaled
 L.execute("G.ScaleEnemies('clamp', 5, 15, true, { hp = 50 }, { a = 20, b = 20, knobs = { hp = 100, off = true } })")
 assert L.eval("unitRows.boss.Level") == 4 and L.eval("unitRows.boss.MaxHitPoint") == 2000, "bosses off: the game's own"

@@ -125,7 +125,7 @@ in_battle(D, w)
 received(w)
 ticks(D)
 assert w["kills"] == 1 and hps(w) == [0, 0, 0], (w["kills"], hps(w))
-assert any(m == "DeathLink from Friend" for m in w["msgs"]), w["msgs"]
+assert w["msgs"] == [], "round 223: nothing on screen gives it away"
 ticks(D, SETTLE - 1)
 assert w["defends"] == 0, "the dead member's menu needs a moment"
 ticks(D, 2)
@@ -148,7 +148,7 @@ print("ok  Retry is greyed out while a DeathLink's battle lasts, and only then")
 D, w = fresh()
 received(w)
 ticks(D, 3)
-assert w["kills"] == 0 and any("falls in the next battle" in m for m in w["msgs"]), w["msgs"]
+assert w["kills"] == 0 and w["msgs"] == [], (w["kills"], w["msgs"])
 assert "waits for the next battle" in D.status(), D.status()
 w["battle"] = True
 ticks(D, START - 1)
@@ -304,7 +304,7 @@ D, w = fresh()
 D.config("deathlink_mode", "doom")
 received(w)
 ticks(D)
-assert any("Doom falls on your party in the next battle" in m for m in w["msgs"]), w["msgs"]
+assert w["msgs"] == [], w["msgs"]
 in_battle(D, w, START + 1)
 assert w["strikes"] == [("doom", 30)] and hps(w) == [100, 80, 60], (w["strikes"], hps(w))
 ticks(D, GIVE_UP + 10)
@@ -342,7 +342,7 @@ D.config("deathlink_mode", "hp")
 D.config("deathlink_hp", "45")
 received(w)
 ticks(D)
-assert any("your party loses 45% HP in the next battle" in m for m in w["msgs"]), w["msgs"]
+assert w["msgs"] == [], w["msgs"]
 in_battle(D, w, START + 1)
 assert w["strikes"] == [("hp", 45)] and hps(w) == [100, 80, 60], "armed: no hit before an enemy acts"
 ticks(D, 3)
@@ -547,6 +547,10 @@ def value():
             L.eval("handler.m_pCmdValue.keys[1].Category"), L.eval("handler.m_pCmdValue.keys[1].ID"))
 
 
+# Round 223: the live stats for `ffrap_scale show`; a getter the build lacks reads as unreadable
+L.execute("units[4].m_pUnitParameter.GetDivine = function() return 214 end")
+stats = list(G.EnemyBattleStats().values())
+assert len(stats) == 2 and any("in battle: Goblin: HP 90/90" in s and "Divine 214" in s and "Mind unreadable" in s for s in stats), stats
 party = G.BattleParty()
 names = [party[i].name for i in range(1, len(party) + 1)]
 assert names == ["Jake", "Rain"], "only the party, in path order: " + str(names)
