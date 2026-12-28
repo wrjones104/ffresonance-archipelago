@@ -2,24 +2,11 @@
 
 Only open items that still need to be tested in game live here. Once tested, record the results in [docs/playtesting_archive.md](playtesting_archive.md) and remove completed items from this file. Automated suite tests are documented in [tests/README.md](../tests/README.md).
 
-Current builds: `main` is mod and world `1.2.0` (mod build `4d6d7681`, apworld build `f3b49dfb`). v1.1.7 is not released: its package (mod build `e7fbfa8e`, from a256e90 on the laptop's `release/1.1`) is from before round 224 and has to be made again. The last release is v1.1.6 (stable, tag `1.1.6`, from 31abe95, 2026-12-26: mod build `4ce0630a`, the same apworld build).
+Current builds: `main` is mod and world `1.2.0` (mod build `4d6d7681`, apworld build `f3b49dfb`). v1.1.7 (mod build `be001d79`, the same apworld build) is packaged from eca6c38 on `release/1.1` and not released yet. It has the same mod as `main` but for the version. The last release is v1.1.6 (stable, tag `1.1.6`, from 31abe95, 2026-12-26: mod build `4ce0630a`, the same apworld build).
 
 Install: copy `Scripts`, `Assets` and the apworld from `dist`. Send the `[FFRAP]` lines of `UE4SS.log`. If the game crashes, send `Mods/FFRArchipelago/ap_trace.txt`, the crash folder, and the log before starting the game again.
 
 ## Open
-
-### Round 224: the save cards' Archipelago line on both computers (before v1.1.7 is released)
-
-The gold line on the Load and Save cards now goes with Steam Cloud. Copy `Scripts` to both computers, from the same commit. No new seed is needed. Quit the game, and let Steam finish its sync, before you change computers.
-
-- [ ] The log shows `version 1.2.0 (build 4d6d7681)` and `save cards: GameSaveDataFFRAP.sav beside the game's saves goes with Steam Cloud`.
-- [ ] The Load screen lists the same saves as before: no extra slot, no damaged one, and loading works.
-- [ ] Save once on the first computer and quit. On the second, open the Load screen before you load anything: those saves show their line, with the slot name and server.
-- [ ] Save on the second computer and quit. The first one shows the line for that save.
-
-### Round 223: quiet DeathLinks (before v1.1.7 is released)
-
-- [ ] A DeathLink received in the field shows nothing on screen, and the next battle has the cast. The log has `held for the next battle`.
 
 ### Round 218: Chloe's weapon event and the Bow's pedestal (PR #4)
 

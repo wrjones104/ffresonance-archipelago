@@ -1312,7 +1312,7 @@ Awakening a vision fully costs one of each tier, so 26 visions need 78. A defaul
 
 **Round 128 in game:** the records worked, but no card showed a line: `SlotIndex` is on the card's view model (`CPP_VM_SaveData`), not the card. **Round 129 (mod build 85f036b5):** the card's save is read from its view model, and its summary's timestamp picks the record. To test.
 
-**Round 224 (the user, mod build 4d6d7681):** the line was only on the computer that made the save. The records are also kept in `GameSaveDataFFRAP.sav`, beside the game's saves, a name Steam Cloud takes along. To test.
+**Round 224 (the user, mod build 4d6d7681):** the line was only on the computer that made the save. The records are also kept in `GameSaveDataFFRAP.sav`, beside the game's saves, a name Steam Cloud takes along. Passed in game on 2026-12-28, for v1.1.7.
 
 ## 59. No main quest tracker on the field
 

@@ -2824,7 +2824,11 @@ Passed, every open check.
 
 **Found off-line:** Steam Cloud takes `GameSaveData*.sav` from `%LOCALAPPDATA%\FFRS\Steam\<Steam ID>`, up to 44 files and 30 MB (the app's `ufs` entry in Steam's `appinfo.vdf`). Steam starts the game with `STEAMID` set to that folder's name, read from the running game on UE4SS v4.0.0.
 
-**Built:** `cards.lua` keeps the same records in `GameSaveDataFFRAP.sav` in that folder too. At start it reads both files and takes the later save of each slot. Started without Steam, it uses `ap_saves.txt` alone. The game looks its saves up by slot number and shows none of the other mods' files in that folder, so it should not see this one. Not tested in game yet: the checks are in [playtesting.md](playtesting.md).
+**Built:** `cards.lua` keeps the same records in `GameSaveDataFFRAP.sav` in that folder too. At start it reads both files and takes the later save of each slot. Started without Steam, it uses `ap_saves.txt` alone. The game looks its saves up by slot number and shows none of the other mods' files in that folder, so it should not see this one.
+
+**Results (the user, 2026-12-28, with `main`):** passed. The save cards' line goes to the other computer. No log was sent.
+
+**Packaged:** v1.1.7 (mod build be001d79, apworld build f3b49dfb) from eca6c38 on `release/1.1`, made here from the `1.1.6` tag with rounds 223 and 224. It takes the place of the laptop's package (e7fbfa8e, from a256e90), which was never pushed. The mod is `main`'s but for the version. The tracker pack is v1.1.6's file, as its data did not change.
 
 ## Round 223 (the user, 2026-12-27: boss HP, Sanctity, quiet DeathLinks; built: mod 1.1.7 build e7fbfa8e on `release/1.1`, apworld build unchanged, f3b49dfb)
 
@@ -2849,7 +2853,7 @@ Passed, every open check.
 - Lux (9039) at party level 3 with Fina and Sakura, on Normal: won in 573 s, and nothing about her attacks stood out. The boss line read `107%, HP 84%, power 82%`.
 - `scale.txt` has her row from after that fight, at party level 5: Mind 53 and Divine -10, so a Sanctity of 43, 82% of 53. So the row holds what boss power asks for.
 - Sanctity in a battle (the desktop, 2026-12-28): passed. `ffrap_scale show lux` in a second fight with her, at party level 3: the row has Mind 38 and Divine -7, and the battle reads Mind 38 and Divine 31. So `GetDivine` gives the whole Sanctity, at 82% of Mind, and her magic defense keeps the full 38.
-- No DeathLink was received, so the quiet one is still open.
+- A received DeathLink with nothing on screen: passed (2026-12-28, after round 224's build).
 
 ## Round 222 (the user, 2026-12-23: progressive Mastery Ranks; built: mod 1.1.6 build 4ce0630a, apworld build 3e0ad6c8)
 
