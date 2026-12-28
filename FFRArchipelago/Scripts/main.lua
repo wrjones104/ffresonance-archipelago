@@ -64,7 +64,7 @@
 -- follows the save slots the linked game is saved to. While any other save is loaded, the mod
 -- grants nothing, reports nothing and leaves the chests vanilla.
 
-local VERSION = "1.1.6"
+local VERSION = "1.1.7"
 local PROTOCOL = 3        -- the bridge protocol; 3 adds DeathLink (deathlink.lua). The apworld's MOD_PROTOCOL is the oldest it takes
 
 local MOD_DIR = (debug.getinfo(1, "S").source:gsub("^@", ""):gsub("\\", "/"):match("^(.*/)Scripts/[^/]+$"))
