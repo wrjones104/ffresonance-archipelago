@@ -391,7 +391,18 @@ Along the same lines, I would also want an option for players to start with all 
 
 **Built in round 225 (mod build d58c4253, to test):** `ffrap_libra`, a probe (`libra.lua`). `watch` logs each battle and each record that changes, `give` puts Libra on every member's skill list, and `mark` writes `IsAnalyzed`.
 
-**To find out (round 225):** when the game writes `IsAnalyzed` (at the cast, at a win, after an escape or a lost battle). FFR Bestiary's notes say a story fight that ends in a scene never reaches the save. If only a win counts, logic has to ask that the party can win there.
+**Round 225 passed (2026-12-28):** the save gets `IsAnalyzed` as the battle ends, on a win and on an escape, and a lost battle keeps nothing. All eight members can use Libra. `IsAnalyzed` alone shows details, not weaknesses: those are in `analyzedElments`.
+
+**Built in round 226 (mod build aeeb8fe1, apworld build c219b300, to test):**
+- `librasanity`: 246 locations, `scan:<unit>`, named after the enemy and the place it is most common ("Scan: Goblin (...)"). The boxes and their enemies are in `data/game/encounter_boxes.tsv`. Logic asks for Libra and any one place the enemy is met. Eight enemies under 1 battle in 10 hold only filler.
+- Fewer than the 255 guessed above: nine more are only on maps closed at story 8000 or with no way in.
+- `librasanity_libra`: everyone, item or vanilla. Vanilla follows the shuffled skills and Visions, and turns into everyone, with a warning, when nobody in the seed would have Libra.
+- `start_with_enemies_scanned`: writes `IsAnalyzed` and all eight elements for every enemy and boss, once for each loaded save. Off with librasanity on.
+- Filler: 40% gil, 40% consumables, 20% MRP. With shopsanity on, 50, 30 and 20. No Magicite is added. Traps (20) come next.
+- `ffrap_libra` lists the enemies left, by area.
+- Assumed, not known: on foot, the world map's small boxes with a priority of 500 or more need the Airship, and the Crystal Tower's deeper boxes are past Behemoth.
+
+**Left:** enemysanity (`defeatNum`), after Librasanity's test.
 
 ## 45. Quest second rewards, and stat bonuses as items
 
@@ -565,7 +576,9 @@ Along the same lines, I would also want an option for players to start with all 
 
 **Off-line (2026-12-28):** boxes 3101 and 3102 have nothing unusual in the level (priority 100, no condition), so the cause is not in their data. The exe has two calls that may load a map again, `RequestTransition` and `ExecuteTransition`. Round 225 asks for their arguments (`ffrap_functions CPP_MapManager`). Another way, with no such call: start the new game inside Dilmagia, so the player's own walk out is the map change.
 
-**To find out:** what a map load resets that a teleport within the world map does not, and why only Dirnado needs it. One fix to try: reload the map once after a Dirnado start, as a save and load does.
+**Round 225 (2026-12-28): no map reload from Lua.** `CPP_MapManager` does not have either call as a function. Round 226 (mod build aeeb8fe1) shows a notice on a Dirnado start instead: walk into Dilmagia and out again.
+
+**To find out:** what a map load resets that a teleport within the world map does not, and why only Dirnado needs it. The way left to try: start the new game inside Dilmagia (map 2060, the title's `TransitionMapId`). The player's spot there and the Airship's parking are untested, and a broken start is worse than the notice.
 
 ## 73. Alluvion's second fight at Lake Ryusei as a boss location
 
@@ -643,4 +656,8 @@ Along the same lines, I would also want an option for players to start with all 
 
 **Built in round 225 (mod build d58c4253, to test):** `ffrap_mastery add <n>`, the same write as the item would make.
 
-**To find out:** whether the write works for a Vision with no battle behind it (no `synchroPoints` entry yet), whether the abilities menu shows the new rank at once or after a battle, and which sizes feel good.
+**Round 225 passed (2026-12-28):** the write works for a Vision never worn in a battle, the menu shows the rank at once, and the ranks' checks go out.
+
+**Built in round 226 (mod build aeeb8fe1, apworld build c219b300, to test):** 50 MRP, 150 MRP and 400 MRP, in the filler of every seed. With no Vision worn by anyone, the item comes as 20 gil a point.
+
+**To find out:** which sizes feel good.

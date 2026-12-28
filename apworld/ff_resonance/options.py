@@ -238,6 +238,38 @@ class RestockShop(DefaultOnToggle):
     display_name = "Restock Shop"
 
 
+class Librasanity(Toggle):
+    """
+    Adds 246 checks: one for each enemy you can meet in random battles. Cast Libra on an enemy to
+    scan it. The check is sent after the battle, whether you win or run. Bosses don't count. An
+    enemy that shows up in fewer than one battle in ten only holds filler.
+    """
+    display_name = "Librasanity"
+
+
+class LibrasanityLibra(Choice):
+    """
+    Who can cast Libra with librasanity on.
+    everyone: every party member knows it from the start.
+    item: Libra is one item in the pool. It teaches every party member.
+    vanilla: only those who have it in the game, Nichol and five Visions. If your skill or Vision
+    options move it, it goes where they put it.
+    """
+    display_name = "Librasanity Libra"
+    option_everyone = 0
+    option_item = 1
+    option_vanilla = 2
+    default = 0
+
+
+class StartWithEnemiesScanned(Toggle):
+    """
+    Start with every enemy scanned, bosses too, so you always see HP and weaknesses. Does nothing
+    with librasanity on.
+    """
+    display_name = "Start With Enemies Scanned"
+
+
 class IncludeAileensForge(Toggle):
     """
     Adds 8 checks on Aileen's airship forge.
@@ -591,6 +623,9 @@ class FFResonanceOptions(PerGameCommonOptions):
     shop_price_min: ShopPriceMin
     shop_price_max: ShopPriceMax
     restock_shop: RestockShop
+    librasanity: Librasanity
+    librasanity_libra: LibrasanityLibra
+    start_with_enemies_scanned: StartWithEnemiesScanned
     priority_bosses: PriorityBosses
     priority_story_bosses: PriorityStoryBosses
     priority_espers: PriorityEspers
@@ -621,11 +656,11 @@ option_groups = [
     OptionGroup("Goal", [Goal, TabletShardsRequired, FinalBossCharacters, FinalBossVisions, FinalBossFragments]),
     OptionGroup("Start", [StartingContinent, StartingRoster, StartingCharacter1, StartingCharacter2,
                           StartingCharacter3, StartingCharacter4, StartWithChocobo,
-                          StartWithAirship, StartingGil]),
+                          StartWithAirship, StartingGil, StartWithEnemiesScanned]),
     OptionGroup("Locations", [IncludeRadarTreasures, IncludeSideQuests, HideQuestRewards, IncludeAileensForge, ArenaRanks, IncludeChamberOfArms,
                               IncludeMerchantShips, PriorityBosses, PriorityStoryBosses, PriorityEspers,
                               ExcludedRegions]),
-    OptionGroup("Sanities", [Shopsanity, ShopPriceMin, ShopPriceMax, RestockShop]),
+    OptionGroup("Sanities", [Shopsanity, ShopPriceMin, ShopPriceMax, RestockShop, Librasanity, LibrasanityLibra]),
     OptionGroup("Items", [ShufflePartyMembers, ShuffleVisions, ShuffleKeyItems, ShuffleSummons, ExtraMagicite, EarlyHealingVision]),
     OptionGroup("Party Skills", [ShufflePartySkills, PartySkillLevelCutoff, PartySkillItems]),
     OptionGroup("Vision Awakening", [ShuffleVisionAwakening, VisionAwakeningItems]),

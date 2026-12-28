@@ -453,6 +453,11 @@ class FFResonanceContext(BaseContext):
             wanted.append(("cfg", "rankdeal", ",".join(
                 f"{vision}=" + ".".join(f"{rank}:{skill}" for rank, skill in sorted(ranks.items(), key=lambda kv: int(kv[0])))
                 for vision, ranks in sorted(rank_deal.items(), key=lambda kv: int(kv[0])))))
+        # Round 226 (idea 30): Librasanity and who has Libra (0 everyone, 1 an item, 2 as in the game),
+        # or a start with every enemy scanned. Older seeds have neither.
+        wanted.append(("cfg", "librasanity", int(bool(slot_data.get("librasanity")))))
+        wanted.append(("cfg", "libra", int(slot_data.get("librasanity_libra", 0))))
+        wanted.append(("cfg", "scanned", int(bool(slot_data.get("enemies_scanned")))))
         # Legacy seeds without this option started in the airship.
         wanted.append(("cfg", "airship", int(bool(slot_data.get("start_with_airship", True)))))
         if "starting_gil" in slot_data:

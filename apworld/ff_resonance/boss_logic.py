@@ -7,7 +7,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Callable
 
 from .data import (AIRSHIP_AREA, AIRSHIP_ITEM, AWAKEN_ITEM_BASE, BOSSES, CAPABILITIES, CONTINENT_UNLOCKS, ITEMS,
-                   PARTY_SKILLS, PROGRESSION, PROGRESSIVE_SKILL_BASE, SIDE_QUESTS, SKILL_CAPS, UNIT_ITEM_BASE)
+                   LIBRA_ITEM, PARTY_SKILLS, PROGRESSION, PROGRESSIVE_SKILL_BASE, SIDE_QUESTS, SKILL_CAPS, UNIT_ITEM_BASE)
 
 if TYPE_CHECKING:
     from BaseClasses import CollectionState
@@ -376,6 +376,28 @@ def has_capability(world: FFResonanceWorld, state: CollectionState, capability: 
     return any(party.intersection(gear["who"]) and any(
         has_airship(world, state) if area == AIRSHIP_AREA else state.can_reach_region(area, world.player)
         for area in gear["shops"]) for gear in sources["gear"].values())
+
+
+# Round 226 (idea 30): the level a Librasanity scan counts Libra from. A deal can put it far up a
+# member's level table; past this, only the Visions that hold it count.
+LIBRA_LEVEL = 20
+
+
+def libra_sources(world: FFResonanceWorld, visions: list[int]) -> bool:
+    """Whether the seed gives Libra to a member by LIBRA_LEVEL, or to one of its `visions`."""
+    members = PARTY_MEMBERS if world.options.shuffle_party_members else world.starting_party
+    return (any(skill["unit"] in members and skill["level"] <= LIBRA_LEVEL
+                for skill in world.skills_by_capability.get("libra", ()))
+            or not world.vision_sources.get("libra", {}).keys().isdisjoint(visions))
+
+
+def can_scan(world: FFResonanceWorld, state: CollectionState) -> bool:
+    mode = world.options.librasanity_libra
+    if mode.value == mode.option_everyone:
+        return True
+    if mode.value == mode.option_item:
+        return state.has(ITEMS[LIBRA_ITEM]["name"], world.player)
+    return has_capability(world, state, "libra", LIBRA_LEVEL)
 
 
 def boss_rule(world: FFResonanceWorld, group: int):

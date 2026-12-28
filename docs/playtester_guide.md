@@ -33,6 +33,10 @@ Things to know, some still in progress:
 - The default yaml (since round 166) starts you on foot on a random continent with two random party members, and makes the Airship an item. The tower needs 14 visions, and story bosses are priority locations.
 - `starting_gil` sets the gil a new Archipelago game starts with: 5,000 by default, where the game gives you 1,000.
 - `shopsanity` turns every open shop slot into a location. Each slot's price is picked between `shop_price_min` and `shop_price_max` (500 to 3,000 gil by default). With `restock_shop` off, a slot you've bought from never sells its own item again.
+- `librasanity` (off by default) adds 246 locations, one for each enemy you can meet in random battles. Cast Libra on it, then win or run. The check goes out when you're back on the field. If you lose the battle, you have to scan the enemy again. Bosses don't count. An enemy that shows up in fewer than one battle in ten only holds filler.
+- `librasanity_libra` picks who can cast Libra: `everyone` from the start (the default), everyone once the Libra `item` arrives, or `vanilla`, only Nichol and the five Visions that have it. `ffrap_libra` in the console writes the enemies you have left to the log.
+- Filler can be MRP now. Each party member gets it for the Vision they're wearing when it arrives. If nobody wears one, you get gil instead.
+- `start_with_enemies_scanned` (off by default) shows every enemy's HP and weaknesses from the start, bosses too. It does nothing with `librasanity` on.
 - `arena_ranks` makes the Arena's ranks locations, `include_chamber_of_arms` adds up to twelve Chamber of Arms fights, and `include_merchant_ships` adds the merchant ships' sales. The first two Arena ranks are on by default (since round 166); the other two options are off. A ship's sale still costs its gil.
 
 ## Installing a release

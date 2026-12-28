@@ -2816,6 +2816,21 @@ Passed, every open check.
 - **Round 213:** Normal's band at level 1 off Grandshelt, at party level 3 to 5 in Grandshelt, and at 20 to 30 in a region ahead; the 6% cut for an empty slot; the later logic for Salome, Jotunn and Malboro Varietas; Casual on a `mixed_skill_chaos` seed.
 - **Round 212:** a passive that came as an item has its effect with no AP spent.
 
+## Round 225 (the user, 2026-12-28: the Librasanity probe and MRP, ideas 30, 72 and 80; built: mod 1.2.0 build d58c4253, apworld unchanged, f3b49dfb)
+
+**Built:** `ffrap_libra` (watch, give, take, mark), and `ffrap_mastery add <n>`.
+
+**Results (the user, 2026-12-28, one session, with the log, three screenshots and `functions.txt`):**
+- **When a scan counts:** the game writes `IsAnalyzed` as the battle ends, 2 to 6 s after `defeatNum` and about 1 s before the field is back. It does so on a win (Wolf, Footpad, Damia) and on an escape (Bomb: scanned, beaten 0). A lost battle with Retry keeps nothing (Damia). Loading an older save takes the scan back.
+- **A boss's scan counts the same way** (Liquid Thunder, unit 440).
+- **Libra works for all eight members** once it is on their skill list. On a seed with shuffled party skills, the mod's own sync took it off Nichol again, as Libra is one of the shuffled skills.
+- **The watch cost** 1.7 ms a pass on average and up to about 20. The user saw no stutter.
+- **`mark all` showed an enemy's details but not its weaknesses.** Those are a separate map in the same record, `analyzedElments` (element to known or not).
+- **MRP:** `ffrap_mastery add 400` took Sakura with Noctis, never worn in a battle, from 0 to 400 MRP. The abilities menu showed Mastery Rank 4 at once, two checks went out, and it was still right after a battle.
+- **`functions.txt`:** `CPP_MapManager` has no `RequestTransition` or `ExecuteTransition` that Lua can call, so there is no map reload for a Dirnado start (72).
+
+**What it means:** logic asks for Libra and a way to the enemy, not for a win. The mod looks for scans as the field comes back.
+
 ## Round 224 (the user, 2026-12-28: the save cards' line on both computers; built: mod 1.2.0 build 4d6d7681, apworld unchanged, f3b49dfb)
 
 **Asked:** the Archipelago line on the Load and Save cards is only there on the computer that made the save, which is hard when you play on two.

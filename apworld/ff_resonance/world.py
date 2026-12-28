@@ -1,3 +1,4 @@
+import logging
 from collections.abc import Mapping
 from typing import Any, ClassVar
 
@@ -23,7 +24,8 @@ SLOT_OPTIONS = ("tablet_shards_required", "include_shinies", "include_crystals",
                 "include_chamber_of_arms", "include_merchant_ships", "shopsanity", "restock_shop",
                 "shuffle_party_skills", "party_skill_level_cutoff", "party_skill_items",
                 "shuffle_vision_awakening", "vision_awakening_items",
-                "shuffle_mastery_ranks", "mastery_rank_checks", "mastery_rank_items", "mastery_rank_cutoff")
+                "shuffle_mastery_ranks", "mastery_rank_checks", "mastery_rank_items", "mastery_rank_cutoff",
+                "librasanity", "librasanity_libra")
 
 
 class FFResonanceSettings(settings.Group):
@@ -164,6 +166,15 @@ class FFResonanceWorld(World):
                 locations.apply_vision_deal(self, locations.deal_vision_skills(self))
             if boss_logic.chaos_ranks(self):
                 self.rank_deal = locations.deal_rank_skills(self)
+        if self.options.librasanity:
+            libra = self.options.librasanity_libra
+            # A deal can put every Libra on Visions this seed does not have.
+            if libra.value == libra.option_vanilla and not boss_logic.libra_sources(self, locations.seed_visions(self)):
+                logging.warning(f"{self.player_name}: nobody in this seed has Libra, so everyone starts with it.")
+                libra.value = libra.option_everyone
+            if self.options.start_with_enemies_scanned:
+                logging.warning(f"{self.player_name}: start_with_enemies_scanned does nothing with librasanity on.")
+                self.options.start_with_enemies_scanned.value = 0
 
     def take_slot_data(self, slot_data: Mapping[str, Any]) -> None:
         """A tracker's rebuild: the seed's own rolls and options, from its slot data. A key an older
@@ -219,6 +230,7 @@ class FFResonanceWorld(World):
             "final_boss_fragments": self.final_boss_fragments,
             "starting_continent": self.starting_continent,
             "starting_gil": self.options.starting_gil.value,
+            "enemies_scanned": bool(self.options.start_with_enemies_scanned),
             "shop_prices": self.shop_prices,
             # Round 191 (idea 28, chaos): location key -> the skill dealt to its slot.
             "party_skill_deal": self.skill_deal,

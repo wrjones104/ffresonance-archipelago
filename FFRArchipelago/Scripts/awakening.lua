@@ -698,7 +698,7 @@ local function SetMasteryPoints(vision, unit, n)
     return done
 end
 
--- Round 225 (IDEAS.md idea 80), the probe of an MRP item: `n` MRP for each member with the Vision they
+-- Round 225 (IDEAS.md idea 80), an MRP item: `n` MRP for each member with the Vision they
 -- wear. Returns "1001: 13017 40 -> 140" for each, with "not written" for one that did not read back.
 function M.AddMastery(n)
     local given = {}

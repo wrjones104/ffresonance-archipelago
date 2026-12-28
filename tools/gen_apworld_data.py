@@ -41,6 +41,7 @@ Ids are derived from the game's own keys, so they never change between data refr
 
 import collections
 import csv
+import itertools
 import math
 import os
 import pprint
@@ -328,6 +329,32 @@ AWAKEN_LEVELS = (1, 2, 3)
 # Rank 0 is a progressive item (round 222): the Vision's next rank with a skill.
 RANK_ITEM_BASE = 980_000_000
 RANK_LOCATION_BASE = 6_500_000_000
+# Idea 30 (round 226): Librasanity. An enemy's location is its base + the unit id, which is its record
+# in the save too. LIBRA_ITEM teaches the whole party Libra; an MRP item's id is its base + the MRP.
+SCAN_LOCATION_BASE = 11_000_000_000
+LIBRA = 210220
+LIBRA_ITEM = 990_000_001
+MRP_ITEM_BASE = 991_000_000
+MRP_SIZES = (50, 150, 400)
+# Gil amounts the filler has beside those the game's own chests hold.
+FILLER_GIL = (1000, 5000)
+SCANS_LUA = os.path.join(ROOT, "FFRArchipelago", "Scripts", "scans.lua")
+# An enemy met in fewer than one battle in ten, even where it is most common, holds only filler.
+RARE_SCAN = 0.1
+# Maps whose battles do not count: the Crystal Tower's stairs (3281) are past the final boss lock,
+# 5181 is an event's copy of the Wandering Lands, and Fina's Psyche leads to 10042 and 10044 only.
+SCAN_SKIPPED_MAPS = {3281, 5181, 10040, 10041}
+# Fina's Psyche is entered from the Tower of Mysidia (AFTER_BOSS has its boss).
+SCAN_MAP_AREAS = {10042: "Mysidia", 10044: "Mysidia"}
+# World-map boxes past a boss, by id: Gronoa's south-west plateau (FAR_SIDE's 9039) and Pharm's (9046).
+SCAN_BOXES_PAST = {9039: {"8706", "8801", "8802", "8803"}, 9046: {"9501", "9502"}}
+# The Crystal Tower's deeper battles. One of its three boxes may be before Behemoth; not known.
+SCAN_AREAS_PAST = {"10Cry_Dng_02": 9051}
+# Dirnado, this side of Liquid Thunder: the boxes around Dilmagia, and the way up Mt. Thunderclap.
+SCAN_NEAR_BOXES, SCAN_NEAR_MAPS = {"3101", "3102"}, {3050}
+# A world-map box over the others' (priority 500 and up) is a spot of its own, many of them islets. Not
+# known which a walk reaches, so on foot they all count as the airship's.
+SCAN_AIRSHIP_PRIORITY = 500
 # Each member's level table, DT_UnitLevelParameter<name> (G.LEVEL_TABLE in game.lua).
 LEVEL_TABLES = {1001: "Rain", 1002: "Lasswell", 1003: "Fina", 1004: "Lid", 1005: "Nichol", 1006: "Darkfina",
                 1007: "Jake", 1008: "Sakura"}
@@ -852,6 +879,81 @@ def read_skill_caps(party_skills: list[dict]) -> dict[int, list[str]]:
         if "key" in s and s["caps"]:
             caps[s["skill"]].update(s["caps"])
     return {skill: sorted(c) for skill, c in sorted(caps.items())}
+
+
+def read_scans(units: dict[int, dict], maps: dict[int, dict], continents: dict[str, dict], map_area) -> list[dict]:
+    """Librasanity (idea 30): a location for each enemy a random battle has at the open start. `places` are
+    where it is met, any one of them enough: an area, and what the place needs (after_boss, past_boss,
+    airship). `where` is the place it is most common, and names the location."""
+    in_area: dict[str, dict[int, float]] = {}
+    for area, group in itertools.groupby(read_tsv("game/encounters.tsv"), key=lambda r: r["area"]):
+        battles = [(float(r["ratio"]), {int(u) for u in r["units"].split()}) for r in group]
+        total = sum(ratio for ratio, _ in battles)
+        in_area[area] = {unit: sum(ratio for ratio, met in battles if unit in met) / total
+                         for unit in set().union(*(met for _, met in battles))}
+    far_side = far_side_maps()
+    found: dict[int, dict[tuple, tuple[float, str]]] = collections.defaultdict(dict)
+    for r in read_tsv("game/encounter_boxes.tsv"):
+        map_id = int(r["map"])
+        # A visible condition that is only a number is a flag, off at the start (a hunt's area).
+        if (map_id in NO_ROUTE_MAPS | SCAN_SKIPPED_MAPS or r["battles"] == "off" or r["visible"].isdigit()
+                or not holds_at_open_start(r["visible"]) or not holds_at_open_start(r["battles"])):
+            continue
+        after = set(AFTER_BOSS.get(map_id, []))
+        if r["area"] in SCAN_AREAS_PAST:
+            after.add(SCAN_AREAS_PAST[r["area"]])
+        if map_id == WORLD_MAP:
+            area = continent_at(continents, float(r["x"]), float(r["y"]))
+            assert area, f"encounter_boxes.tsv: box {r['id']} is on no continent"
+            after |= {boss for boss, boxes in SCAN_BOXES_PAST.items() if r["id"] in boxes}
+            airship = not after and int(r["priority"] or 0) >= SCAN_AIRSHIP_PRIORITY
+            where = f"{area} World Map"
+        else:
+            area = SCAN_MAP_AREAS.get(map_id) or map_area(map_id)
+            after |= {boss for boss, side in FAR_SIDE.items() if map_id in far_side[boss] and not side["airship"]}
+            airship = False
+            where = ascii_name(maps[map_id]["name"])
+        past = next((boss for boss, (boss_area, near_maps, _) in PAST_BOSS_ON_FOOT.items() if area == boss_area
+                     and map_id not in near_maps | SCAN_NEAR_MAPS and r["id"] not in SCAN_NEAR_BOXES), None)
+        for unit, chance in in_area[r["area"]].items():
+            place = (area, tuple(sorted(after)), past, airship)
+            found[unit][place] = max(found[unit].get(place, (0.0, "")), (chance, where))
+    scans = []
+    for unit, places in sorted(found.items()):
+        chance, where = max(places.values())
+        if not chance:
+            continue
+        entry = {"key": f"scan:{unit}", "name": f"Scan: {ascii_name(units[unit]['name'])} ({where})", "region": "Librasanity",
+                 "area": OPEN_AREA, "open_world": True, "id": SCAN_LOCATION_BASE + unit, "vanilla": None,
+                 "where": where, "places": []}
+        if chance < RARE_SCAN:
+            entry["rare"] = True
+        for area, after, past, airship in sorted(places, key=str):
+            place = {"area": area}
+            if after:
+                place["after_boss"] = list(after)
+            if past:
+                place["past_boss"] = past
+            if airship:
+                place["airship"] = True
+            # The same continent with nothing more to ask is always the easier way.
+            if len(place) == 1 or (area, (), None, False) not in places:
+                entry["places"].append(place)
+        scans.append(entry)
+    return scans
+
+
+def write_scans_lua(scans: list[dict], units: dict[int, dict]) -> None:
+    lines = ["-- Generated by tools/gen_apworld_data.py from data/game/encounters.tsv and encounter_boxes.tsv.",
+             "-- Do not edit by hand.",
+             "-- Librasanity (idea 30): the enemies whose scan is a location, by unit id, and where each is",
+             "-- most common.",
+             "return {"]
+    for scan in scans:
+        unit = int(scan["key"].split(":")[1])
+        lines.append(f'    [{unit}] = {{ name = "{ascii_name(units[unit]["name"])}", where = "{scan["where"]}" }},')
+    with open(SCANS_LUA, "w", encoding="utf-8", newline="\n") as f:
+        f.write("\n".join(lines) + "\n}\n")
 
 
 def write_skills_lua(skills: list[dict]) -> None:
@@ -1385,11 +1487,19 @@ def main() -> None:
         assert names[int(r["item"])] == r["name"], f"pool_additions.tsv: {r['item']} is {names[int(r['item'])]}"
         pool_additions += [ap_id] * int(r["count"])
     magicite_items = [item_for(i, 1, -1) for i in range(MAGICITE_IDS[0], MAGICITE_IDS[1] + 1)]
+    items[LIBRA_ITEM] = {"name": "Libra", "kind": "libra", "game_id": LIBRA, "count": 1, "category": "libra"}
+    for points in MRP_SIZES:
+        items[MRP_ITEM_BASE + points] = {"name": f"{points} MRP", "kind": "mrp", "game_id": points, "count": 1,
+                                         "category": "mrp"}
+    for gil in FILLER_GIL:
+        item_for(-1, 0, gil)
     # What a filler item is worth, so the pool gives up the cheapest first: shop price times count.
     # The game's unsold items (Elixir, Megalixir) are priced 500000, so they go last.
     prices = {int(r["id"]): int(r["buy"] or 0) for r in item_rows}
     filler_value = {ap_id: (info["count"] if info["category"] == "gil" else prices[info["game_id"]] * info["count"])
                     for ap_id, info in items.items() if info["category"] in ("consumable", "gil")}
+    # MRP has no price: about what a battle that pays it gives in gil and items.
+    filler_value.update({MRP_ITEM_BASE + points: points * 20 for points in MRP_SIZES})
 
     # Item names must be unique: two ids with one English name get the id appended. A vision
     # that shares its name with another item (Charlotte, a unit) gets "(Vision)" after it; the
@@ -1474,7 +1584,8 @@ def main() -> None:
     awakenings = read_awakenings(items, progression["vision"])
     vision_rows = read_vision_rows()
     mastery_ranks = read_mastery_ranks(items, progression["vision"], units, sorted(LEVEL_TABLES))
-    location_names += [a["name"] for a in awakenings + mastery_ranks]
+    scans = read_scans(units, maps, continents, map_area)
+    location_names += [a["name"] for a in awakenings + mastery_ranks + scans]
     assert len(location_names) == len(set(location_names)), "duplicate location names"
 
     write_field_items_lua()
@@ -1482,6 +1593,7 @@ def main() -> None:
     write_shops_lua(shop_slots, items)
     write_quests_lua(side_quests, quest_starts, quest_items, quest_seconds)
     write_skills_lua(party_skills)
+    write_scans_lua(scans, units)
     with open(OUT, "w", encoding="utf-8", newline="\n") as f:
         f.write('"""Generated by tools/gen_apworld_data.py from data/*.tsv. Do not edit by hand."""\n\n')
         f.write(f"SHUFFLE_ID_LIMIT = {SHUFFLE_ID_LIMIT}\n\n")
@@ -1551,6 +1663,10 @@ def main() -> None:
         f.write("# Mastery Ranks with a skill (idea 28, round 206): a location per Vision and rank for any member\n"
                 "# (unit None), and one for each member; rank names the Vision's AP id and the rank's own item\n")
         f.write("MASTERY_RANKS = " + pprint.pformat(mastery_ranks, width=110, sort_dicts=True) + "\n\n")
+        f.write("# Librasanity (idea 30): a location per enemy of a random battle, sent when the save says it was\n"
+                "# scanned. places are where it is met, any one enough; a rare one holds only filler\n")
+        f.write("SCANS = " + pprint.pformat(scans, width=110, sort_dicts=True) + "\n\n")
+        f.write(f"LIBRA = {LIBRA}\nLIBRA_ITEM = {LIBRA_ITEM}\n\n")
         f.write("# Each Vision's Mastery Ranks with a skill, rank -> skill (data/game/vision_mastery.tsv); chaos\n"
                 "# deals these (round 211)\n")
         f.write("RANK_SKILLS = " + pprint.pformat(read_rank_skills(), width=110, sort_dicts=True) + "\n\n")

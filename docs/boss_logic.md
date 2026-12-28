@@ -92,6 +92,7 @@ Party members by the level they learn it, Visions by awakening, and shop gear by
 | `immune_silence` | - | Ayaka 1, Shantotto 1, Y'shtola 1 | - |
 | `immune_sleep` | - | Wilhelm 2 | Headband (Airship) |
 | `immune_slow` | - | Onion Knight 1 | - |
+| `libra` | Nichol 2 | Ayaka 0, Leah 0, Aileen 0, Cloud 0, Vaan 0 | - |
 | `light_magic` | Fina 1, Sakura 19 | Leah 0 | - |
 | `light_physical` | - | Warrior of Light 0, Firion 0, Cecil 0, Noctis 1 | - |
 | `lightning_magic` | Sakura 3 | Tronn 0, Shantotto 0, Noctis 0, Sephiroth 1 | - |

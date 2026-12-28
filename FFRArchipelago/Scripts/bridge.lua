@@ -5,7 +5,8 @@
 --
 --   ap_in.txt   client -> game
 --     item <index> <kind> <id> <count> <label> [<flags> <name>]    kind: item | gil | vision | unit | flag | esper |
---                                                 skill (unit * 1000000 + skill) | progskill (unit) | token (unused in game)
+--                                                 skill (unit * 1000000 + skill) | progskill (unit) | token (unused in game) |
+--                                                 libra (Libra for every member) | mrp (id: the MRP for each worn Vision)
 --                                                 flags: the item's Archipelago classification (1 progression,
 --                                                 2 useful, 4 trap); name: the item's name as the label shows it
 --     msg  <text>                                 shown on screen, not stored
@@ -44,6 +45,9 @@
 --     cfg skillitems <0|1>                        1: progressive skill items
 --     cfg skilldeal <unit:slot=skill,...>         chaos (cfg skills 2): the skill dealt to each slot
 --     cfg rankdeal <vision=rank:skill.rank:skill,...>   chaos (cfg ranks 2): each Vision's dealt rank skills
+--     cfg librasanity <0|1>                       each enemy's scan is a location, scan:<unit> (round 226, idea 30)
+--     cfg libra <0|1|2>                           who has Libra then: 0 everyone, 1 everyone once its item is in, 2 as in the game
+--     cfg scanned <0|1>                           start with every enemy scanned
 --     cfg music <seed>                            the music shuffle's seed (music.lua, round 193); none or 0: off
 --     cfg music_mode <track|area>                 per_track, or every_area: a new roll each area entered (round 195)
 --     scout <base64>                              what a location holds: key, item, player, flags, own
@@ -77,7 +81,7 @@ local B = {}
 -- Round 74: the mod's version changes once per release, so its build (an FNV-1a hash of its
 -- scripts) tells test installs apart. Carriage returns are skipped: a CRLF and an LF copy match.
 -- tests/mod/test_main.py checks it against a Python copy of the same hash.
-B.SCRIPTS = { "main.lua", "game.lua", "bridge.lua", "field_items.lua", "quests.lua", "gifts.lua", "cards.lua", "shops.lua", "deathlink.lua", "skills.lua", "music.lua", "awakening.lua", "mastery_list.lua", "libra.lua" }
+B.SCRIPTS = { "main.lua", "game.lua", "bridge.lua", "field_items.lua", "quests.lua", "gifts.lua", "cards.lua", "shops.lua", "deathlink.lua", "skills.lua", "music.lua", "awakening.lua", "mastery_list.lua", "libra.lua", "scans.lua" }
 
 function B.build(dir)
     if B.buildId then return B.buildId end

@@ -225,6 +225,12 @@ Final Fantasy Resonance:
     random-high: 0 # random value weighted towards higher values
     random-range-0-999999: 0 # random value between 0 and 999999
 
+  start_with_enemies_scanned:
+    # Start with every enemy scanned, bosses too, so you always see HP and weaknesses. Does nothing
+    # with librasanity on.
+    'false': 50
+    'true': 0
+
   #############
   # Locations #
   #############
@@ -338,6 +344,23 @@ Final Fantasy Resonance:
     # gone and logic only counts shop gear once received.
     'false': 0
     'true': 50
+
+  librasanity:
+    # Adds 246 checks: one for each enemy you can meet in random battles. Cast Libra on an enemy to
+    # scan it. The check is sent after the battle, whether you win or run. Bosses don't count. An
+    # enemy that shows up in fewer than one battle in ten only holds filler.
+    'false': 50
+    'true': 0
+
+  librasanity_libra:
+    # Who can cast Libra with librasanity on.
+    # everyone: every party member knows it from the start.
+    # item: Libra is one item in the pool. It teaches every party member.
+    # vanilla: only those who have it in the game, Nichol and five Visions. If your skill or Vision
+    # options move it, it goes where they put it.
+    everyone: 50
+    item: 0
+    vanilla: 0
 
   #########
   # Items #

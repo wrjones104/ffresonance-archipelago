@@ -48,6 +48,9 @@ The template yaml explains every option. The rest, in short:
 | `starting_gil` | 5000 | The gil a new Archipelago game starts with. |
 | `shopsanity` | off | About 430 shop slots in towns, on the airship and at the Colosseum become checks. Each slot names its Archipelago item. The Colosseum's slots need Proofs of Victory from the Arena. Logic doesn't count gil. |
 | `shop_price_min`, `shop_price_max` | 500, 3000 | The price range for shopsanity slots. |
+| `librasanity` | off | 246 checks, one for each enemy you can meet in random battles. Scan it with Libra, then win or run. Bosses don't count. |
+| `librasanity_libra` | everyone | Who can cast Libra with librasanity on: `everyone` from the start, everyone once the Libra `item` arrives, or (`vanilla`) only Nichol and the Visions that have it in the game. |
+| `start_with_enemies_scanned` | off | Every enemy starts scanned, so you see its HP and weaknesses. Does nothing with librasanity on. |
 | `restock_shop` | on | A bought slot sells its own item again. When off, the slot stays empty, and logic counts that gear only once you've received it. |
 | `arena_ranks` | 2 | How many Arena ranks (0 to 4) are checks: each rank's first clear and its five first-time battle rewards. |
 | `include_chamber_of_arms` | off | Up to twelve Chamber of Arms fights become checks. Their base weapons become progression items. |
@@ -60,6 +63,8 @@ The template yaml explains every option. The rest, in short:
 | `extra_magicite` | 9 | Extra Magicite in the pool, in place of cheap consumables. |
 | `priority_bosses`, `priority_story_bosses`, `priority_espers` | on | Bosses are more likely to hold progression items. |
 | `excluded_regions` | none | Regions that only ever hold your own filler. |
+
+With `librasanity` on, run `ffrap_libra` in the UE4SS console to list the enemies you have left, by area, in `UE4SS.log`. The FFR Bestiary mod also shows which enemies are scanned.
 
 ## Requirements
 

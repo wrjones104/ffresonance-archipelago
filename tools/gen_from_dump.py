@@ -29,6 +29,8 @@ Outputs (data/game/):
     vision_mastery.tsv each Vision's Mastery Rank skills, with the MRP each rank needs
     encounters.tsv   each area's random battles: the area's table (04Dir_Wld_03), battle group,
                      ratio, and the units in the group
+    encounter_boxes.tsv where each area's random battles start: map, box (or the whole map, a pile),
+                     the area's table, its terrain, the box's condition, and the map's own rule
     land_capture.tsv each map picture (DA_MapLandCapture): map, area, its texture, the box it
                      covers (WorldLocation is its centre), its priority and capture camera height.
                      The PopTracker pins are placed with it (tools/place_poptracker_pins.py, idea 47)
@@ -224,6 +226,8 @@ def skill_capabilities(row, effects, is_active):
             caps.add("cleanse")
         elif kind == "CureStatusCondition" and len(params) > 2 and (params[1] == 1 or params[2] == 1):
             caps.add("dispel")
+        elif kind == "Analyze":
+            caps.add("libra")
         elif kind == "Reflect":
             caps.add("reflect")
         elif kind == "AddElementResistance" and params[0] in ELEMENTS:
@@ -678,6 +682,37 @@ def encounters():
     return {r[1] for r in rows}
 
 
+ENCOUNTER_BOX = re.compile(r"MapEncount(Box|Sphere|Pile)")
+
+
+def encounter_boxes(by_key):
+    """Every place that starts random battles (idea 30): a box or a sphere on a map, or a pile, which
+    is the whole map's. A row for each area table it uses, with the terrain it is for. `battles` is the
+    map's own rule from DT_MapData: "off", or a condition, or nothing."""
+    rules = {}
+    for path in glob.glob(os.path.join(DUMP, TABLES, "Map/MapData/DT_MapData_*.json")):
+        for r in load(os.path.relpath(path, DUMP))["Rows"].values():
+            rules[r["ID"]] = r.get("doEncountCondition", "") if r.get("doMovementEncount") else "off"
+    area = lambda table: re.search(r"DT_(\w+)_Encount'", table["ObjectName"])[1] if table else None
+    rows = []
+    for entry in load("maps/index.json"):
+        mid, stem = map_id(entry["path"], by_key)
+        for a in load("maps/" + entry["path"]):
+            found = ENCOUNTER_BOX.search(a["Type"])
+            if not found:
+                continue
+            props = a.get("Properties") or {}
+            tables = [("", area(props.get("m_pEncountDatatable")))]
+            tables += [(enum(t["terrain"]), area(t.get("pEncountDatatable"))) for t in props.get("m_EncountDatatableList") or []]
+            for terrain, table in tables:
+                if table:
+                    rows.append([mid, stem, found[1].lower(), props.get("m_Id", ""), props.get("m_Priority", ""), table,
+                                 terrain, props.get("m_VisiblFlagCondition", ""), rules.get(mid, "")] + location(a))
+    rows.sort(key=lambda r: (str(r[0]), r[1], str(r[3]), r[5], r[6], r[9:]))
+    write_tsv("encounter_boxes.tsv", ["map", "level", "kind", "id", "priority", "area", "terrain", "visible", "battles",
+                                      "x", "y", "z"], rows)
+
+
 BOSS_CATEGORY = "Boss"
 
 
@@ -909,6 +944,7 @@ def main():
     npc_gifts(starts)
     board_quests()
     event_fights(starts, encounters())
+    encounter_boxes(by_key)
     land_capture()
     if args.check:
         problems = check(item_rows, chest_rows, field_rows, box_rows)

@@ -1,0 +1,215 @@
+map	level	kind	id	priority	area	terrain	visible	battles	x	y	z
+1000	Wld_01Gra	box	111	120	01Gra_Wld_01				17574	20694	0
+1000	Wld_01Gra	box	111	120	01Gra_Wld_01_02	Forest			17574	20694	0
+1000	Wld_01Gra	box	112	120	01Gra_Wld_01				14424	22744	0
+1000	Wld_01Gra	box	112	120	01Gra_Wld_01_02	Forest			14424	22744	0
+1000	Wld_01Gra	box	113	120	01Gra_Wld_01				15724	20594	0
+1000	Wld_01Gra	box	113	120	01Gra_Wld_01_02	Forest			15724	20594	0
+1000	Wld_01Gra	box	121	150	01Gra_Wld_02_01				12868	20203	0
+1000	Wld_01Gra	box	121	150	01Gra_Wld_02_02	Forest			12868	20203	0
+1000	Wld_01Gra	box	122	150	01Gra_Wld_02_01				14068	17903	0
+1000	Wld_01Gra	box	122	150	01Gra_Wld_02_02	Forest			14068	17903	0
+1000	Wld_01Gra	box	131	150	01Gra_Wld_02_02	Forest			16026	19118	0
+1000	Wld_01Gra	box	131	150	06Zol_Wld_09				16026	19118	0
+1000	Wld_02Lan	box	2101	100	02Lan_Wld_01				13132	15310	0
+1000	Wld_02Lan	box	2102	100	02Lan_Wld_01				11355	14349	-9
+1000	Wld_02Lan	box	2201	50	02Lan_Wld_02				14515	11701	0
+1000	Wld_02Lan	box	2202	150	02Lan_Wld_02				13136	11898	0
+1000	Wld_02Lan	box	2203	150	02Lan_Wld_02				11715	11170	0
+1000	Wld_02Lan	box	2204	150	02Lan_Wld_02				11565	11537	0
+1000	Wld_02Lan	box	2301	200	02Lan_Wld_03				11487	14074	-59
+1000	Wld_02Lan	box	2401	150	02Lan_Wld_04				9080	12265	0
+1000	Wld_02Lan	box	2402	100	02Lan_Wld_04				8730	10844	0
+1000	Wld_02Lan	box	2403	100	02Lan_Wld_04				9690	10696	0
+1000	Wld_02Lan	box	25	150	02Lan_Wld_05				10829	10134	0
+1000	Wld_02Lan	box	2501	150	02Lan_Wld_05				11625	9850	0
+1000	Wld_02Lan	box	2502	150	02Lan_Wld_05				10548	9698	0
+1000	Wld_02Lan	sphere	2601	900	02Lan_Bounty_01		1300		11012	15171	5
+1000	Wld_02Lan	sphere	2601	500	02Lan_Wld_06				12922	13780	210
+1000	Wld_02Lan	sphere	2602	500	02Lan_Wld_06				12544	13210	210
+1000	Wld_02Lan	sphere	2603	500	02Lan_Wld_06				12444	13223	210
+1000	Wld_02Lan	sphere	2604	500	02Lan_Wld_06				12603	13434	210
+1000	Wld_02Lan	sphere	2605	500	02Lan_Wld_06				12624	13980	210
+1000	Wld_03Kol	box	3101	100	03Kol_Wld_01				6816	16291	0
+1000	Wld_03Kol	box	3102	100	03Kol_Wld_01				5249	14649	0
+1000	Wld_03Kol	box	3201	150	03Kol_Wld_02				4543	12913	0
+1000	Wld_03Kol	box	3201	150	03Kol_Wld_03				2543	11314	0
+1000	Wld_03Kol	box	3202	150	03Kol_Wld_02				3693	12805	0
+1000	Wld_03Kol	box	3203	150	03Kol_Wld_02				4243	13764	0
+1000	Wld_03Kol	box	3302	150	03Kol_Wld_03				2743	12714	0
+1000	Wld_03Kol	box	3401	200	03Kol_Wld_04				2893	14314	0
+1000	Wld_03Kol	box	3402	200	03Kol_Wld_04				3443	15014	0
+1000	Wld_03Kol	box	3403	200	03Kol_Wld_04				3693	14564	0
+1000	Wld_03Kol	box	3404	200	03Kol_Wld_04				3493	15864	0
+1000	Wld_03Kol	box	8	100	03Kol_Wld_05				4593	16264	0
+1000	Wld_03Kol	box	9	500	03Kol_Wld_06				5743	13014	0
+1000	Wld_04Dir	box	3101	100	04Dir_Wld_01				13633	3472	0
+1000	Wld_04Dir	box	3101	100	04Dir_Wld_forest	Forest			13633	3472	0
+1000	Wld_04Dir	box	3102	100	04Dir_Wld_01				14270	4396	0
+1000	Wld_04Dir	box	3102	100	04Dir_Wld_forest	Forest			14270	4396	0
+1000	Wld_04Dir	box	3201	100	04Dir_Wld_02				16900	5410	23
+1000	Wld_04Dir	box	3201	100	04Dir_Wld_forest	Forest			16900	5410	23
+1000	Wld_04Dir	box	3202	100	04Dir_Wld_02				16111	4506	565
+1000	Wld_04Dir	box	3202	100	04Dir_Wld_forest	Forest			16111	4506	565
+1000	Wld_04Dir	box	3301	500	04Dir_Wld_03				14412	1808	435
+1000	Wld_04Dir	box	3301	500	04Dir_Wld_forest	Forest			14412	1808	435
+1000	Wld_04Dir	box	3302	500	04Dir_Wld_03				15875	1182	0
+1000	Wld_04Dir	box	3302	500	04Dir_Wld_forest	Forest			15875	1182	0
+1000	Wld_04Dir	box	3401	600	04Dir_Wld_04				16813	1775	774
+1000	Wld_04Dir	box	3401	600	04Dir_Wld_forest	Forest			16813	1775	774
+1000	Wld_04Dir	box	3402	150	04Dir_Wld_04				15914	178	670
+1000	Wld_04Dir	box	3402	150	04Dir_Wld_forest	Forest			15914	178	670
+1000	Wld_04Dir	box	3403	150	04Dir_Wld_04				17348	2917	694
+1000	Wld_04Dir	box	3403	150	04Dir_Wld_forest	Forest			17348	2917	694
+1000	Wld_04Dir	box	3501	100	04Dir_Wld_05				13709	-911	0
+1000	Wld_04Dir	box	3501	100	04Dir_Wld_forest	Forest			13709	-911	0
+1000	Wld_04Dir	box	3601	100	04Dir_Wld_06				13612	-3330	0
+1000	Wld_04Dir	box	3601	100	04Dir_Wld_forest	Forest			13612	-3330	0
+1000	Wld_04Dir	box	3701	200	04Dir_Wld_07				18733	1589	104
+1000	Wld_04Dir	box	3701	200	04Dir_Wld_forest	Forest			18733	1589	104
+1000	Wld_04Dir	box	3704	100	04Dir_Wld_08				20155	1605	0
+1000	Wld_04Dir	box	3704	100	04Dir_Wld_forest	Forest			20155	1605	0
+1000	Wld_04Dir	box	3707	200	04Dir_Wld_07				17312	-241	0
+1000	Wld_04Dir	box	3707	200	04Dir_Wld_forest	Forest			17312	-241	0
+1000	Wld_04Dir	box	3717	200	04Dir_Wld_07				16376	-1506	0
+1000	Wld_04Dir	box	3717	200	04Dir_Wld_forest	Forest			16376	-1506	0
+1000	Wld_04Dir	box	3901	150	04Dir_Wld_09				18357	-709	0
+1000	Wld_04Dir	box	3901	150	04Dir_Wld_forest	Forest			18357	-709	0
+1000	Wld_04Dir	box	3903	150	04Dir_Wld_09				18397	-2072	0
+1000	Wld_04Dir	box	3903	150	04Dir_Wld_forest	Forest			18397	-2072	0
+1000	Wld_04Dir	box	3950	300	04Dir_Wld_10				15224	-934	0
+1000	Wld_04Dir	box	3950	300	04Dir_Wld_forest	Forest			15224	-934	0
+1000	Wld_04Dir	box	81302	500	08Gro_Wld_13				21117	-2336	278
+1000	Wld_05Old	box	23	1000	05Old_Wld_07				8651	-1115	0
+1000	Wld_05Old	box	24	1000	05Old_Wld_07				-3432	6349	0
+1000	Wld_05Old	box	5101	100	05Old_Wld_01				-1126	1057	0
+1000	Wld_05Old	box	5101	100	05Old_Wld_forest_01	Forest			-1126	1057	0
+1000	Wld_05Old	box	5102	100	05Old_Wld_01				-2317	-934	0
+1000	Wld_05Old	box	5102	100	05Old_Wld_forest_01	Forest			-2317	-934	0
+1000	Wld_05Old	box	5103	100	05Old_Wld_01				-201	-396	0
+1000	Wld_05Old	box	5103	100	05Old_Wld_forest_01	Forest			-201	-396	0
+1000	Wld_05Old	box	5201	150	05Old_Wld_02				-3574	-1186	0
+1000	Wld_05Old	box	5201	150	05Old_Wld_forest_01	Forest			-3574	-1186	0
+1000	Wld_05Old	box	5202	150	05Old_Wld_02				-3180	-2214	0
+1000	Wld_05Old	box	5202	150	05Old_Wld_forest_01	Forest			-3180	-2214	0
+1000	Wld_05Old	box	5301	100	05Old_Wld_03				102	5833	0
+1000	Wld_05Old	box	5301	100	05Old_Wld_forest_01	Forest			102	5833	0
+1000	Wld_05Old	box	5401	200	05Old_Wld_04				3639	5811	0
+1000	Wld_05Old	box	5401	200	05Old_Wld_forest_01	Forest			3639	5811	0
+1000	Wld_05Old	box	5402	100	05Old_Wld_04				5996	6090	0
+1000	Wld_05Old	box	5402	100	05Old_Wld_forest_01	Forest			5996	6090	0
+1000	Wld_05Old	box	5501	100	05Old_Wld_05				741	-3509	0
+1000	Wld_05Old	box	5502	100	05Old_Wld_05				1502	-893	0
+1000	Wld_05Old	box	5503	100	05Old_Wld_05				286	-1513	0
+1000	Wld_05Old	box	5601	100	05Old_Wld_06				4682	-959	0
+1000	Wld_05Old	box	5801	900	05Old_Wld_08				-1335	-2671	0
+1000	Wld_05Old	box	6703	1000	05Old_Wld_07				-1497	9485	0
+1000	Wld_05Old	sphere	6704	1000	05Old_Wld_07				-1997	-2652	-7
+1000	Wld_05Old	sphere	6705	1000	05Old_Wld_07				5437	6141	374
+1000	Wld_06Zol	box	6101	100	06Zol_Wld_01				-3795	15238	0
+1000	Wld_06Zol	box	6102	100	06Zol_Wld_01				-6125	8842	0
+1000	Wld_06Zol	box	6201	200	06Zol_Wld_02				-4573	8314	0
+1000	Wld_06Zol	box	6202	200	06Zol_Wld_02				-5323	7871	0
+1000	Wld_06Zol	box	6301	200	06Zol_Wld_03				-6456	10450	0
+1000	Wld_06Zol	box	6401	200	06Zol_Wld_04				-8670	8339	0
+1000	Wld_06Zol	box	6402	200	06Zol_Wld_04				-8047	8006	0
+1000	Wld_06Zol	box	6501	150	06Zol_Wld_05				-7692	9917	0
+1000	Wld_06Zol	box	6502	150	06Zol_Wld_05				-10192	12546	0
+1000	Wld_06Zol	box	6601	200	06Zol_Wld_06				-6738	12645	645
+1000	Wld_06Zol	box	6701	200	06Zol_Wld_07				-11186	17802	645
+1000	Wld_06Zol	box	6801	500	06Zol_Wld_08				-15612	14902	645
+1000	Wld_06Zol	box	6802	1000	06Zol_Wld_08				-260	12452	0
+1000	Wld_07Mys	box	7101	100	07Mys_Wld_01				-17853	-8186	278
+1000	Wld_07Mys	box	7102	100	07Mys_Wld_01				-19282	-7814	278
+1000	Wld_07Mys	box	7201	100	07Mys_Wld_02				-17755	-5772	278
+1000	Wld_07Mys	box	7202	100	07Mys_Wld_02				-17486	-3791	449
+1000	Wld_07Mys	box	7301	100	07Mys_Wld_03				-16841	-10238	278
+1000	Wld_07Mys	box	7302	100	07Mys_Wld_03				-16581	-8211	278
+1000	Wld_07Mys	box	7401	300	07Mys_Wld_04				-18712	-4864	-24
+1000	Wld_07Mys	box	7500	500	07Mys_Wld_05				-17872	-3711	247
+1000	Wld_07Mys	box	7600	100	07Mys_Wld_06				-18779	-11917	278
+1000	Wld_08Gro	box	8101	100	08Gro_Wld_01				19113	-9634	278
+1000	Wld_08Gro	box	81201	500	08Gro_Wld_12				12968	-6776	278
+1000	Wld_08Gro	box	81301	500	08Gro_Wld_13				9954	-14043	278
+1000	Wld_08Gro	box	81302	500	08Gro_Wld_13				19429	-19696	278
+1000	Wld_08Gro	box	8701	300	08Gro_Wld_07				18719	-16694	278
+1000	Wld_08Gro	box	8704	300	08Gro_Wld_07				19521	-16065	278
+1000	Wld_08Gro	box	8705	300	08Gro_Wld_07				20242	-15755	278
+1000	Wld_08Gro	box	8706	100	08Gro_Wld_07				13734	-18861	1405
+1000	Wld_08Gro	box	8801	500	08Gro_Wld_11				13335	-17282	1405
+1000	Wld_08Gro	box	8802	500	08Gro_Wld_11				12459	-16828	1405
+1000	Wld_08Gro	box	8803	500	08Gro_Wld_11				12195	-18559	1173
+1000	Wld_08Gro	box	8803	500	08Gro_Wld_11				14632	-17600	1173
+1000	Wld_09Pha_01	box	9101	100	09Pha_Wld_01				-4262	-17591	182
+1000	Wld_09Pha_01	box	9201	300	09Pha_Wld_02				-5023	-19548	182
+1000	Wld_09Pha_01	box	9202	300	09Pha_Wld_02				-6971	-18964	182
+1000	Wld_09Pha_01	box	9203	300	09Pha_Wld_02				-7235	-18298	182
+1000	Wld_09Pha_01	box	9301	100	09Pha_Wld_03				-9804	-13571	182
+1000	Wld_09Pha_01	box	9302	100	09Pha_Wld_03				-10377	-11367	182
+1000	Wld_09Pha_01	box	9401	300	09Pha_Wld_04				-8638	-12825	182
+1000	Wld_09Pha_01	box	9402	300	09Pha_Wld_04				-9376	-11145	182
+1000	Wld_09Pha_01	box	9403	300	09Pha_Wld_04				-10264	-2385	182
+1000	Wld_09Pha_01	box	9501	500	09Pha_Wld_05				-8302	-16110	1289
+1000	Wld_09Pha_01	box	9502	500	09Pha_Wld_05				-7382	-14606	1668
+1000	Wld_09Pha_01	box	9601	300	09Pha_Wld_06				-1749	-18174	182
+1000	Wld_09Pha_01	box	9601	300	09Pha_Wld_06				191	-16931	182
+1000	Wld_09Pha_01	box	9701	500	09Pha_Wld_07				5198	-17616	56
+1000	Wld_09Pha_01	box	9801	100	09Pha_Wld_08				-10688	-5744	56
+1000	Wld_09Pha_01	box	9801	100	09Pha_Wld_08	Forest			-10688	-5744	56
+10040	Com_00Com_45_01	pile			07Mys_Dng_46_1		{progress:0}>=5000	{progress:0}>=5000	7353	50146	5302
+10041	Com_00Com_46_01	pile			07Mys_Dng_46_1		{progress:0}>=5000	{progress:0}>=5000	10763	950	0
+10042	Com_00Com_47_01	pile			07Mys_Dng_46_1		{progress:0}>=5000	{progress:0}>=5000	10763	950	0
+10044	Com_00Com_49_01	pile			07Mys_Dng_46_1		{progress:0}>=5000	{progress:0}>=5000	7353	50146	5302
+2012	Town_01Gra_21_01	pile			01Gra_42_01			off	-14430	170	220
+2014	Town_01Gra_22_01	pile			01Gra_42_01			off	-14430	170	220
+3000	Dng_01Gra_40	pile			01Gra_40_01				6410	170	-200
+3000	Dng_01Gra_40	box	1		01Gra_40_02				12718	7315	-1333
+3000	Dng_01Gra_40	box	2		01Gra_40_02				10315	418	-1333
+3000	Dng_01Gra_40	box	3		01Gra_40_02				11510	418	-1333
+3010	Dng_01Gra_41	pile			01Gra_41_01				-775	-706	669
+3010	Dng_01Gra_41	box	2	100	01Gra_41_02				-353	-13413	136
+3010	Dng_01Gra_41	box	3	200	01Gra_41_02				-353	-10731	584
+3010	Dng_01Gra_41	box	4	100	01Gra_41_03				-2250	-5599	584
+3010	Dng_01Gra_41	box	5	200	01Gra_41_04				776	1953	584
+3010	Dng_01Gra_41	box	6	200	01Gra_41_04				21	-3998	584
+3020	Dng_01Gra_42_01	pile			01Gra_42_01				-14430	170	220
+3030	Dng_02Lan_40_01	pile			02Lan_Dng_40_01				0	0	0
+3040	Dng_03Kol_40_11	pile			03Kol_Dng_40_01				0	0	0
+3050	Dng_04Dir_40_01	pile			Dng_04Dir_40				0	0	0
+3060	Dng_04Dir_41_01	pile			Dng_04Dir_41				0	0	0
+3060	Dng_04Dir_41_02	pile			Dng_04Dir_41		{progress:0}>=2120		0	0	0
+3060	Dng_04Dir_41_02	pile			Dng_04Dir_41_2		{progress:0}>=2090&{progress:0}<=2110		0	0	0
+3070	Dng_04Dir_42_01	pile			Dng_04Dir_42				0	0	0
+3080	Dng_05Old_40_01	pile			05Old_Dng_40				1247	251	0
+3100	Dng_05Old_43_01	pile			05Old_Dng_43				1247	251	0
+3100	Dng_05Old_43_01	box	100	100	05Old_Dng_43_2				-310	-8080	1240
+3100	Dng_05Old_43_01	box	110	100	05Old_Dng_43_2				4497	5756	3549
+3100	Dng_05Old_43_01	box	120	100	05Old_Dng_43_2				2830	19299	1240
+3100	Dng_05Old_43_01	box	130	100	05Old_Dng_43_2				-1700	51900	700
+3110	Dng_05Old_44_01	pile			05Old_Dng_44				1247	251	0
+3130	Dng_06Zol_41_01	pile			Dng_06Zol_41				7141	13704	0
+3140	Dng_06Zol_42_01	pile			Dng_06Zol_42				-10497	12388	-1400
+3140	Dng_06Zol_42_01	box	1	100	Dng_06Zol_42_2				-2961	-2298	-600
+3140	Dng_06Zol_42_01	box	2	100	Dng_06Zol_42_2				638	-5776	-223
+3150	Dng_06Zol_43_01	pile			Dng_06Zol_43		{progress:0}>=1000&{progress:0}<=4250	{progress:0}<5000	201	-46693	0
+3160	Dng_06Zol_44_01	pile			Dng_06Zol_44		{progress:0}>=1000&{progress:0}<=4250	{progress:0}<5000	27797	2655	923
+3160	Dng_06Zol_44_01	box			Dng_06Zol_44		{progress:0}>=1000&{progress:0}<=4250	{progress:0}<5000	43800	80	800
+3180	Dng_07Mys_41_01	pile			07Mys_Dng_41				786	-25460	22
+3200	Dng_07Mys_43_01	pile			07Mys_Dng_43				6114	-45	941
+3220	Dng_08Gro_40_01	pile			08Gro_Dng_40				1572	6	37
+3230	Dng_08Gro_41_01	pile			08Gro_Dng_41				454	208	-100
+3240	Dng_08Gro_42_01	pile			08Gro_Dng_42				827	-136	9
+3250	Dng_08Gro_43_01	pile			08Gro_Dng_43				151	37420	0
+3250	Dng_08Gro_43_01	box	0	100	08Gro_Dng_43				888	58277	1460
+3250	Dng_08Gro_43_01	box	1	100	08Gro_Dng_43				303	101801	1460
+3260	Dng_09Pha_40_01	pile			09Pha_Dng_40_1				-3886	7565	4729
+3260	Dng_09Pha_40_01	box		500	09Pha_Dng_40_2				-4525	10085	4397
+3270	Dng_09Pha_41_01	pile			09Pha_Dng_43				5056	50352	5102
+3271	Dng_09Pha_42_01	pile			09Pha_Dng_42				-612	-35364	600
+3272	Dng_09Pha_43_01	pile			09Pha_Dng_43				10853	957	0
+3280	Dng_10Cry_40_01	pile			10Cry_Dng_01				-9991	-295265	100
+3280	Dng_10Cry_40_01	box	0	500	10Cry_Dng_02				479	-125372	587
+3280	Dng_10Cry_40_01	box	0	500	10Cry_Dng_02				1894	-168543	5939
+3280	Dng_10Cry_40_01	box	1	500	10Cry_Dng_02				2638	-60293	100
+3281	Dng_10Cry_41_01	pile			10Cry_Dng_03				11254	967	14531
+5181	Event_00Eve_97_01	pile			09Pha_Dng_43			off	10853	957	0

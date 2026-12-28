@@ -8,10 +8,10 @@ from Options import OptionError
 from .data import (ADAMANTITE_ITEM, AIRSHIP_AREA, AIRSHIP_ITEM, AWAKENINGS, BOSSES, CHESTS, CONTINENT_UNLOCKS, FORGE, FRAGMENTS,
                    GAIA_HAMMER_ITEM, GIFTS, PARTY_SKILLS, RADAR, RADAR_ITEM, SHIPS, ARENA_BATTLES, SHOPS, SUMMONS,
                    RADAR_PART_CHESTS, CRYSTALS, FINAL_AREA, ITEMS, MAGICITE_ITEMS, MASTERY_RANKS, OPEN_AREA,
-                   PROGRESSION, RANK_SKILLS, SHINIES, SIDE_QUESTS, SIGNATURE_SKILLS, SKILL_CAPS, TABLET_SHINIES,
+                   PROGRESSION, RANK_SKILLS, SCANS, SHINIES, SIDE_QUESTS, SIGNATURE_SKILLS, SKILL_CAPS, TABLET_SHINIES,
                    UNIT_ITEM_BASE, VISION_ROWS, VISION_SKILL_NAMES)
 from .boss_logic import (PARTY_MEMBERS, TIER_NEEDS, awakening_item, awakening_shuffled, boss_rule, has_airship,
-                         party_in_hand, ranks_shuffled, reaches_continents, skill_item, skill_shuffled, skills_by_capability,
+                         can_scan, party_in_hand, ranks_shuffled, reaches_continents, skill_item, skill_shuffled, skills_by_capability,
                          skills_shuffled, vision_sources)
 
 # Each Arena rank's location, by the fight it is keyed to: its rank.
@@ -27,7 +27,7 @@ SKILL_LOCATIONS = [{"key": s["key"], "name": s["location"], "id": s["id"], "regi
                    for s in PARTY_SKILLS if "key" in s]
 ALL_LOCATIONS = (CHESTS + SHINIES + CRYSTALS + TABLET_SHINIES + BOSSES + FRAGMENTS + GIFTS + RADAR
                  + RADAR_PART_CHESTS + SIDE_QUESTS + FORGE + SHIPS + ARENA_BATTLES + SHOPS + SUMMONS + SKILL_LOCATIONS
-                 + AWAKENINGS + MASTERY_RANKS)
+                 + AWAKENINGS + MASTERY_RANKS + SCANS)
 # The quests whose reward gives a vision: with visions not shuffled, the quest holds its own.
 QUEST_VISIONS = [loc for loc in SIDE_QUESTS if "vision" in loc]
 LOCATION_NAME_TO_ID: dict[str, int] = {loc["name"]: loc["id"] for loc in ALL_LOCATIONS}
@@ -398,6 +398,30 @@ def skill_level_rule(world: FFResonanceWorld, unit: int, level: int):
                           and (not wants_airship or has_airship(world, state)))
 
 
+def place_rules(world: FFResonanceWorld, place: dict) -> list:
+    """What a place on a continent asks for past the continent itself: the bosses before it (after_boss),
+    the Airship where only it lands (data/airship_only.tsv), and on foot the boss on the way (Dirnado
+    past Liquid Thunder), whom the Airship flies over."""
+    player = world.player
+    rules = [boss_rule(world, group) for group in place.get("after_boss", [])]
+    if world.options.start_with_airship:
+        return rules
+    if place.get("airship"):
+        rules.append(lambda state: state.has(AIRSHIP, player))
+    if "past_boss" in place:
+        beat = boss_rule(world, place["past_boss"])
+        rules.append(lambda state: state.has(AIRSHIP, player) or beat(state))
+    return rules
+
+
+def scan_rule(world: FFResonanceWorld, places: list[dict]):
+    """Librasanity (idea 30): Libra, and any one place the enemy is met. Running after the scan counts,
+    so nothing asks for a win."""
+    ways = [(place["area"], place_rules(world, place)) for place in places]
+    return lambda state: can_scan(world, state) and any(
+        state.can_reach_region(area, world.player) and all(rule(state) for rule in rules) for area, rules in ways)
+
+
 def create_regions_and_locations(world: FFResonanceWorld) -> None:
     """
     One region per continent, each behind its unlock item. Everything on a continent counts as
@@ -461,6 +485,8 @@ def create_regions_and_locations(world: FFResonanceWorld) -> None:
     chosen += chosen_skills(world)
     chosen += chosen_awakenings(world)
     chosen += chosen_ranks(world)
+    if world.options.librasanity:
+        chosen += SCANS
     excluded = world.options.excluded_regions.value
     in_pool = set(progression_ids(world))
 
@@ -487,8 +513,9 @@ def create_regions_and_locations(world: FFResonanceWorld) -> None:
             elif not GIVEN_IN_PLACE.issuperset(loc["needs"]):
                 location.progress_type = LocationProgressType.EXCLUDED
         # Bosses and post-boss regions (Fina's Psyche, Sanctissimus Shrine) require those bosses'
-        # combat needs (boss_logic.py). Places only the airship reaches (data/airship_only.tsv) require it.
-        fights = list(loc.get("after_boss", []))
+        # combat needs (boss_logic.py).
+        rules += place_rules(world, loc)
+        fights = []
         if loc["key"].startswith("boss:"):
             fights.append(int(loc["key"].split(":")[1]))
         if "boss" in loc:
@@ -500,12 +527,10 @@ def create_regions_and_locations(world: FFResonanceWorld) -> None:
         if loc["key"].startswith("shop:") and any(ARENA_RANK.get(group, 0) > world.options.arena_ranks.value
                                                   for group in loc.get("after_boss", [])):
             location.progress_type = LocationProgressType.EXCLUDED
-        if loc.get("airship") and on_foot:
-            rules.append(lambda state: state.has(AIRSHIP, player))
-        # On foot, regions past a boss (Dirnado past Liquid Thunder) need that boss's needs or the Airship.
-        if "past_boss" in loc and on_foot:
-            beat = boss_rule(world, loc["past_boss"])
-            rules.append(lambda state, beat=beat: state.has(AIRSHIP, player) or beat(state))
+        if "places" in loc:
+            rules.append(scan_rule(world, loc["places"]))
+            if loc.get("rare") or excluded.issuperset(place["area"] for place in loc["places"]):
+                location.progress_type = LocationProgressType.EXCLUDED
         # A radar treasure requires as many Progressive Radars as its tier. The mod opens a whole tier at once.
         # A gift that needs a place first (the Pharm cat's: the Mysidia cat talked to).
         if "needs_area" in loc:
@@ -570,6 +595,10 @@ def create_regions_and_locations(world: FFResonanceWorld) -> None:
             world.vanilla_items.append(awakening_item(world, loc["awaken"]["vision"], loc["awaken"]["level"]))
         elif "rank" in loc:
             world.vanilla_items.append(rank_item(world, loc["rank"]))
+        # Round 226: a scan holds nothing in the game. Its filler is in the pool from the start, so the
+        # items the options add have more to take the place of.
+        elif "places" in loc:
+            world.vanilla_items.append(world.item_name_to_id[world.get_filler_item_name()])
         elif loc["vanilla"] is not None and location.item is None and not hammer_twice:
             world.vanilla_items.append(loc["vanilla"])
         # A gift's second item goes into the pool in place of a filler.

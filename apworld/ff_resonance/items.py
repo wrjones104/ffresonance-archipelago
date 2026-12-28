@@ -8,7 +8,7 @@ from Options import OptionError
 
 from . import boss_logic
 from .data import (ADAMANTITE_ITEM, AIRSHIP_ITEM, BOSSES, CAPABILITIES, CHOCOBO_ITEM, CONTINENT_UNLOCKS, ESPER_ITEMS,
-                   FILLER_VALUE, FORGE, FRAGMENT_ITEM, GAIA_HAMMER_ITEM, ITEMS, MAGICITE_ITEMS, PARTY_SKILLS, POOL_ADDITIONS,
+                   FILLER_VALUE, FORGE, FRAGMENT_ITEM, GAIA_HAMMER_ITEM, ITEMS, LIBRA_ITEM, MAGICITE_ITEMS, PARTY_SKILLS, POOL_ADDITIONS,
                    PROGRESSION, RADAR_ITEM, RADAR_PARTS, SKILL_CAPS, UNIT_ITEM_BASE)
 
 if TYPE_CHECKING:
@@ -49,12 +49,16 @@ CLASSIFICATIONS = {
     "minor_awakening": ItemClassification.useful,
     # Round 206: no logic reads a Mastery Rank's skill.
     "mastery": ItemClassification.useful,
+    # Round 226 (idea 30): Libra for everyone, and MRP for each worn Vision.
+    "libra": ItemClassification.progression,
+    "mrp": ItemClassification.filler,
 }
 
 item_name_groups: dict[str, set[str]] = {
     "Consumables": {i["name"] for i in ITEMS.values() if i["category"] == "consumable"},
     "Equipment": {i["name"] for i in ITEMS.values() if i["category"] == "equipment"},
     "Gil": {i["name"] for i in ITEMS.values() if i["category"] == "gil"},
+    "MRP": {i["name"] for i in ITEMS.values() if i["category"] == "mrp"},
     "Party Members": {i["name"] for i in ITEMS.values() if i["category"] == "party"},
     "Visions": {i["name"] for i in ITEMS.values() if i["category"] == "vision"},
     "Key Items": {i["name"] for i in ITEMS.values() if i["category"] == "key"},
@@ -65,8 +69,18 @@ item_name_groups: dict[str, set[str]] = {
     "Mastery Ranks": {i["name"] for i in ITEMS.values() if i["category"] == "mastery"},
 }
 
-FILLER_NAMES = sorted(item_name_groups["Consumables"])
-FILLER_CATEGORIES = {"consumable", "gil"}
+FILLER_CATEGORIES = {"consumable", "gil", "mrp"}
+# Round 226 (the user): what made filler is, and how often. No Magicite: more of it would take away
+# the choice of what to spend it on. Gil goes further with shopsanity.
+FILLER_SHARES = {"gil": 40, "consumable": 40, "mrp": 20}
+FILLER_SHARES_SHOPSANITY = {"gil": 50, "consumable": 30, "mrp": 20}
+FILLER_ITEMS = {
+    "gil": {"500 Gil": 1, "1000 Gil": 3, "1500 Gil": 3, "2500 Gil": 2, "5000 Gil": 1},
+    "consumable": {"Hi-Potion x2": 4, "X-Potion": 3, "Mist Hi-Potion": 3, "Ether x2": 4, "Turbo Ether": 3, "Mist Ether": 2,
+                   "Phoenix Down x3": 3, "Phoenix Pinion": 2, "Remedy": 3, "Tent x2": 3, "Smoke Bomb x5": 1,
+                   "Healing Spring": 1, "Elixir": 1},
+    "mrp": {"50 MRP": 5, "150 MRP": 3, "400 MRP": 1},
+}
 STARTER_VISIONS = (13024001, 13045001)      # Tronn and Leah (Mitra story C01_014_03)
 # Round 104: the visions that cast Cure or Esuna unawakened (data/game/capabilities.tsv).
 HEALING_VISIONS = sorted({ap_id for capability in ("heal", "cleanse")
@@ -157,6 +171,8 @@ def create_all_items(world: FFResonanceWorld) -> None:
     # Round 133 (the user): with party skills shuffled, Lid's Mechabo quest skills are items too.
     if boss_logic.skills_shuffled(world) and (world.options.shuffle_party_members or 1004 in world.starting_party):
         extra += [s["item"] for s in PARTY_SKILLS if s["source"] == "quest"]
+    if world.options.librasanity and world.options.librasanity_libra.value == world.options.librasanity_libra.option_item:
+        extra.append(LIBRA_ITEM)
     # Round 198: each Vision's awakenings take one Magicite of each tier, so with awakening shuffled
     # the pool has at least one of each tier per Vision (locations.awakening_rule).
     for ap_id in MAGICITE_ITEMS:
@@ -223,4 +239,6 @@ def early_healers(world: FFResonanceWorld) -> list[tuple[str, int]]:
 
 
 def get_filler_item_name(world: FFResonanceWorld) -> str:
-    return world.random.choice(FILLER_NAMES)
+    shares = FILLER_SHARES_SHOPSANITY if world.options.shopsanity else FILLER_SHARES
+    kind = world.random.choices(list(shares), weights=shares.values())[0]
+    return world.random.choices(list(FILLER_ITEMS[kind]), weights=FILLER_ITEMS[kind].values())[0]

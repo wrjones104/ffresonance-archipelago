@@ -2,43 +2,47 @@
 
 Only open items that still need to be tested in game live here. Once tested, record the results in [docs/playtesting_archive.md](playtesting_archive.md) and remove completed items from this file. Automated suite tests are documented in [tests/README.md](../tests/README.md).
 
-Current builds: `main` is mod and world `1.2.0` (mod build `d58c4253`, apworld build `f3b49dfb`). The last release is v1.1.7 (stable, tag `1.1.7`, from eca6c38 on `release/1.1`, 2026-12-28: mod build `be001d79`, the same apworld build). `main` adds round 225's probe commands to it.
+Current builds: `main` is mod and world `1.2.0` (mod build `aeeb8fe1`, apworld build `c219b300`). The last release is v1.1.7 (stable, tag `1.1.7`, from eca6c38 on `release/1.1`, 2026-12-28: mod build `be001d79`, apworld build `f3b49dfb`). `main` adds Librasanity and MRP items to it.
 
 Install: copy `Scripts`, `Assets` and the apworld from `dist`. Send the `[FFRAP]` lines of `UE4SS.log`. If the game crashes, send `Mods/FFRArchipelago/ap_trace.txt`, the crash folder, and the log before starting the game again.
 
 ## Open
 
-### Round 225: the Librasanity probe, MRP, and a Dirnado start
+### Round 226: Librasanity, MRP items and enemies scanned from the start
 
-Copy `Scripts` only. No new seed is needed, but **use a save you do not need**: parts 3 and 4 write to it. Type the commands in the console, and send `UE4SS.log` after.
+Copy `Scripts` and the apworld (`dist/ff_resonance.apworld`), and generate a new seed with `librasanity: true`. Part 1 needs nothing else set. Part 3 needs its own seed.
 
-- [ ] The log shows mod `1.2.0 (build d58c4253)`.
+- [ ] The log shows mod `1.2.0 (build aeeb8fe1)` and the client's apworld build `c219b300`.
 
-**1. When a scan counts.** Type `ffrap_libra watch` first. Use an enemy you have not scanned for each line, and leave a few seconds between steps.
+**1. Scan checks** (`librasanity_libra: everyone`).
 
-- [ ] Type `ffrap_libra give`. A member who did not know Libra has it in the Skills menu in battle, and it works.
-- [ ] Scan an enemy, wait 5 seconds, then win.
-- [ ] Scan another enemy, then escape.
-- [ ] Scan another enemy, then lose the battle and pick Retry. Scan nothing, and win.
-- [ ] Scan another enemy, win, then load your last save without saving. Type `ffrap_libra` after the load.
-- [ ] Does the game stutter with the watch on? Type `ffrap_libra watch off` after.
+- [ ] Every starting member has Libra in the Skills menu in the first battle.
+- [ ] Scan an enemy and win. Its check goes out as the field comes back.
+- [ ] Scan another enemy and escape. Its check goes out too.
+- [ ] Scan three enemies in one battle. Three checks go out.
+- [ ] A party member who joins later has Libra.
+- [ ] Type `ffrap_libra`. The log lists the enemies left, by area. The ones you scanned are not there.
+- [ ] Say whether 246 scans feel like too many, and whether any listed enemy never shows up where the list says.
+- [ ] Load a save of your own (not the seed's), and scan something. No `check scan:` line comes.
 
-**2. Any boss you have not beaten, if one is near.** With the watch on:
+**2. MRP items.** Type `/send <you> 150 MRP` in the server console, or wait for one.
 
-- [ ] Scan the boss, then win. Say which boss.
+- [ ] With Visions worn: each member's MRP for the worn Vision goes up by 150.
+- [ ] With no Visions worn: 3,000 gil comes instead, with a notice.
+- [ ] Say whether 50, 150 and 400 MRP feel like the right sizes.
 
-**3. Enemies marked as scanned.**
+**3. Enemies scanned from the start.** The mod writes the weaknesses now as well as the details, which has not been tried in game. Use a save you do not need for the first line.
 
-- [ ] Type `ffrap_libra mark all`, then start a battle with an enemy you never scanned. Its weaknesses and details show as if you had.
+- [ ] Type `ffrap_libra mark 5` (Goblin), then meet one. It shows its HP and its weaknesses. If the game crashes here, stop and send the log.
+- [ ] On a new seed with `start_with_enemies_scanned: true` and `librasanity: false`: every enemy shows its weaknesses, a boss too. No scan checks go out.
 
-**4. MRP.** Give one member a Vision they have never worn in a battle.
+**4. Libra as an item** (optional, `librasanity_libra: item`).
 
-- [ ] Note each member's Mastery Rank, then type `ffrap_mastery add 400`. Open the abilities menu before any battle. Say which ranks went up.
-- [ ] After one battle, say whether any more went up, and whether the game showed a rank up.
+- [ ] Only Nichol can use Libra until the item comes. Then everyone can, after a save and load too.
 
-**5. A Dirnado start (idea 72).** Make a new Archipelago game with `starting_continent: dirnado`.
+**5. A Dirnado start (idea 72).**
 
-- [ ] Before any map change, type `ffrap_functions CPP_MapManager` and send `functions.txt` from the mod's folder.
+- [ ] On `starting_continent: dirnado`, a notice says to walk into Dilmagia and out again. After that, random battles come.
 
 ### Round 218: Chloe's weapon event and the Bow's pedestal (PR #4)
 

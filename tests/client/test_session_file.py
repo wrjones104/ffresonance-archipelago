@@ -93,6 +93,16 @@ async def main():
         "round 163: an older seed restocks at the slots' own prices"
     assert not any(l.startswith("cfg\tstartgil\t") for l in lines), "round 165: an older seed keeps the game's gil"
 
+    # Round 226: Librasanity, who has Libra, and enemies scanned from the start
+    os.remove(in_path)
+    ctx.slot_data = {"open_world": True, "starting_party": [1004, 1005], "librasanity": 1, "librasanity_libra": 1,
+                     "enemies_scanned": False}
+    ctx.start_session()
+    ctx.write_config(ctx.slot_data)
+    new_lines = open(in_path, encoding="utf-8").read().splitlines()
+    assert {"cfg\tlibrasanity\t1", "cfg\tlibra\t1", "cfg\tscanned\t0"} <= set(new_lines), new_lines
+    assert "cfg\tlibrasanity\t0" in lines and "cfg\tscanned\t0" in lines, "an older seed has neither"
+
     # Round 163: the seed's restock switch and its prices, shop:item=gil
     os.remove(in_path)
     ctx.slot_data = {"open_world": True, "starting_party": [1004, 1005], "shopsanity": True, "restock_shop": False,

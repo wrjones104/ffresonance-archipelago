@@ -35,7 +35,7 @@ TEMPLATE = ROOT / "apworld" / "Final Fantasy Resonance.yaml"
 # The release notes live beside the files they describe, out of the repository (decided 2026-12-14).
 NOTES_NAME = "release_notes.md"
 MOD_SCRIPTS = ("main.lua", "game.lua", "bridge.lua", "field_items.lua", "quests.lua", "gifts.lua", "cards.lua", "shops.lua",
-               "deathlink.lua", "skills.lua", "music.lua", "awakening.lua", "mastery_list.lua", "libra.lua")   # B.SCRIPTS in bridge.lua
+               "deathlink.lua", "skills.lua", "music.lua", "awakening.lua", "mastery_list.lua", "libra.lua", "scans.lua")   # B.SCRIPTS in bridge.lua
 
 
 def mod_build(folder: Path) -> str:

@@ -13,8 +13,8 @@ from test.general import gen_steps
 from ..data import ADAMANTITE_ITEM, AIRSHIP_ITEM, AWAKENINGS, FORGE, BOSSES, CHESTS, FILLER_VALUE, FRAGMENTS, GIFTS, CHOCOBO_ITEM, MAGICITE_ITEMS, MASTERY_RANKS, NO_ROUTE, POOL_ADDITIONS, RADAR, RADAR_ITEM, RADAR_PARTS, RADAR_PART_CHESTS, CONTINENT_UNLOCKS, CRYSTALS, FRAGMENT_ITEM, ITEMS, NO_BOX, PARTY_SKILLS, SIDE_QUESTS, TABLET_SHINIES, PROGRESSION, SHINIES, SHUFFLE_ID_LIMIT, UNIT_ITEM_BASE, SHIPS, ARENA_BATTLES, SHOPS, SUMMONS
 from .. import boss_logic, locations
 from ..boss_logic import BOSS_NEEDS, BOSS_TIER, ELEMENTS, MECHAMOG_SCAN, awakening, has_capability
-from ..data import CAPABILITIES, RANK_SKILLS, SIGNATURE_SKILLS, SKILL_CAPS, VISION_ROWS, VISION_SKILL_NAMES
-from ..items import CLASSIFICATIONS, FILLER_CATEGORIES, FRAGMENT_NAME, HEALING_VISIONS, additions, item_name_groups
+from ..data import CAPABILITIES, LIBRA_ITEM, RANK_SKILLS, SCANS, SIGNATURE_SKILLS, SKILL_CAPS, VISION_ROWS, VISION_SKILL_NAMES
+from ..items import CLASSIFICATIONS, FILLER_CATEGORIES, FILLER_ITEMS, FRAGMENT_NAME, HEALING_VISIONS, additions, item_name_groups
 from ..locations import (GOAL_EVENT, LOCATION_KEY_TO_ID, PINNED_VISION_SKILLS, SEPHIROTH, VICTORY, chosen_bosses,
                          chosen_skills, seed_visions, skills_kept)
 from ..options import ExcludedRegions, ExtraMagicite, FinalBossFragments, Goal, StartingContinent, TabletShardsRequired
@@ -1616,7 +1616,8 @@ class TestData(FFResonanceTestBase):
         self.assertEqual(len(LOCATION_KEY_TO_ID), len(CHESTS) + len(SHINIES) + len(CRYSTALS) + len(TABLET_SHINIES)
                          + len(BOSSES) + len(FRAGMENTS) + len(GIFTS) + len(RADAR) + len(RADAR_PART_CHESTS)
                          + len(SIDE_QUESTS) + len(FORGE) + len(SHIPS) + len(ARENA_BATTLES) + len(SHOPS) + len(SUMMONS)
-                         + sum("key" in s for s in PARTY_SKILLS) + len(AWAKENINGS) + len(MASTERY_RANKS))
+                         + sum("key" in s for s in PARTY_SKILLS) + len(AWAKENINGS) + len(MASTERY_RANKS)
+                         + len(SCANS))
         self.assertEqual(LOCATION_KEY_TO_ID["rank:13017:5"], 6_500_000_000 + 13017 * 10 + 5)
         self.assertEqual(LOCATION_KEY_TO_ID["rank:13017:5:1004"], 6_500_000_000 + 4 * 1_000_000 + 13017 * 10 + 5)
         self.assertEqual(LOCATION_KEY_TO_ID["summon:91"], 6_300_000_000 + 91)
@@ -2757,3 +2758,129 @@ class TestVisionAwakeningOffByDefault(FFResonanceTestBase, real_defaults=True):
         self.assertFalse(awakening_names(self.world))
         pool = {item.name for item in self.multiworld.itempool if item.player == self.player}
         self.assertFalse(pool & item_name_groups["Vision Awakenings"])
+
+
+def scan_places(*wanted: dict) -> str:
+    """The first enemy met in exactly these places."""
+    return next(s["name"] for s in SCANS if s["places"] == list(wanted) and not s.get("rare"))
+
+
+class TestLibrasanity(FFResonanceTestBase):
+    options = {"librasanity": True, "starting_continent": "grandshelt"}
+
+    def test_every_scan_is_a_location_with_an_item(self) -> None:
+        names = {loc.name for loc in self.multiworld.get_locations(self.player)}
+        self.assertLessEqual({s["name"] for s in SCANS}, names)
+        self.assertEqual(len(self.multiworld.itempool), len(self.multiworld.get_unfilled_locations(self.player)))
+
+    def test_a_scan_needs_one_place_the_enemy_is_met(self) -> None:
+        self.assertTrue(self.can_reach_location(scan_places({"area": "Grandshelt"})))
+        pharm = scan_places({"area": "Pharm"})
+        self.assertFalse(self.can_reach_location(pharm))
+        either = scan_places({"area": "Crystal Tower"}, {"area": "Pharm"})
+        self.assertTrue(self.can_reach_location(either), "the start has the airship")
+        self.collect_by_name("Pharm Unlock")
+        self.assertTrue(self.can_reach_location(pharm))
+
+    def test_a_scan_past_a_boss_needs_the_boss(self) -> None:
+        name = scan_places({"after_boss": [9046], "area": "Pharm"})
+        self.collect_by_name("Pharm Unlock")
+        self.assertFalse(self.can_reach_location(name))
+        self.collect_all_but([])
+        self.assertTrue(self.can_reach_location(name))
+
+    def test_a_rare_enemy_holds_filler(self) -> None:
+        rare = [s["name"] for s in SCANS if s.get("rare")]
+        self.assertTrue(rare)
+        for name in rare:
+            self.assertEqual(self.multiworld.get_location(name, self.player).progress_type, LocationProgressType.EXCLUDED)
+
+    def test_the_new_filler_has_mrp_and_no_magicite(self) -> None:
+        """The user, round 225: no more Magicite than the seed and extra_magicite give."""
+        pool = [item.name for item in self.multiworld.itempool]
+        self.assertTrue(set(FILLER_ITEMS["mrp"]) & set(pool))
+        vanilla = [ITEMS[loc["vanilla"]]["name"] for loc in BASE]
+        magicite = {ITEMS[ap_id]["name"] for ap_id in MAGICITE_ITEMS}
+        self.assertEqual(sum(name in magicite for name in pool),
+                         sum(name in magicite for name in vanilla) + self.world.options.extra_magicite.value)
+
+    def test_no_libra_item_when_everyone_has_it(self) -> None:
+        self.assertNotIn(LIBRA_ITEM, [item.code for item in self.multiworld.itempool])
+
+    def test_slot_data(self) -> None:
+        slot_data = self.world.fill_slot_data()
+        self.assertEqual((slot_data["librasanity"], slot_data["librasanity_libra"], slot_data["enemies_scanned"]), (1, 0, False))
+
+
+class TestLibrasanityItem(FFResonanceTestBase):
+    options = {"librasanity": True, "librasanity_libra": "item", "starting_continent": "grandshelt",
+               "start_with_enemies_scanned": True}
+
+    def test_scans_wait_for_libra(self) -> None:
+        name = scan_places({"area": "Grandshelt"})
+        self.assertEqual([item.code for item in self.multiworld.itempool].count(LIBRA_ITEM), 1)
+        self.assertFalse(self.can_reach_location(name))
+        self.collect_by_name("Libra")
+        self.assertTrue(self.can_reach_location(name))
+
+    def test_enemies_do_not_start_scanned(self) -> None:
+        """The game would count every scan as done."""
+        self.assertFalse(self.world.fill_slot_data()["enemies_scanned"])
+
+
+class TestLibrasanityVanilla(FFResonanceTestBase):
+    options = {"librasanity": True, "librasanity_libra": "vanilla", "starting_continent": "grandshelt",
+               "starting_character_1": "rain", "starting_character_2": "lasswell"}
+
+    def test_nichol_or_a_vision_has_libra(self) -> None:
+        name = scan_places({"area": "Grandshelt"})
+        for who in ("Nichol", "Leah", "Cloud"):
+            state = CollectionState(self.multiworld)
+            self.assertFalse(state.can_reach_location(name, self.player))
+            state.collect(self.world.create_item(who), True)
+            self.assertTrue(state.can_reach_location(name, self.player), who)
+
+
+class TestLibrasanityVanillaShuffled(FFResonanceTestBase):
+    options = {**TestLibrasanityVanilla.options, "shuffle_party_skills": "vanilla"}
+
+    def test_nichol_needs_his_libra_item(self) -> None:
+        name = scan_places({"area": "Grandshelt"})
+        self.collect(self.world.create_item("Nichol"))
+        self.assertFalse(self.can_reach_location(name))
+        self.collect(self.world.create_item("Nichol: Libra"))
+        self.assertTrue(self.can_reach_location(name))
+
+
+class TestLibrasanityNobodyHasLibra(FFResonanceTestBase):
+    """A deal can leave Libra to Visions the seed does not have; everyone starts with it then."""
+    options = {"librasanity": True, "librasanity_libra": "vanilla", "shuffle_visions": False,
+               "shuffle_party_members": False, "starting_character_1": "rain", "starting_character_2": "lasswell",
+               "shuffle_vision_awakening": "chaos", "starting_continent": "grandshelt"}
+
+    def test_scans_can_be_done(self) -> None:
+        held = locations.seed_visions(self.world)
+        everyone = self.world.options.librasanity_libra.value == 0
+        self.assertEqual(everyone, not boss_logic.libra_sources(self.world, held))
+        self.assertBeatable(True) if everyone else self.assertTrue(boss_logic.libra_sources(self.world, held))
+
+
+class TestLibrasanityOnFoot(FFResonanceTestBase):
+    options = {"librasanity": True, "start_with_airship": False, "starting_continent": "dirnado"}
+
+    def test_dirnado_past_liquid_thunder(self) -> None:
+        near = scan_places({"area": "Dirnado"})
+        past = scan_places({"area": "Dirnado", "past_boss": LIQUID_THUNDER})
+        self.assertTrue(self.can_reach_location(near))
+        self.assertFalse(self.can_reach_location(past))
+        self.collect_by_name("Airship")
+        self.assertTrue(self.can_reach_location(past))
+
+
+class TestLibrasanityExcludedRegion(FFResonanceTestBase):
+    options = {"librasanity": True, "excluded_regions": ["Pharm"]}
+
+    def test_only_an_enemy_met_nowhere_else_holds_filler(self) -> None:
+        kind = lambda name: self.multiworld.get_location(name, self.player).progress_type
+        self.assertEqual(kind(scan_places({"area": "Pharm"})), LocationProgressType.EXCLUDED)
+        self.assertEqual(kind(scan_places({"area": "Crystal Tower"}, {"area": "Pharm"})), LocationProgressType.DEFAULT)

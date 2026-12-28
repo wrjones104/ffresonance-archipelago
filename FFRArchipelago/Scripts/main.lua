@@ -45,7 +45,7 @@
 --   ffrap_skills [unit]|take|give <unit> <skill>  round 189: members' skill lists to the log, or one skill off or on
 --   ffrap_awake [vision]|mastery|level|skill|point|reset  round 197: Vision awakening rows and probe writes (awakening.lua)
 --   ffrap_mastery [vision]|mastery|level|skill|point|add|reset  round 205: the same for Mastery Ranks and MRP
---   ffrap_libra [watch [off]|give|take [unit]|mark|unmark <unit|all>]  round 225: enemies' scan records (libra.lua)
+--   ffrap_libra [give|take [unit]|mark|unmark <unit|all>]  the enemies left to scan, or test writes (libra.lua)
 --   ffrap_blank [on|off]         chests that are Archipelago locations give nothing instead
 --   ffrap_sync                   report every known location the save says is looted
 --   ffrap_bind                   link the loaded save to the client's session (also /bind in the client)
@@ -228,7 +228,7 @@ state.deathlink = require("deathlink")   -- DeathLink
 state.music = require("music")           -- the music shuffle (idea 9)
 state.awakening = require("awakening")   -- Vision awakening (idea 28, step 3)
 state.masteryList = require("mastery_list")   -- the Mastery Bonuses list (idea 28, round 207)
-state.libra = require("libra")           -- Librasanity (idea 30); round 225 is its probe
+state.libra = require("libra")           -- Librasanity (idea 30)
 state.cardsOn = true   -- ffrap_cards off leaves the cards as the game draws them
 
 -- Round 77: a crash about a second after a map change, in a game-thread Lua loop (FName::ToString
@@ -560,6 +560,21 @@ local GRANTS = {
         if (seedCfg.ranks or 0) < 1 then return "ok", "Mastery Ranks are not shuffled" end
         return "ok", state.gateRanks(state.applied + 1) .. " slots written"
     end,
+    -- Round 226 (idea 30): the seed's one Libra, for every member.
+    libra = function()
+        return "ok", "taught to " .. #state.libra.Teach() .. " members"
+    end,
+    -- Round 226 (idea 80): MRP for each member's worn Vision. With no Vision worn it comes as gil, as
+    -- nothing in the save could remember MRP that waits.
+    mrp = function(it)
+        local given = state.awakening.AddMastery(it.id)
+        state.checksDue = true
+        if #given > 0 then return "ok", table.concat(given, "; ") end
+        local gil = it.id * state.GIL_PER_MRP
+        local code, detail = game.GrantGil(gil)
+        if code == "ok" then notify("Nobody wears a Vision, so " .. it.id .. " MRP came as " .. gil .. " gil") end
+        return code, detail
+    end,
 }
 
 local function grant(it)
@@ -589,6 +604,7 @@ local function newSession(key)
     seedCfg.startGil, seedCfg.skills, seedCfg.skillcutoff, seedCfg.skillitems = nil, nil, nil, nil
     seedCfg.skillDeal, seedCfg.awaken, seedCfg.awakenDeal = nil, nil, nil
     seedCfg.ranks, seedCfg.rankeach, seedCfg.rankcutoff, seedCfg.rankDeal = nil, nil, nil, nil
+    seedCfg.librasanity, seedCfg.libra, seedCfg.scanned = nil, nil, nil
     game.blankRadarParts, game.blankAdamantite = false, false
     state.deathlink.reset()
     state.music.reset()
@@ -649,7 +665,8 @@ local function readInbox(initial)
             seedCfg.forge = f[3] == "1"
         elseif f[1] == "cfg" and (f[2] == "arena" or f[2] == "arms" or f[2] == "espers" or f[2] == "esperitems" or f[2] == "ships" or f[2] == "shops"
                                   or f[2] == "skills" or f[2] == "skillcutoff" or f[2] == "skillitems" or f[2] == "awaken"
-                                  or f[2] == "ranks" or f[2] == "rankeach" or f[2] == "rankcutoff") then
+                                  or f[2] == "ranks" or f[2] == "rankeach" or f[2] == "rankcutoff"
+                                  or f[2] == "librasanity" or f[2] == "libra" or f[2] == "scanned") then
             seedCfg[f[2]] = tonumber(f[3]) or 0
         elseif f[1] == "cfg" and f[2] == "restock" then
             seedCfg.restock = f[3] ~= "0"
@@ -2051,6 +2068,10 @@ function save.newStartTick()
     save.releaseMove(dist and "at the arrival" or "not on the arrival's map")
     save.newStart = nil
     state.welcomeAt = state.ticks + state.WELCOME_DELAY_TICKS
+    -- IDEAS.md idea 72: no random battles come on a Dirnado start until a map loads.
+    if a == game.FOOT_STARTS.dirnado then
+        notify("Walk into Dilmagia and out again: no random battles come until you do")
+    end
 end
 
 -- Round 130 (IDEAS.md idea 22): a welcome window once the new start has the player at the
@@ -2901,8 +2922,6 @@ local function tick()
             -- Round 197: the awakening probe's values again after a table reload (none unless typed).
             state.mark("awakening")
             pcall(state.awakening.Tick)
-            state.mark("libra")
-            pcall(state.libra.Tick)
             state.mark("settings")
             if state.ticks % STATUS_EVERY == state.STATUS_AT.settings then pcall(settingsTick) end
             -- Round 117: one tick in two carried every slow step (25 to 40 ms on the user's desktop,
@@ -4070,7 +4089,35 @@ state.heldSkills = function(limit)
             if s.order and s.order <= n then held[unit][(deal[unit] or {})[s.skill] or s.skill] = true end
         end
     end
+    if state.libraForAll(limit) then
+        for _, unit in ipairs(state.libra.MEMBERS) do
+            held[unit] = held[unit] or {}
+            held[unit][state.libra.LIBRA] = true
+        end
+    end
     return held
+end
+-- Round 226 (idea 30): whether every member knows Libra: from the start, or once the seed's Libra item
+-- is in items 0 .. limit - 1 (cfg libra 1). With cfg libra 2 only those who have it in the game do.
+state.libraForAll = function(limit)
+    if (seedCfg.librasanity or 0) < 1 then return false end
+    if seedCfg.libra ~= 1 then return seedCfg.libra ~= 2 end
+    for i = 0, limit - 1 do
+        if state.items[i] and state.items[i].kind == "libra" then return true end
+    end
+    return false
+end
+-- Teaches Libra to whoever should have it, and once for each loaded save looks for its scans and, with
+-- cfg scanned, writes every enemy as scanned.
+state.libraTick = function()
+    if state.libraForAll(state.applied) then
+        local taught = state.libra.Teach()
+        if #taught > 0 then log("libra: taught to " .. table.concat(taught, ", ")) end
+    end
+    if state.scansSave == save.obj then return end
+    state.scansSave = save.obj
+    if (seedCfg.librasanity or 0) >= 1 then state.checksDue = true end
+    if (seedCfg.scanned or 0) >= 1 then log("libra: every enemy scanned: " .. state.libra.Mark(nil, true) .. " changed") end
 end
 -- Round 198 (idea 28): the Vision awakenings received in items 0 .. limit - 1, as held[vision][level].
 -- An "awaken" item's id is vision * 10 + level; level 0 is a Progressive one, the Vision's next level.
@@ -4162,7 +4209,8 @@ state.rankInfo = function()
         deal = state.rankDeal(), scout = state.scoutSpan,
     }
 end
--- The checks a member's level, a Vision's awakenings and its MRP have reached. Each is looked for every
+-- The checks a member's level, a Vision's awakenings and its MRP have reached, and the enemies scanned
+-- (only as the field comes back: libra.lua). Each of the others is looked for every
 -- STATUS_EVERY ticks. Round 208 (the user: these were slow to go out, up to 5 s): checksDue asks the
 -- fast tick for all of them once, as a battle's result is shown, as the field comes back, and each
 -- half second in the moogle's screen.
@@ -4175,7 +4223,9 @@ state.REACHED = {
     ranks = function()
         return (seedCfg.ranks or 0) >= 1 and state.awakening.RanksReached(seedCfg.rankcutoff or 9, seedCfg.rankeach == 1)
     end,
+    scans = function() return (seedCfg.librasanity or 0) >= 1 and sessionSave() and state.libra.Reached() end,
 }
+state.GIL_PER_MRP = 20      -- as FILLER_VALUE in the apworld's data.py
 state.sendReached = function(kind)
     local ok, keys = pcall(state.REACHED[kind])
     for _, key in ipairs(ok and keys or {}) do
@@ -4273,7 +4323,7 @@ command("ffrap_mastery", function(p)
     notify(state.awakening.Command(p, true))
 end)
 
--- Round 225 probe (idea 30, Librasanity): see M.Command in libra.lua.
+-- Librasanity (idea 30): see M.Command in libra.lua.
 command("ffrap_libra", function(p)
     local line = state.libra.Command(p)
     log(line)
@@ -4875,6 +4925,10 @@ seedExtrasTick = function()
             local okLearn, learned = pcall(state.learnSkills, state.applied)
             if not okLearn then log("skills: " .. tostring(learned)) end
             state.sendReached("skills")
+        end
+        if seedSave and game.OnField() then
+            local okLibra, why = pcall(state.libraTick)
+            if not okLibra then log("libra: " .. tostring(why)) end
         end
         -- Round 215 (the user): a learned passive shows in the Skills list (game.SKILL_PANEL).
         game.SKILL_PANEL.on = seedSave and true or false

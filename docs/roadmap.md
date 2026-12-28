@@ -18,13 +18,13 @@ Planned 2026-12-28 with the user. Librasanity is the main feature, as players as
 
 | Build | What goes in |
 |---|---|
-| Round 225 (probe) | When the save marks an enemy as scanned, whether any member can use Libra, whether MRP can be given, and a map reload call for Dirnado (72) |
-| 1.2.0 (tester) | Librasanity (30) with its new filler, MRP items (80), the option to start with every enemy scanned, and the Dirnado fix (72) |
+| Round 225 (probe, passed) | When the save marks an enemy as scanned, whether any member can use Libra, whether MRP can be given, and a map reload call for Dirnado (72) |
+| 1.2.0 (tester) | Built in round 226, to test: Librasanity (30) with its new filler, MRP items (80), the option to start with every enemy scanned, and a notice on a Dirnado start (72) |
 | 1.2.1 (tester) | Traps (20), and the trim of `ffrap_dlprobe`, so one DeathLink test covers both |
 | 1.2.2 (tester) | Leftover tutorial scenes (78), the missing gifts (43), and enemysanity (30) if Librasanity went well |
 | 1.2.3 (tester), then stable | The PopTracker pack for the new locations (47), once the list has settled |
 
-- The Dirnado fix moved up: a start there has no random battles until a reload, so it has no scans either.
+- Dirnado (72) is not fixed: round 225 found no map reload that Lua can call. A notice tells the player to walk into Dilmagia and out. Starting inside Dilmagia is the way left to try.
 - The jump rope (62), merchant ship 5 (70) and Alluvion's second fight (73) go in 1.2.2 if there is room, or in 1.3.
 - Not in 1.2: boss re-fights (79), quest stat bonuses (45), gear lines (71), enemy randomization (7, 8) and the in-game client (12).
 

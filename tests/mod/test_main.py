@@ -3184,6 +3184,64 @@ G.POPUP_COLORS.instant, G.popupHookTries = True, 0
 for _ in range(20):
     L.execute("fastFn()")
 assert G.popupHookTries == 2, G.popupHookTries
+# Round 226 (idea 30): Librasanity. Everyone learns Libra from the start (cfg libra 0), once its item is
+# in (1), or never (2), and the scans the save has go out. MRP goes to the worn Visions, or comes as gil.
+FAKE_LIBRA = FAKE_AWAKENING + """
+A.given = {}
+function A.AddMastery(n) A.given[#A.given + 1] = n return A.nobody and {} or { "1001: 13017 0 -> " .. n } end
+package.loaded.libra = { LIBRA = 210220, MEMBERS = { 1001, 1005 }, taught = 0, marked = 0 }
+local B = package.loaded.libra
+function B.setup() end
+function B.Teach() B.taught = B.taught + 1 return {} end
+function B.Reached() return { "scan:2" } end
+function B.Mark(only, scanned) assert(only == nil and scanned) B.marked = B.marked + 1 return 596 end"""
+
+
+def libra_boot(name, lines):
+    inbox(f"seed\t{name}:0:1\ncfg\topenworld\t1\n" + lines, "w")
+    L, G = boot5("SD_" + name, "0", {}, FAKE_LIBRA)
+    L.globals().G = G
+    L.execute(SCALE_STUB)
+    L.execute("G.gil = {} function G.GrantGil(n) G.gil[#G.gil + 1] = n return 'ok', '' end")
+    G.chests = L.table()
+    G.story, G.map = 8000, 2030
+    return L, G
+
+
+L, G = libra_boot("S226", "cfg\tlibrasanity\t1\ncfg\tlibra\t0\nitem\t0\tmrp\t150\t1\t150 MRP\n")
+tick(24)
+L.execute("fastFn()")
+assert L.eval("package.loaded.libra.taught") > 0 and L.eval("package.loaded.libra.marked") == 0
+assert "check\tscan:2\n" in read("ap_out.txt")
+assert list(L.eval("package.loaded.awakening.given").values()) == [150] and len(G.gil) == 0
+L.execute("package.loaded.awakening.nobody = true")
+inbox("item\t1\tmrp\t50\t1\t50 MRP\n")
+tick(4)
+assert list(G.gil.values()) == [1000], "nobody wears a Vision: 20 gil a point"
+# the item: nobody is taught before it, everyone after
+L, G = libra_boot("S226item", "cfg\tlibrasanity\t1\ncfg\tlibra\t1\n")
+tick(24)
+assert L.eval("package.loaded.libra.taught") == 0
+inbox("item\t0\tlibra\t210220\t1\tLibra\n")
+tick(14)
+assert L.eval("package.loaded.libra.taught") > 1, "as it comes, and again for a save loaded later"
+# with the party skills shuffled, the sync that takes skills off leaves Libra on
+L, G = libra_boot("S226skills", f"cfg\tlibrasanity\t1\ncfg\tlibra\t0\ncfg\tskills\t1\ncfg\tskillcutoff\t{SKILL_CUTOFF}\n")
+L.execute(SKILL_STUB)
+tick(12)
+held = G.synced[len(G.synced)].held
+assert held[1001][210220] and held[1005][210220]
+# vanilla: only those who have it in the game, and no scans without librasanity
+L, G = libra_boot("S226vanilla", "cfg\tlibrasanity\t1\ncfg\tlibra\t2\n")
+tick(24)
+assert L.eval("package.loaded.libra.taught") == 0
+L, G = libra_boot("S226off", "cfg\tscanned\t1\n")
+tick(44)
+L.execute("fastFn()")
+assert L.eval("package.loaded.libra.taught") == 0 and "scan:" not in read("ap_out.txt")
+assert L.eval("package.loaded.libra.marked") == 1, "every enemy scanned, once for the save"
+print("librasanity: ok")
+
 inbox("seed\tS198off:0:1\ncfg\topenworld\t1\n", "w")
 L, G = boot5("SD_198_off", "0", {}, FAKE_AWAKENING)
 L.globals().G = G
@@ -4384,7 +4442,7 @@ assert any(f"version {VERSION} (build {build})" in x for x in list(L.eval("logge
 crlf = tempfile.mkdtemp(prefix="ffrap_crlf_")
 os.makedirs(os.path.join(crlf, "Scripts"))
 for name in ("main.lua", "game.lua", "bridge.lua", "field_items.lua", "quests.lua", "gifts.lua", "cards.lua", "shops.lua",
-             "deathlink.lua", "skills.lua", "music.lua", "awakening.lua", "mastery_list.lua", "libra.lua"):
+             "deathlink.lua", "skills.lua", "music.lua", "awakening.lua", "mastery_list.lua", "libra.lua", "scans.lua"):
     text = open(os.path.join(WORK, "Scripts", name), "rb").read().replace(b"\r\n", b"\n")
     open(os.path.join(crlf, "Scripts", name), "wb").write(text.replace(b"\n", b"\r\n"))
 B = runtime()

@@ -174,7 +174,7 @@ These run in the UE4SS console (`ConsoleEnablerMod`). They're for development an
 | `ffrap_chats [done]` | List Active Time Chats on the loaded save, or mark all played |
 | `ffrap_visions` | Log the first vision's synchro keys |
 | `ffrap_mastery [vision]\|point <vision> <unit> <n>\|skill <vision> <rank> <slot> <skill> [kind]\|mastery <vision> <rank> <n>\|add <n>\|reset` | Probe (round 205): list a Vision's Mastery Rank rows and members' MRP, write a member's MRP into the save, or change a rank's skill or threshold. `add` (round 225) gives each member MRP with the Vision they wear |
-| `ffrap_libra [watch [off]\|give\|take [unit]\|mark\|unmark <unit\|all>]` | Probe (round 225): count the save's scanned and beaten enemies, log each scan record that changes, put Libra on members' skill lists, or write the scanned mark |
+| `ffrap_libra [give\|take [unit]\|mark\|unmark <unit\|all>]` | Librasanity (idea 30): list the enemies left to scan by area, and who has Libra, in the log. The rest are test writes: Libra on or off members' skill lists, or enemies written as scanned |
 | `ffrap_lock [on\|off\|open <continent\|all>\|close <continent\|all>]` | Toggle or test continent landing/crossing locks |
 | `ffrap_title [list\|add\|refuse <type\|off>]` | List title menu entries, add the Archipelago entry, or set what the entry becomes with no client (Load Game; `off` lets it start a game) |
 | `ffrap_perf` | Log how long each loop, step and object search took since the last summary (also logged every 2 minutes) |

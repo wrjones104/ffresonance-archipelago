@@ -1,8 +1,8 @@
-"""The Librasanity probe (round 225, IDEAS.md idea 30): libra.lua against a fake save and battle.
+"""Librasanity (IDEAS.md idea 30): libra.lua against a fake save.
 
-The fakes follow the save: unitList holds one record per unit, with SaveId, IsAnalyzed and defeatNum.
-The watch logs a battle's start with its enemies' records, each record that changes and whether that
-was in a battle, and the battle's end. mark writes IsAnalyzed, and give puts Libra on skill lists."""
+The fakes follow the save (round 225): unitList holds one record per unit, with SaveId, IsAnalyzed and
+analyzedElments, a TMap from element to whether the player knows it. A scan of a location's enemy is a
+check, every member can be taught Libra, and an enemy written as scanned has its elements known too."""
 import sys
 from pathlib import Path
 
@@ -12,24 +12,28 @@ import paths  # noqa: E402
 from lupa import lua54  # noqa: E402
 
 SCRIPTS = str(paths.SCRIPTS).replace("\\", "/")
-STEEL_BAT, GOBLIN, WOLF = 2, 5, 6
-RAIN, NICHOL = 1001, 1005
+STEEL_BAT, GOBLIN, WOLF, LIQUID_THUNDER = 2, 5, 6, 440
+RAIN, NICHOL, NOCTIS = 1001, 1005, 13128
 LIBRA = 210220
-CHANGES_A_LOAD_MAKES = 40
+ELEMENTS = 8
 
 FAKES = r"""
+local function box(v) return { get = function() return v end } end
+local function Map()
+    local at = {}
+    return { at = at, Add = function(_, k, v) at[k] = v end,
+             ForEach = function(_, fn) for k, v in pairs(at) do fn(box(k), box(v)) end end }
+end
 SAVE = { unitList = {} }
-for _, id in ipairs({ STEEL_BAT, GOBLIN, WOLF }) do
-    SAVE.unitList[#SAVE.unitList + 1] = { SaveId = id, IsAnalyzed = false, defeatNum = 0 }
+for _, id in ipairs({ STEEL_BAT, GOBLIN, WOLF, LIQUID_THUNDER, RAIN, NOCTIS }) do
+    SAVE.unitList[#SAVE.unitList + 1] = { SaveId = id, IsAnalyzed = false, analyzedElments = Map() }
 end
 function record(id) for _, r in ipairs(SAVE.unitList) do if r.SaveId == id then return r end end end
-function enemy(id, name) return { name = name, param = { GetUnitId = function() return id end } } end
-BATTLE = nil
+function known(id) local n = 0 for _, v in pairs(record(id).analyzedElments.at) do if v then n = n + 1 end end return n end
 SKILLS = { [RAIN] = {}, [NICHOL] = { [LIBRA] = true } }
 G = {
     Int = function(v) return type(v) == "number" and v or nil end,
     SaveData = function() return SAVE end,
-    BattleSides = function() if BATTLE then return { "party" }, BATTLE end end,
     SetUnitSkill = function(unit, skill, give)
         local list = SKILLS[unit]
         if not list or (list[skill] or false) == give then return false end
@@ -49,7 +53,8 @@ M.setup({ G = G, log = function(t) logged[#logged + 1] = t end })
 def runtime():
     L = lua54.LuaRuntime(unpack_returned_tuples=True)
     L.execute(f'package.path = "{SCRIPTS}/?.lua;" .. package.path')
-    L.execute(f"STEEL_BAT, GOBLIN, WOLF = {STEEL_BAT}, {GOBLIN}, {WOLF} RAIN, NICHOL, LIBRA = {RAIN}, {NICHOL}, {LIBRA}")
+    for name in ("STEEL_BAT", "GOBLIN", "WOLF", "LIQUID_THUNDER", "RAIN", "NICHOL", "NOCTIS", "LIBRA"):
+        L.globals()[name] = globals()[name]
     L.execute(FAKES)
     return L
 
@@ -58,63 +63,52 @@ def command(L, line):
     return L.eval("M.Command({" + ", ".join(f'"{w}"' for w in line.split()) + "})")
 
 
-def new_lines(L):
-    lines = list(L.eval("logged").values())
-    L.execute("logged = {}")
-    return lines
+def reached(L):
+    return list(L.eval("M.Reached()").values())
 
 
-# ---- the watch: a scan at the cast, the win, and a quiet tick
+# ---- the checks: an enemy of a random battle, not a boss, and gone again with an older save
 L = runtime()
-L.execute("M.Tick()")
-assert new_lines(L) == [], "off until asked for"
-assert command(L, "watch") == "libra: watch on"
-L.execute("M.Tick()")
-assert new_lines(L) == [], "the first look is what the others are compared with"
-L.execute('BATTLE = { enemy(GOBLIN, "Goblin"), enemy(GOBLIN, "Goblin"), enemy(WOLF, "Wolf") } M.Tick()')
-assert new_lines(L) == ["libra: battle: Goblin (5) scanned false, beaten 0; Wolf (6) scanned false, beaten 0"]
-L.execute("record(GOBLIN).IsAnalyzed = true M.Tick()")
-assert new_lines(L) == ["libra: Goblin (5) scanned true, beaten 0: was false, 0 (in a battle)"]
-L.execute("M.Tick()")
-assert new_lines(L) == []
-L.execute("BATTLE = nil record(GOBLIN).defeatNum = 2 M.Tick()")
-assert new_lines(L) == ["libra: battle over", "libra: Goblin (5) scanned true, beaten 2: was true, 0 (off a battle)"]
-assert command(L, "watch off") == "libra: watch off"
-L.execute("record(WOLF).IsAnalyzed = true M.Tick()")
-assert new_lines(L) == []
-print("watch ok")
+assert reached(L) == []
+L.execute("record(GOBLIN).IsAnalyzed = true record(LIQUID_THUNDER).IsAnalyzed = true")
+assert reached(L) == [f"scan:{GOBLIN}"], "a boss's scan is no location"
+L.execute("record(GOBLIN).IsAnalyzed = false")
+assert reached(L) == []
+print("checks ok")
 
-# ---- a loaded save changes many records at once: the log gets the first few and a count
+# ---- the scans left, by place
 L = runtime()
-L.execute(f"for i = 1, {CHANGES_A_LOAD_MAKES} do SAVE.unitList[#SAVE.unitList + 1] = "
-          "{ SaveId = 100 + i, IsAnalyzed = false, defeatNum = 0 } end")
-command(L, "watch")
-L.execute("M.Tick() for _, r in ipairs(SAVE.unitList) do if r.SaveId > 100 then r.defeatNum = 1 end end M.Tick()")
-lines = new_lines(L)
-shown = L.eval("M.LINES")
-assert len(lines) == shown + 1 and lines[-1] == f"libra: {CHANGES_A_LOAD_MAKES - shown} more changed"
-print("many ok")
+total = L.eval("(function() local n = 0 for _ in pairs(M.SCANS) do n = n + 1 end return n end)()")
+assert command(L, "").startswith(f"libra: {total} enemies left")
+assert any("Earth Shrine: " in line and "Steel Bat" in line for line in L.eval("logged").values())
+L.execute("record(STEEL_BAT).IsAnalyzed = true logged = {}")
+assert command(L, "").startswith(f"libra: {total - 1} enemies left")
+assert not any("Steel Bat" in line for line in L.eval("logged").values())
+print("left ok")
 
-# ---- mark and unmark, and the counts
+# ---- mark: the elements too, or the weaknesses read "?" (round 225); party members and Visions are left alone
 L = runtime()
-assert command(L, f"mark {GOBLIN}") == "libra: mark: 1 records changed"
-assert L.eval("record(GOBLIN).IsAnalyzed") is True and L.eval("record(WOLF).IsAnalyzed") is False
-assert command(L, "mark all") == "libra: mark: 2 records changed", "the one marked already is left alone"
-assert command(L, "") == "libra: 3 records, 3 scanned, 0 beaten"
-assert command(L, "unmark all") == "libra: unmark: 3 records changed"
-assert command(L, "mark").startswith("Usage: ffrap_libra"), "never every record by accident"
+assert command(L, f"mark {GOBLIN}") == "libra: mark: 1 enemies changed"
+assert L.eval("record(GOBLIN).IsAnalyzed") is True and L.eval("known(GOBLIN)") == ELEMENTS
+assert L.eval("record(WOLF).IsAnalyzed") is False and L.eval("known(WOLF)") == 0
+L.execute("record(WOLF).IsAnalyzed = true")
+assert command(L, "mark all") == "libra: mark: 3 enemies changed", "the wolf's elements were not known yet"
+assert L.eval("known(WOLF)") == ELEMENTS and L.eval("known(LIQUID_THUNDER)") == ELEMENTS
+assert L.eval("record(RAIN).IsAnalyzed") is False and L.eval("record(NOCTIS).IsAnalyzed") is False
+assert command(L, "mark all") == "libra: mark: 0 enemies changed"
+assert command(L, "unmark all") == "libra: unmark: 4 enemies changed" and L.eval("known(GOBLIN)") == 0
+assert command(L, "mark").startswith("Usage: ffrap_libra"), "never every enemy by accident"
 print("mark ok")
 
-# ---- Libra on the skill lists
+# ---- Libra for everyone in the save
 L = runtime()
-assert command(L, "give") == f"libra: give: {RAIN}", "Nichol has it, and the others are not in the save"
-command(L, "")
-assert f"libra: {RAIN} has Libra: true" in new_lines(L)
+assert list(L.eval("M.Teach()").values()) == [str(RAIN)], "Nichol has it, and the others are not in this save"
+assert list(L.eval("M.Teach()").values()) == []
 assert command(L, f"take {RAIN}") == f"libra: take: {RAIN}"
 assert command(L, f"take {RAIN}") == "libra: take: no change"
-print("give ok")
+print("teach ok")
 
 L = runtime()
 L.execute("SAVE = nil")
-assert command(L, "") == "libra: no save loaded" and command(L, "mark all") == "libra: mark: 0 records changed"
+assert command(L, "") == "libra: no save loaded" and reached(L) == [] and command(L, "mark all") == "libra: mark: 0 enemies changed"
 print("no save ok")

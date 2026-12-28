@@ -37,6 +37,7 @@ party	1004	3	220210	Stone	earth_magic
 party	1004	16	220220	Stonera	earth_magic	
 party	1004	25	230120	Reflect	reflect	
 party	1004	32	220230	Stonega	earth_magic	
+party	1005	2	210220	Libra	libra	
 party	1005	3	220130	Water	water_magic	
 party	1005	7	210200	Dispel	dispel	
 party	1005	16	220140	Watera	water_magic	
@@ -100,6 +101,7 @@ vision	13033	2	414410	Aquatic Synergy	water_physical
 vision	13033	2	420120	Waterga Blade	water_physical	
 vision	13033	2	420180	Stonega Blade	earth_physical	
 vision	13045	0	210010	Cure	heal	
+vision	13045	0	210220	Libra	libra	
 vision	13045	0	210250	Banish	light_magic	
 vision	13045	0	1111	Nullify Charm	immune_charm	
 vision	13045	1	210020	Cura	heal	
@@ -113,6 +115,7 @@ vision	13045	3	230120	Reflect	reflect
 vision	13051	0	210010	Cure	heal	
 vision	13051	0	210120	Esuna	cleanse	
 vision	13051	0	210200	Dispel	dispel	
+vision	13051	0	210220	Libra	libra	
 vision	13051	1	414500	Purify	aoe_heal	
 vision	13051	1	210020	Cura	heal	
 vision	13051	1	210140	Raise	revive	
@@ -141,6 +144,7 @@ vision	13062	2	421210	Waterga Surge	water_physical
 vision	13062	2	1106	Nullify Sleep	immune_sleep	
 vision	13080	0	421370	Blizzard Surge	ice_physical	
 vision	13080	0	421400	Stone Surge	earth_physical	
+vision	13080	0	210220	Libra	libra	
 vision	13080	0	1461	Supercharged Driver	earth_physical	
 vision	13080	1	414800	Crust Driver	earth_physical	
 vision	13080	1	421380	Blizzara Surge	ice_physical	
@@ -224,6 +228,7 @@ vision	13108	2	220150	Waterga	water_magic
 vision	13108	2	220380	Meltdown	fire_magic	
 vision	13110	0	421130	Thunder Surge	lightning_physical	
 vision	13110	0	421190	Water Surge	water_physical	
+vision	13110	0	210220	Libra	libra	
 vision	13110	1	446000	Braver	lightning_physical	
 vision	13110	1	421140	Thundara Surge	lightning_physical	
 vision	13110	1	421200	Watera Surge	water_physical	
@@ -269,6 +274,7 @@ vision	13123	2	220110	Thundaga	lightning_magic
 vision	13123	2	220150	Waterga	water_magic	
 vision	13124	0	421010	Fire Slam	fire_physical	
 vision	13124	0	421340	Stone Slam	earth_physical	
+vision	13124	0	210220	Libra	libra	
 vision	13124	1	447400	Red Spiral	fire_physical	
 vision	13124	1	421020	Fira Slam	fire_physical	
 vision	13124	1	421350	Stonera Slam	earth_physical	
