@@ -128,10 +128,9 @@ The chapter-by-chapter progression (party, vehicles, gates, Visions, Espers) is 
 **Decided with the user (2026-12-28), for 1.2.1:**
 - Confusion and Sleep are in. A player who turns traps on gets what they signed up for.
 - Boss battles are not left out, for the same reason.
-- `trap_chance`: the share of the filler that becomes traps, 0 by default.
+- `trap_chance`: the share of the filler that becomes traps, 0 by default. It is the seed's on and off: 0 rolls a seed with no traps.
 - One yaml line per trap with its own number, as in many games, so a player can turn a single trap off.
-- A switch in the client, as `/deathlink` is for DeathLink, so traps only act on a player who wants them.
-- To settle when building: what happens to a trap that arrives while the switch is off. Dropping it is the simple rule.
+- No switch in the client or the game. The traps are items in the seed, so the choice is made once, in the yaml.
 - One trap a battle, with the rest waiting their turn (proposed, no objection).
 - First a probe: a test command that fires each trap, to see that each status holds at a battle's start and that a trap and a DeathLink in one battle do not clash.
 
