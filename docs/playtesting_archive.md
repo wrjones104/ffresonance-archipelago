@@ -2828,7 +2828,7 @@ Passed, every open check.
 
 **Results (the user, 2026-12-28, with `main`):** passed. The save cards' line goes to the other computer. No log was sent.
 
-**Packaged:** v1.1.7 (mod build be001d79, apworld build f3b49dfb) from eca6c38 on `release/1.1`, made here from the `1.1.6` tag with rounds 223 and 224. It takes the place of the laptop's package (e7fbfa8e, from a256e90), which was never pushed. The mod is `main`'s but for the version. The tracker pack is v1.1.6's file, as its data did not change.
+**Released on 2026-12-28:** v1.1.7 (mod build be001d79, apworld build f3b49dfb) from eca6c38 on `release/1.1`, made here from the `1.1.6` tag with rounds 223 and 224. It takes the place of the laptop's package (e7fbfa8e, from a256e90), which was never pushed. The mod is `main`'s but for the version. The tracker pack is v1.1.6's file, as its data did not change.
 
 ## Round 223 (the user, 2026-12-27: boss HP, Sanctity, quiet DeathLinks; built: mod 1.1.7 build e7fbfa8e on `release/1.1`, apworld build unchanged, f3b49dfb)
 
