@@ -1761,14 +1761,11 @@ function G.DeathLinkSkillBack()
         tostring(edit.magnification), tostring(edit.accuracy))
 end
 
--- Step 1: the first living enemy casts the mode's skill (G.DL_STRIKES) on the party; for hp,
--- Knockdown at `pct` percent. `say` gets the skill banner's lines. Returns true and the caster's
--- name, or false and why.
-function G.DeathLinkStrike(mode, pct, say)
-    local strike = G.DL_STRIKES[mode]
-    if not strike then return false, "no mode " .. tostring(mode) end
+-- Why no enemy can cast a skill on the party now, or nil, the first living enemy and the party
+-- members still up.
+local function EnemyAndParty()
     local party, enemies = G.BattleSides()
-    if not party then return false, "not in a battle" end
+    if not party then return "not in a battle" end
     local caster
     for _, e in ipairs(enemies or {}) do
         if not e.dead then
@@ -1776,25 +1773,72 @@ function G.DeathLinkStrike(mode, pct, say)
             break
         end
     end
-    if not caster then return false, "no living enemy" end
+    if not caster then return "no living enemy" end
     local targets = {}
     for _, m in ipairs(party) do
         if not m.dead then targets[#targets + 1] = m.unit end
     end
-    local noLabel = G.SkillLabelArm(strike.skill, say)
-    if noLabel and say then say("no DeathLink label: " .. noLabel) end
-    if mode == "hp" then
-        local why = WriteStrikeRow(strike.skill, pct)
-        if why then return false, "Knockdown's row: " .. why end
-        -- Round 187: Knockdown goes in as the next enemy's own action (the swap); cast with
-        -- ActivateSkill, its damage came back (rounds 182 to 184).
-        why = G.SkillSwapArm(strike.skill)
-        if why then return false, why end
-        return true, "the next enemy to act"
-    end
-    local ok, err = pcall(function() caster.ai:ActivateSkill(strike.skill, targets, true, true) end)
+    return nil, caster, targets
+end
+
+local function ArmLabel(owner, skill, prefix, say)
+    local why = G.SkillLabelArm(owner, skill, prefix, say)
+    if why then say("no banner label: " .. why) end
+end
+
+-- The first living enemy casts `skill` on the party, at the head of the order, with `prefix` before
+-- the skill's name in the banner. `say` gets the banner's lines. Returns true and the caster's name,
+-- or false and why.
+function G.CastOnParty(owner, skill, prefix, say)
+    local why, caster, targets = EnemyAndParty()
+    if why then return false, why end
+    ArmLabel(owner, skill, prefix, say)
+    local ok, err = pcall(function() caster.ai:ActivateSkill(skill, targets, true, true) end)
     if not ok then return false, "ActivateSkill raised: " .. tostring(err) end
     return true, caster.name
+end
+
+-- Step 1: the first living enemy casts the mode's skill (G.DL_STRIKES) on the party; for hp,
+-- Knockdown at `pct` percent. `say` gets the skill banner's lines. Returns true and the caster's
+-- name, or false and why.
+function G.DeathLinkStrike(mode, pct, say)
+    local strike = G.DL_STRIKES[mode]
+    if not strike then return false, "no mode " .. tostring(mode) end
+    if mode ~= "hp" then return G.CastOnParty("deathlink", strike.skill, "DeathLink: ", say) end
+    local why = EnemyAndParty()
+    if why then return false, why end
+    ArmLabel("deathlink", strike.skill, "DeathLink: ", say)
+    why = WriteStrikeRow(strike.skill, pct)
+    if why then return false, "Knockdown's row: " .. why end
+    -- Round 187: Knockdown goes in as the next enemy's own action (the swap); cast with
+    -- ActivateSkill, its damage came back (rounds 182 to 184).
+    why = G.SkillSwapArm(strike.skill, say)
+    if why then return false, why end
+    return true, "the next enemy to act"
+end
+
+-- eUnitStatusCondition's numbers for the ailments and the stat downs a trap can bring.
+G.STATUS_NAMES = { [1] = "Poison", [2] = "Blind", [3] = "Sleep", [4] = "Silence", [6] = "Confusion", [10] = "Berserk",
+    [12] = "Slow", [15] = "attack down", [16] = "defense down", [17] = "magic down", [18] = "spirit down" }
+
+-- Round 228: a line for each party member, "Rain: Slow, Poison", from the battle's own parameters.
+function G.PartyStatuses()
+    local lines = {}
+    for i, m in ipairs(G.BattleParty() or {}) do
+        local on = {}
+        for id = 1, 18 do
+            if G.STATUS_NAMES[id] then
+                local ok, has = pcall(function() return m.param:HasStatusCondition(id) end)
+                if not ok then
+                    on = { "unreadable (" .. tostring(has) .. ")" }
+                    break
+                end
+                if has == true then on[#on + 1] = G.STATUS_NAMES[id] end
+            end
+        end
+        lines[i] = m.name .. ": " .. (#on > 0 and table.concat(on, ", ") or "none")
+    end
+    return lines
 end
 
 -- The first live object of a class, skipping default objects and archetypes.
@@ -2017,7 +2061,7 @@ function G.DeathLinkLeaseTick()
     lines[#lines + 1] = G.RetryLock(false)
     lines[#lines + 1] = G.DeathLinkSkillBack()
     lines[#lines + 1] = G.SkillSwapDisarm()
-    G.SkillLabelDisarm()
+    G.SkillLabelDisarm("deathlink")
     if #lines == 0 then return nil end
     return table.concat(lines, "; ")
 end
@@ -11231,388 +11275,23 @@ function G.SkipHoldReport()
 end
 
 -- -------------------------------------------------------------------------------------------
--- DeathLink probe (idea 41, rounds 172 to 174): ffrap_dlprobe in main.lua. Nothing runs unless typed.
+-- A battle skill the mod has an enemy cast: its banner, and the swap into an enemy's own turn
 -- -------------------------------------------------------------------------------------------
--- Round 172 found the field HP setter (SetPlayableUnitHitPoint); in a battle it hangs the battle.
--- Round 173 looks for a battle call that kills through the game's own path (a continuous effect
--- such as Doom or instant death, damage, a skill, the dead state update, the game over): bfind
--- names each call's classes and signatures, and call runs one on a party unit or a live object.
--- Round 174: ActivateSkill is on each battle unit's AI (CPP_BtlUnitAI), so call also takes the
--- enemies, each unit's AI and lists (a Targets array).
 do
-G.DL_PROBE = {
-    calls = { "SetPlayableUnitHitPoint", "AddPlayableUnitHitPoint", "SetSaveDataUnitHitPoint",
-        "GetSaveDataUnitHitPoint" },
-    battleCalls = { "AddContEffect", "AddContEffectRandom", "CreateContEffect", "AddEffect",
-        "AddStatusConditionRegist", "AddRandStatusCondition", "CureStatusCondition", "DealDamage",
-        "DealRegistDamage", "AppendDamage", "ActivateSkill", "SetCounterSkillId", "OnExecuteUpdateDeadState",
-        "UnitDead", "IsUnitDead", "OnDefeat", "PlayDeathAnim", "HandleBeginGameOver", "GameOver",
-        "IsGameOver", "BattleEnd", "EndBattle", "ForceEnd", "Lose" },
-    found = {},     -- a call list -> { call name -> { { name = class, path = class path }, ... } }, one walk each
-}
-local P = G.DL_PROBE
-
--- Every game class (/Script/mucha, or a Blueprint under /Game) that has a function named in `names`.
-local function OwnersOf(names)
-    if P.found[names] then return P.found[names] end
-    local want, owners = {}, {}
-    for _, name in ipairs(names) do want[name] = true end
-    pcall(function()
-        ForEachUObject(function(obj)
-            if not Alive(obj) then return end
-            local kind, full
-            pcall(function() kind = obj:GetClass():GetFName():ToString() end)
-            if kind ~= "Class" and kind ~= "BlueprintGeneratedClass" then return end
-            pcall(function() full = obj:GetFullName() end)
-            if not (full and (full:find(" /Script/mucha.", 1, true) or full:find(" /Game/", 1, true))) then return end
-            local owner = { name = obj:GetFName():ToString(), path = full:match("^%S+ (.+)$") }
-            pcall(function()
-                obj:ForEachFunction(function(fn)
-                    local name = fn:GetFName():ToString()
-                    if want[name] then
-                        owners[name] = owners[name] or {}
-                        table.insert(owners[name], owner)
-                    end
-                end)
-            end)
-        end)
-    end)
-    P.found[names] = owners
-    return owners
-end
-
-local function ArgText(args)
-    local parts = {}
-    for i, a in ipairs(args) do parts[i] = tostring(a) end
-    return table.concat(parts, ", ")
-end
-
--- A value a call handed back, as text: a number, a flag, or an object's path.
-local function ResultText(r)
-    local n = Int(r)
-    if n then return tostring(n) end
-    if r == nil or type(r) == "boolean" or type(r) == "string" then return tostring(r) end
-    return G.PathOf(r) or tostring(r)
-end
-
--- Calls a library function on its owner's default object. say(step) runs before the call.
-local function CallLib(name, args, say)
-    local owner = (OwnersOf(P.calls)[name] or {})[1]
-    if not owner then return false, name .. ": no class has it" end
-    local lib = Lib(owner.name)
-    if not lib then return false, name .. ": no default object of " .. owner.name end
-    say("call " .. owner.name .. ":" .. name .. "(" .. ArgText(args) .. ")")
-    local ok, r = pcall(function() return lib[name](lib, table.unpack(args)) end)
-    if not ok then return false, name .. " raised: " .. tostring(r) end
-    return true, Int(r) or r
-end
-
--- Each call's classes and signatures, through out(line). With `live`, whether each class has an
--- object in the level now (a function library's default object does not count).
-local function ListOwners(names, out, live)
-    local owners = OwnersOf(names)
-    for _, name in ipairs(names) do
-        if not owners[name] then out(name .. ": no class has it") end
-        for _, owner in ipairs(owners[name] or {}) do
-            local cls = StaticFindObject(owner.path)
-            local wrote = false
-            if cls and cls:IsValid() then
-                FunctionLines(cls, owner.name, function(line)
-                    if line:find("." .. name .. "(", 1, true) then
-                        out(line)
-                        wrote = true
-                    end
-                end)
-            end
-            if not wrote then out(name .. ": in " .. owner.path .. ", no signature read") end
-            if live then
-                local obj = G.DLProbeLive(owner.name)
-                out("  " .. owner.name .. " now: " .. (obj and G.PathOf(obj) or "no live object"))
-            end
-        end
-    end
-end
-
-function G.DLProbeFind(out) ListOwners(P.calls, out, false) end
-function G.DLProbeBattleFind(out) ListOwners(P.battleCalls, out, true) end
-
--- The first live object of a class that is not its default object or template, or nil.
-function G.DLProbeLive(className) return G.LiveObject(className) end
-
--- The battle's units: party and enemies, each a list of { unit = CPP_BtlUnit, param = its
--- CPP_BtlUnitParameter, ai = its CPP_BtlUnitAI }. The party's AI is CPP_BtlUnitAIFriendlies.
-function G.DLProbeBattleUnits()
-    local party, enemies = {}, {}
-    local okAll, all = pcall(FindAllOf, "CPP_BtlUnit")
-    for _, u in ipairs(okAll and all or {}) do
-        local ai, aiClass, param
-        if Alive(u) then pcall(function() ai = u.m_pAI end) end
-        if ai and Alive(ai) then pcall(function() aiClass = ai:GetClass():GetFName():ToString() end) end
-        if aiClass then pcall(function() param = u.m_pUnitParameter end) end
-        if param and Alive(param) then
-            local side = aiClass == "CPP_BtlUnitAIFriendlies" and party or enemies
-            side[#side + 1] = { unit = u, param = param, ai = ai }
-        end
-    end
-    return party, enemies
-end
-
--- The party's unit ids, from the save's party list.
-function G.DLProbePartyIds()
-    local ids, sd = {}, G.SaveData()
-    if not sd then return ids end
-    pcall(function()
-        local list = sd.Party.partyList
-        for i = 1, #list do ids[#ids + 1] = Int(list[i]) end
-    end)
-    return ids
-end
-
--- The party's HP: the save row, the game's getter, and in a battle each party unit, through out(line).
-function G.DLProbeParty(out)
-    local sd = G.SaveData()
-    if not sd then
-        out("no save data")
-        return
-    end
-    local hasGetter = OwnersOf(P.calls).GetSaveDataUnitHitPoint ~= nil
-    for _, id in ipairs(G.DLProbePartyIds()) do
-        local entry, hp = UnitEntry(sd, id), nil
-        if entry then pcall(function() hp = Int(entry.HitPoint) end) end
-        local line = "unit " .. tostring(id) .. ": save HitPoint " .. tostring(hp)
-        if hasGetter then
-            local ok, r = CallLib("GetSaveDataUnitHitPoint", { id }, function() end)
-            line = line .. ", GetSaveDataUnitHitPoint " .. tostring(ok and r or ("failed: " .. tostring(r)))
-        end
-        out(line)
-    end
-    if G.OnField() then
-        out("on the field: no battle units read")
-        return
-    end
-    local party, enemies = G.DLProbeBattleUnits()
-    for _, side in ipairs({ { "unit", party }, { "enemy", enemies } }) do
-        for i, m in ipairs(side[2]) do
-            local hp, max, dead, name
-            pcall(function() hp = Int(m.param:GetHitPoint()) end)
-            pcall(function() max = Int(m.param:GetMaxHitPoint()) end)
-            pcall(function() dead = m.param:IsDead() end)
-            pcall(function() name = m.param.UnitName:ToString() end)
-            out(string.format("battle %s%d %s: HP %s/%s, dead %s", side[1], i, tostring(name), tostring(hp), tostring(max), tostring(dead)))
-        end
-    end
-    if #party == 0 then out("off the field, but no party battle units found") end
-end
-
--- Sets field HP for `ids` to `hp`: by the game's setter, or with `how` "save" by the save row.
--- Each step goes through say() before it runs; returns one result line per unit.
-function G.DLProbeSetHp(ids, hp, how, say)
-    local lines, sd = {}, G.SaveData()
-    for _, id in ipairs(ids) do
-        if how == "save" then
-            local entry = sd and UnitEntry(sd, id)
-            say("save row HitPoint " .. id .. " -> " .. hp)
-            lines[#lines + 1] = "unit " .. id .. ": save row " .. (entry and Put(entry, "HitPoint", hp) and "written" or "not written")
-        else
-            local ok, r = CallLib("SetPlayableUnitHitPoint", { id, hp }, say)
-            lines[#lines + 1] = "unit " .. id .. ": SetPlayableUnitHitPoint " .. (ok and ("ok, returned " .. tostring(r)) or tostring(r))
-        end
-    end
-    return lines
-end
-
--- A word of `ffrap_dlprobe call` as a value. unitN, paramN and aiN are the Nth party battle unit,
--- its parameters and its AI; enemyN, eparamN and eaiN the same for the Nth enemy. Words joined by
--- commas are a list (an array argument; "unit1," is a list of one). true and false are flags,
--- name:X is an FName, a number is a number, else the text.
-local UNIT_WORDS = { unit = { "party", "unit" }, param = { "party", "param" }, ai = { "party", "ai" },
-    enemy = { "enemies", "unit" }, eparam = { "enemies", "param" }, eai = { "enemies", "ai" } }
-local function ProbeValue(word, units)
-    if word:find(",", 1, true) then
-        local list = {}
-        for part in word:gmatch("[^,]+") do
-            local v, bad = ProbeValue(part, units)
-            if bad then return nil, bad end
-            list[#list + 1] = v
-        end
-        return list
-    end
-    local kind, n = word:match("^(%a+)(%d+)$")
-    n = tonumber(n)
-    local pick = kind and UNIT_WORDS[kind]
-    if pick and n then
-        local m = units[pick[1]][n]
-        if not m then return nil, "no " .. (pick[1] == "party" and "party" or "enemy") .. " battle unit " .. n end
-        return m[pick[2]]
-    end
-    if word == "true" or word == "false" then return word == "true" end
-    if word:sub(1, 5) == "name:" then return FName(word:sub(6)) end
-    return tonumber(word) or word
-end
-
--- Calls `fn` on `target` with `words` as its arguments. The target is a unit word (unitN, eaiN, ...)
--- or a class name: its first live object, else its default object (for a function library).
--- Returns a line.
-function G.DLProbeCall(target, fn, words, say)
-    local units = {}
-    units.party, units.enemies = G.DLProbeBattleUnits()
-    local obj, why
-    if UNIT_WORDS[target:match("^(%a+)%d+$") or ""] then
-        obj, why = ProbeValue(target, units)
-    else
-        obj = G.DLProbeLive(target)
-        if not obj then
-            obj = Lib(target)
-            why = obj == nil and ("no live object or default object of " .. target) or nil
-            if obj then say(target .. ": no live object, using its default object") end
-        end
-    end
-    if not obj then return tostring(why) end
-    local args = {}
-    for i, word in ipairs(words) do
-        local v, bad = ProbeValue(word, units)
-        if bad then return bad end
-        args[i] = v
-    end
-    say("call " .. tostring(G.PathOf(obj) or target) .. ":" .. fn .. "(" .. table.concat(words, ", ") .. ")")
-    local ok, r = pcall(function() return obj[fn](obj, table.unpack(args)) end)
-    if not ok then return fn .. " raised: " .. tostring(r) end
-    return fn .. " returned " .. ResultText(r)
-end
-
--- Round 177. After each action the battle sends every unit's dead state to
--- CPP_BtlDelEventUnit.OnExecuteUpdateDeadState (a CPP_BtlUnitStateUpdateDeadDelVal: UniqueID and a
--- tag), and the command task keeps the result in m_UnitDeadStateList. A death by an injected skill
--- left the next turn on a dead member until one more command was decided (round 176).
-P.deadWatch = { on = false, hooked = false, lines = 0, max = 300, tag = nil }
-
--- Each unique id the battle knows, as "uid N: unit U, dead D", the command select unit, and the
--- command task's actor and dead list, through out(line).
-function G.DLProbeUids(out)
-    local lib = Lib("CPP_BFL_Battle")
-    if not lib then
-        out("no CPP_BFL_Battle")
-        return
-    end
-    for uid = 0, 15 do
-        local unit, dead
-        pcall(function() unit = Int(lib:GetUnitIdByUniqueId(uid)) end)
-        pcall(function() dead = lib:IsUnitDead(uid) end)
-        if (unit and unit > 0) or dead == true then
-            out(string.format("uid %d: unit %s, dead %s", uid, tostring(unit), tostring(dead)))
-        end
-    end
-    local sel
-    pcall(function() sel = Int(lib:GetUnitUniqueIdInCommandSselect()) end)
-    out("command select uid " .. tostring(sel))
-    local task = G.DLProbeLive("CPP_BtlTaskCommand")
-    if not task then
-        out("no command task")
-        return
-    end
-    local actor, list = nil, {}
-    pcall(function() actor = G.PathOf(task.m_pActionUnit) end)
-    pcall(function()
-        task.m_UnitDeadStateList:ForEach(function(key, value)
-            list[#list + 1] = tostring(key:get()) .. "=" .. tostring(value:get())
-        end)
-    end)
-    out("command task actor " .. tostring(actor) .. ", dead list " .. table.concat(list, " "))
-end
-
--- Logs each dead state update (its uid and tag) through say, up to deadWatch.max lines.
--- The hook stays registered; `off` only stops the lines.
-function G.DLProbeWatchDead(on, say)
-    local w = P.deadWatch
-    w.on, w.lines, w.say = on, 0, say
-    if not on or w.hooked then return on and "dead watch on" or "dead watch off" end
-    local ok, err = pcall(function()
-        RegisterHook("/Script/mucha.CPP_BtlDelEventUnit:OnExecuteUpdateDeadState", function(_, value)
-            if not w.on or w.lines >= w.max then return end
-            local v, uid, tag = nil, nil, nil
-            pcall(function() v = value:get() end)
-            if v then
-                pcall(function() uid = Int(v.UniqueID) end)
-                pcall(function() tag = v.m_Tag.TagName:ToString() end)
-            end
-            if tag and tag ~= "None" then w.tag = tag end
-            w.lines = w.lines + 1
-            w.say("dead update uid " .. tostring(uid) .. ", tag " .. tostring(tag))
-        end)
-    end)
-    w.hooked = ok
-    return ok and "dead watch on" or ("could not hook: " .. tostring(err))
-end
-
--- Sends OnExecuteUpdateDeadState for each uid in `uids`, as the battle does after an action: a new
--- CPP_BtlUnitStateUpdateDeadDelVal with the uid and the tag the watch last saw. Returns result lines.
-function G.DLProbeSendDead(uids, say)
-    local lines = {}
-    local target = G.DLProbeLive("CPP_BtlDelEventUnit")
-    local cls = StaticFindObject("/Script/mucha.CPP_BtlUnitStateUpdateDeadDelVal")
-    if not target then return { "no live CPP_BtlDelEventUnit (not in a battle?)" } end
-    if not (cls and cls:IsValid()) then return { "no class CPP_BtlUnitStateUpdateDeadDelVal" } end
-    local tag = P.deadWatch.tag
-    for _, uid in ipairs(uids) do
-        P.deadSent = (P.deadSent or 0) + 1
-        local val
-        say("make CPP_BtlUnitStateUpdateDeadDelVal for uid " .. uid)
-        local okNew, err = pcall(function() val = StaticConstructObject(cls, target, FName("FFRAP_DeadVal_" .. P.deadSent)) end)
-        if not (okNew and val and Alive(val)) then
-            lines[#lines + 1] = "uid " .. uid .. ": could not make the value: " .. tostring(err)
-        else
-            pcall(function() val.UniqueID = uid end)
-            if tag then pcall(function() val.m_Tag.TagName = FName(tag) end) end
-            say("OnExecuteUpdateDeadState uid " .. uid .. ", tag " .. tostring(tag))
-            local ok, r = pcall(function() target:OnExecuteUpdateDeadState(val) end)
-            lines[#lines + 1] = "uid " .. uid .. ": " .. (ok and "sent" or ("raised: " .. tostring(r)))
-        end
-    end
-    return lines
-end
-
--- Round 178. Sending the dead state update did nothing: the battle had sent it itself, for both
--- members, after Execution (round 177). Defend picked on the dead member's menu ends the battle
--- (round 176), so the next try decides a command in code. A decided command goes to
--- CPP_BtlDelEventCmd.OnExecuteDecideCommand as a CPP_BtlCmdDecideDelegateVal; the handler keeps the
--- last one in m_pCmdValue. The watch copies each into Lua, and decide sends the last player's one
--- again for another unit.
-P.decideWatch = { on = false, hooked = false, lines = 0, max = 100, last = nil, ours = false }
-
--- Logs each decided command through say and keeps the last one the player decided (not ours).
-function G.DLProbeWatchDecide(on, say)
-    local w = P.decideWatch
-    w.on, w.lines, w.say = on, 0, say
-    if not on or w.hooked then return on and "decide watch on" or "decide watch off" end
-    local ok, err = pcall(function()
-        RegisterHook("/Script/mucha.CPP_BtlDelEventCmd:OnExecuteDecideCommand", function(_, value)
-            if not w.on then return end
-            local v
-            pcall(function() v = value:get() end)
-            if not v then return end
-            local c = G.ReadDecide(v)
-            if not w.ours then w.last = c end
-            if w.lines < w.max then
-                w.lines = w.lines + 1
-                w.say((w.ours and "decide (ours) " or "decide ") .. G.DecideText(c))
-            end
-        end)
-    end)
-    w.hooked = ok
-    return ok and "decide watch on" or ("could not hook: " .. tostring(err))
-end
+local P = {}
 
 -- Round 188 (the user): a DeathLink's skill shows as "DeathLink: <name>" in the battle's skill
 -- banner. The banner, WBP_Btl_SkillMsg, writes its Text in its Blueprint SetMsgData from the message
 -- it is given, and a hook on a Blueprint function runs after the body, so the hook rewrites the Text
 -- before it is drawn. Skill names live in ST_SkillName as SkillName<id>; the name is read from it in
--- the game's language, and the first banner with that name after a strike gets the prefix.
+-- the game's language, and the first banner with that name after a strike gets the prefix. Round 228:
+-- traps have a prefix of their own, so each caster of the mod's (`owner`) arms one label.
 P.skillLabel = {
     HOOK = "/Game/UI/Battle/SkillMessage/WBP_Btl_SkillMsg.WBP_Btl_SkillMsg_C:SetMsgData",
     TABLE = "/Game/Datatable/Strings/ST_Skill/ST_SkillName.ST_SkillName",
     PASSIVES = "/Game/Datatable/Strings/ST_Skill/ST_PassiveSkillName.ST_PassiveSkillName",
-    PREFIX = "DeathLink: ",
-    hooked = false, id = nil, name = nil, say = function() end,
+    hooked = false,
+    armed = {},     -- owner -> { name, prefix, say }
 }
 
 -- The skill's name in the game's language, or nil. Passives have a string table of their own.
@@ -11628,12 +11307,14 @@ function G.SkillName(id, passive)
     return name
 end
 
--- The banner's text, rewritten when it is the armed skill's name. Returns the new text, or nil.
+-- The banner's text with its prefix when it is an armed skill's name, and that label's say; or nil.
 function G.SkillLabelFor(text)
-    local L = P.skillLabel
-    if not (L.id and L.name and text == L.name) then return nil end
-    L.id = nil
-    return L.PREFIX .. text
+    for owner, label in pairs(P.skillLabel.armed) do
+        if text == label.name then
+            P.skillLabel.armed[owner] = nil
+            return label.prefix .. text, label.say
+        end
+    end
 end
 
 -- Registers the banner hook once its class is loaded (it loads with the battle UI). Returns true
@@ -11643,30 +11324,28 @@ function G.SkillLabelHook()
     if L.hooked then return true end
     if not Find(L.HOOK:match("^(.-):")) then return false end
     L.hooked = pcall(RegisterHook, L.HOOK, function(self)
-        if not L.id then return end
+        if next(L.armed) == nil then return end
         local tb, text
         pcall(function() tb = self:get().Text end)
         if not (tb and Alive(tb)) then return end
         pcall(function() text = tb:GetText():ToString() end)
-        local label = G.SkillLabelFor(text)
-        if label and pcall(function() tb:SetText(FText(label)) end) then L.say("banner: " .. label) end
+        local label, say = G.SkillLabelFor(text)
+        if label and pcall(function() tb:SetText(FText(label)) end) then say("banner: " .. label) end
     end)
     return L.hooked
 end
 
--- Arms the prefix for skill `id`'s next banner. Returns nil, or why it is not armed.
-function G.SkillLabelArm(id, say)
-    local L = P.skillLabel
-    L.say = say or L.say
+-- Arms `prefix` for skill `id`'s next banner. Returns nil, or why it is not armed.
+function G.SkillLabelArm(owner, id, prefix, say)
     local name = G.SkillName(id)
     if not name then return "no name for skill " .. id end
     if not G.SkillLabelHook() then return "the banner's class is not loaded" end
-    L.id, L.name = id, name
+    P.skillLabel.armed[owner] = { name = name, prefix = prefix, say = say }
     return nil
 end
 
-function G.SkillLabelDisarm()
-    P.skillLabel.id = nil
+function G.SkillLabelDisarm(owner)
+    P.skillLabel.armed[owner] = nil
 end
 
 -- Round 186. Damage from a skill the mod casts with ActivateSkill comes back (round 184): it skips
@@ -11674,9 +11353,8 @@ end
 -- and then picks targets for that id (SetTargetRandom(id)). The swap rewrites both ids, once, on
 -- the next enemy's turn, so the battle runs the skill as that enemy's own action: Knockdown's
 -- damage stayed (round 186), and the hp mode casts this way since round 187. `by` is the AI that
--- took the swap. The probe (`verbose`) also logs every SetSkill and SetTargetRandom call.
-P.skillSwap = { armed = false, to = nil, from = nil, by = nil, hooked = false, verbose = false, lines = 0, max = 40,
-                say = function() end }
+-- took the swap.
+P.skillSwap = { armed = false, to = nil, from = nil, by = nil, hooked = false, say = nil }
 
 function G.SwapAiName(ctx)
     local name = "?"
@@ -11688,7 +11366,6 @@ end
 function G.SkillSwapOnSetSkill(id, ai)
     local w = P.skillSwap
     if not (w.armed or w.from) then return id end
-    if w.verbose and w.lines < w.max then w.lines = w.lines + 1; w.say("SetSkill " .. tostring(id) .. " by " .. ai) end
     if not (w.armed and type(id) == "number") or ai:find("Friend", 1, true) then return id end
     w.armed, w.from, w.by = false, id, ai
     w.say("swap: " .. ai .. "'s skill " .. id .. " -> " .. w.to)
@@ -11699,7 +11376,6 @@ end
 function G.SkillSwapOnTargets(id, ai)
     local w = P.skillSwap
     if not (w.armed or w.from) then return id end
-    if w.verbose and w.lines < w.max then w.lines = w.lines + 1; w.say("SetTargetRandom " .. tostring(id) .. " by " .. ai) end
     if w.from == nil or id ~= w.from then return id end
     w.from = nil
     w.say("swap: targets picked for skill " .. w.to)
@@ -11708,10 +11384,9 @@ end
 
 -- Arms the swap for skill `to`, through `say`. Hooks the two calls on first use. Returns nil, or
 -- why it could not.
-function G.SkillSwapArm(to, say, verbose)
+function G.SkillSwapArm(to, say)
     local w = P.skillSwap
-    w.armed, w.to, w.from, w.by, w.lines = true, to, nil, nil, 0
-    w.say, w.verbose = say or function() end, verbose == true
+    w.armed, w.to, w.from, w.by, w.say = true, to, nil, nil, say
     if w.hooked then return nil end
     local ok, err = pcall(function()
         RegisterHook("/Script/mucha.CPP_BtlUnitAI:SetSkill", function(ctx, inSkill)
@@ -11746,154 +11421,6 @@ function G.SkillSwapDisarm()
     local was = w.armed and w.to
     w.armed, w.from = false, nil
     return was and ("the swap to skill " .. was .. " disarmed: no enemy took it") or nil
-end
-
--- `ffrap_dlprobe swap <skill>|off`.
-function G.DLProbeSwap(to, say)
-    if not to then
-        G.SkillSwapDisarm()
-        return "swap off"
-    end
-    local why = G.SkillSwapArm(to, say, true)
-    return why or ("swap armed: the next enemy turn uses skill " .. to)
-end
-
--- The last decided command again, for unit `uid` (the command select uid when nil), through the
--- handler's own m_pCmdValue. Round 178 crashed in UE4SS's push_arrayproperty when a Lua table was
--- written over the value's array of structs, so this writes single fields in place, only those
--- that differ from the copy: each decide data's actor becomes uid, and a target list that held
--- only the old actor holds uid. A value whose arrays are not the copy's length is left alone.
--- Each write is logged before it runs.
-function G.DLProbeDecide(uid, say)
-    local last = P.decideWatch.last
-    if not last then return { "no decided command seen yet: turn decidewatch on and pick a command" } end
-    local lib = Lib("CPP_BFL_Battle")
-    if uid == nil and lib then pcall(function() uid = Int(lib:GetUnitUniqueIdInCommandSselect()) end) end
-    if uid == nil then return { "no unit: give a unique id" } end
-    local target = G.DLProbeLive("CPP_BtlDelEventCmd")
-    if not target then return { "no live CPP_BtlDelEventCmd (not in a battle?)" } end
-    local val
-    pcall(function() val = target.m_pCmdValue end)
-    if not (val and Alive(val)) then return { "the handler holds no m_pCmdValue" } end
-    local now = G.ReadDecide(val)
-    say("m_pCmdValue " .. tostring(G.PathOf(val)) .. ": " .. G.DecideText(now))
-    if #now.data ~= #last.data or #now.keys ~= #last.keys then
-        return { string.format("m_pCmdValue has %d data and %d keys, the copy %d and %d: not written",
-            #now.data, #now.keys, #last.data, #last.keys) }
-    end
-    local lines, writes = {}, 0
-    local function write(name, f)
-        writes = writes + 1
-        say("write " .. name)
-        local ok, err = pcall(f)
-        if not ok then lines[#lines + 1] = name .. " raised: " .. tostring(err) end
-    end
-    if now.cmdType ~= last.cmdType then write("CmdType", function() val.CmdType = last.cmdType end) end
-    if now.notConsume ~= last.notConsume then write("isNotConsume", function() val.isNotConsume = last.notConsume end) end
-    if now.calcOrder ~= last.calcOrder then write("doCalcOrder", function() val.doCalcOrder = last.calcOrder end) end
-    if now.command ~= last.command then write("CommandId", function() val.CommandId = last.command end) end
-    for i, d in ipairs(last.data) do
-        local have = now.data[i]
-        local targets = d.targets
-        if #targets == 1 and targets[1] == d.actor then targets = { uid } end
-        if have.action ~= d.action then
-            write("data " .. i .. " actionId", function() val.cmdDecideDataList[i].actionId = d.action end)
-        end
-        if have.actor ~= uid then
-            write("data " .. i .. " actionUnitUniqueId", function() val.cmdDecideDataList[i].actionUnitUniqueId = uid end)
-        end
-        if #have.targets ~= #targets then
-            lines[#lines + 1] = string.format("data %d has %d targets, want %d: targets not written",
-                i, #have.targets, #targets)
-        else
-            for j, t in ipairs(targets) do
-                if have.targets[j] ~= t then
-                    write("data " .. i .. " target " .. j, function() val.cmdDecideDataList[i].targetUnitUniqueIdList[j] = t end)
-                end
-            end
-        end
-    end
-    for i, k in ipairs(last.keys) do
-        local have = now.keys[i]
-        if have.cat ~= k.cat then write("key " .. i .. " Category", function() val.actionKeys[i].Category = k.cat end) end
-        if have.id ~= k.id then write("key " .. i .. " ID", function() val.actionKeys[i].ID = k.id end) end
-    end
-    if writes > 0 then say("now " .. G.DecideText(G.ReadDecide(val))) else say("no field to write") end
-    say("OnExecuteDecideCommand for uid " .. uid)
-    P.decideWatch.ours = true
-    local ok, r = pcall(function() target:OnExecuteDecideCommand(val) end)
-    P.decideWatch.ours = false
-    lines[#lines + 1] = "uid " .. uid .. ": " .. (ok and "decided" or ("raised: " .. tostring(r)))
-    return lines
-end
-
--- Round 180, for a last command with two action keys (Skills, Items) and a game with no command
--- decided yet. values: the handler's m_pCmdValue, m_pMimicCommand and m_MimicRepeatCmds, and every
--- live CPP_BtlCmdDecideDelegateVal (are older ones of Defend's shape still there to reuse?).
-function G.DLProbeValues(out)
-    local h = G.LiveObject("CPP_BtlDelEventCmd")
-    if not h then
-        out("no live CPP_BtlDelEventCmd (not in a battle?)")
-        return
-    end
-    local function show(label, v)
-        if not (v and Alive(v)) then
-            out(label .. ": none")
-            return
-        end
-        local cls = "?"
-        pcall(function() cls = v:GetClass():GetFName():ToString() end)
-        out(label .. ": " .. cls .. " " .. tostring(G.PathOf(v)) .. ": " .. G.DecideText(G.ReadDecide(v)))
-    end
-    pcall(function() show("m_pCmdValue", h.m_pCmdValue) end)
-    pcall(function() show("m_pMimicCommand", h.m_pMimicCommand) end)
-    local n = 0
-    pcall(function()
-        h.m_MimicRepeatCmds:ForEach(function(i, e)
-            n = n + 1
-            show("m_MimicRepeatCmds " .. i, e:get())
-        end)
-    end)
-    out("m_MimicRepeatCmds: " .. n)
-    local ok, all = pcall(FindAllOf, "CPP_BtlCmdDecideDelegateVal")
-    local count = 0
-    for _, v in ipairs(ok and all or {}) do
-        count = count + 1
-        if count <= 20 then show("live value " .. count, v) end
-    end
-    out("live CPP_BtlCmdDecideDelegateVal objects: " .. count)
-end
-
--- arrays: whether UE4SS can grow and empty the value's arrays, on a new value that is never sent.
--- If it can, a Defend can be built from nothing. Each step is logged before it runs: a step can
--- crash the game, as a whole array write did in round 178.
-function G.DLProbeArrays(say)
-    local h = G.LiveObject("CPP_BtlDelEventCmd")
-    local cls = StaticFindObject("/Script/mucha.CPP_BtlCmdDecideDelegateVal")
-    if not h then return { "no live CPP_BtlDelEventCmd (not in a battle?)" } end
-    if not (cls and cls:IsValid()) then return { "no class CPP_BtlCmdDecideDelegateVal" } end
-    P.arrayTests = (P.arrayTests or 0) + 1
-    local val
-    say("make a CPP_BtlCmdDecideDelegateVal (never sent)")
-    local okNew, err = pcall(function() val = StaticConstructObject(cls, h, FName("FFRAP_DecideTest_" .. P.arrayTests)) end)
-    if not (okNew and val and Alive(val)) then return { "could not make the value: " .. tostring(err) } end
-    local lines = {}
-    local function step(name, f)
-        say(name)
-        local ok, e = pcall(f)
-        lines[#lines + 1] = name .. ": " .. (ok and "ok" or ("raised: " .. tostring(e)))
-        lines[#lines + 1] = "  now " .. G.DecideText(G.ReadDecide(val))
-    end
-    lines[#lines + 1] = "new value: " .. G.DecideText(G.ReadDecide(val))
-    step("append key 1 from a Lua table", function() val.actionKeys[1] = { Category = 1, ID = G.DL_DEFEND } end)
-    step("append key 2 from a Lua table", function() val.actionKeys[2] = { Category = 1, ID = 1 } end)
-    step("actionKeys:Empty()", function() val.actionKeys:Empty() end)
-    step("append key 1 again", function() val.actionKeys[1] = { Category = 1, ID = G.DL_DEFEND } end)
-    step("append data 1 from a Lua table (no arrays in it)", function()
-        val.cmdDecideDataList[1] = { actionId = G.DL_DEFEND, actionUnitUniqueId = 1, isUseItem = false, IsAll = false }
-    end)
-    step("append target 1 to data 1", function() val.cmdDecideDataList[1].targetUnitUniqueIdList[1] = 1 end)
-    return lines
 end
 end
 

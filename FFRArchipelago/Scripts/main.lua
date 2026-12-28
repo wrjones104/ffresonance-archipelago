@@ -32,7 +32,6 @@
 --   ffrap_apmenu split on|off  the page's two tabs, Settings and Seed (on), or one (off)
 --   ffrap_apmenu seedrows command|heading  the Seed tab's lines as rows the cursor can take (the default) or headings
 --   ffrap_welcome              round 130: the welcome window, now (it opens by itself after a new start)
---   ffrap_dlprobe find|party|uids|deadwatch|dead <uids>|decidewatch|decide [uid]|values|defend|arrays|hp <n>|bfind|call <target> <fn> [args]|swap <skill>|off  rounds 172-186: DeathLink probe (idea 41)
 --   ffrap_summonpopup on|off  round 148: close "You can now summon" with the espers as items (on)
 --   ffrap_shop [on|off|trace|instant [on|off]]  round 138: shop names (on); trace next; instant UI hooks (off)
 --   ffrap_cards [on|off]      round 128: the save cards' records, or their Archipelago line on or off
@@ -42,6 +41,7 @@
 --   ffrap_feed [on|off|test [plain]|check]  the item feed at the bottom right of the field HUD
 --   ffrap_find <text>            game classes, functions and fields matching the text, to find_<text>.txt
 --   ffrap_deathlink [status|test [name]]  DeathLink (deathlink.lua): its state, or one received now
+--   ffrap_trap [<name> [sender]|all|clear]  round 228: a trap in this battle or the next (traps.lua)
 --   ffrap_skills [unit]|take|give <unit> <skill>  round 189: members' skill lists to the log, or one skill off or on
 --   ffrap_awake [vision]|mastery|level|skill|point|reset  round 197: Vision awakening rows and probe writes (awakening.lua)
 --   ffrap_mastery [vision]|mastery|level|skill|point|add|reset  round 205: the same for Mastery Ranks and MRP
@@ -65,7 +65,7 @@
 -- follows the save slots the linked game is saved to. While any other save is loaded, the mod
 -- grants nothing, reports nothing and leaves the chests vanilla.
 
-local VERSION = "1.2.0"
+local VERSION = "1.2.1"
 local PROTOCOL = 3        -- the bridge protocol; 3 adds DeathLink (deathlink.lua). The apworld's MOD_PROTOCOL is the oldest it takes
 
 local MOD_DIR = (debug.getinfo(1, "S").source:gsub("^@", ""):gsub("\\", "/"):match("^(.*/)Scripts/[^/]+$"))
@@ -225,6 +225,7 @@ state.STATUS_AT = { scale = 0, ranks = 1, status = 2, awaken = 3, level = 4, set
 -- Round 128 (IDEAS.md idea 11): which Archipelago game each save slot holds, for the slot cards.
 state.cards = require("cards")
 state.deathlink = require("deathlink")   -- DeathLink
+state.traps = require("traps")           -- trap items (idea 20)
 state.music = require("music")           -- the music shuffle (idea 9)
 state.awakening = require("awakening")   -- Vision awakening (idea 28, step 3)
 state.masteryList = require("mastery_list")   -- the Mastery Bonuses list (idea 28, round 207)
@@ -607,6 +608,7 @@ local function newSession(key)
     seedCfg.librasanity, seedCfg.libra, seedCfg.scanned = nil, nil, nil
     game.blankRadarParts, game.blankAdamantite = false, false
     state.deathlink.reset()
+    state.traps.reset()
     state.music.reset()
     if save.apObj ~= nil and save.apObj == save.obj and save.autoDone then save.reskip = true end
     save.obj = nil     -- judge the loaded save again for this session
@@ -2913,7 +2915,12 @@ local function tick()
             pcall(state.fieldBack)
             -- DeathLink, with the seed's save only.
             state.mark("deathlink")
-            if sessionSave() then pcall(state.deathlink.tick) end
+            if sessionSave() then
+                pcall(state.deathlink.tick)
+                state.mark("traps")
+                local okTraps, why = pcall(state.traps.Tick)
+                if not okTraps then log("trap: " .. tostring(why)) end
+            end
             -- Round 193 (idea 9): the music shuffle, and round 219's story music without it,
             -- written with the seed's save only and put back for any other. Round 195: every tick, so an area entered gets its new roll at once;
             -- music.lua writes the tables only when something changed.
@@ -3645,83 +3652,6 @@ command("ffrap_summonpopup", function(p)
     if what == "on" or what == "off" then game.SUMMON_POPUP.on = what == "on" end
     notify("Summon pop-ups and the arms note closed: " .. (game.SUMMON_POPUP.on and "on" or "off"))
 end)
--- Rounds 172 to 177 probe (idea 41): how a received DeathLink could put the party down. Each step
--- is logged before it runs. find: the HP calls' classes and signatures. party: the party's HP from
--- the save, the game's getter and the battle units (unit1, unit2, ...). hp <n> [all|<unit>] [save]:
--- set field HP by the game's setter (or the save row). bfind: the battle calls' classes, signatures
--- and live objects. call <target> <fn> [args]: one call on a battle unit (unitN, paramN, aiN, and
--- enemyN, eparamN, eaiN; round 174) or a class's live object. a,b is a list.
--- Round 177: uids (each unique id, the command task's actor and dead list), deadwatch [off] (log
--- each dead state update), dead <uid,uid> (send that update for those units).
--- Round 178: decidewatch [off] (log each decided command), decide [uid] (the last one again, for
--- that unit or the one whose menu is up).
--- Round 180: values (the handler's command values, and every live one), defend (DeathLink's
--- Defend for the dead member whose menu is up), arrays (whether a value's arrays can grow, on a
--- value never sent).
-command("ffrap_dlprobe", function(p)
-    local what = tostring(p and p[1] or ""):lower()
-    local say = function(step) log("dlprobe: " .. step) end
-    local report = function(lines)
-        for _, line in ipairs(lines) do log("dlprobe: " .. line) end
-    end
-    say(what .. " on " .. (sessionSave() and "the seed's save" or "a save not linked to the seed")
-        .. ", map " .. tostring(game.CurrentMap()) .. (game.OnField() and ", on the field" or ", off the field"))
-    if what == "find" then
-        game.DLProbeFind(say)
-    elseif what == "bfind" then
-        game.DLProbeBattleFind(say)
-    elseif what == "party" then
-        game.DLProbeParty(say)
-    elseif what == "hp" and tonumber(p[2]) then
-        local hp, who = math.floor(tonumber(p[2])), tostring(p[3] or "all")
-        local how = (p[3] == "save" or p[4] == "save") and "save" or "setter"
-        local ids = game.DLProbePartyIds()
-        if who ~= "all" and who ~= "save" then ids = { tonumber(who) } end
-        if #ids == 0 or not ids[1] then
-            notify("DeathLink probe: no party unit to set")
-            return
-        end
-        report(game.DLProbeSetHp(ids, hp, how, say))
-        game.DLProbeParty(say)
-    elseif what == "uids" then
-        game.DLProbeUids(say)
-    elseif what == "deadwatch" then
-        say(game.DLProbeWatchDead(tostring(p[2] or "on"):lower() ~= "off", say))
-    elseif what == "dead" and p[2] then
-        local uids = {}
-        for word in tostring(p[2]):gmatch("[^,]+") do uids[#uids + 1] = tonumber(word) end
-        if #uids == 0 then
-            notify("DeathLink probe: dead takes unique ids, such as 0,1")
-            return
-        end
-        report(game.DLProbeSendDead(uids, say))
-        game.DLProbeUids(say)
-    elseif what == "swap" and p[2] then
-        local off = tostring(p[2]):lower() == "off"
-        say(game.DLProbeSwap(not off and tonumber(p[2]) or nil, say))
-    elseif what == "decidewatch" then
-        say(game.DLProbeWatchDecide(tostring(p[2] or "on"):lower() ~= "off", say))
-    elseif what == "decide" then
-        report(game.DLProbeDecide(tonumber(p[2]), say))
-        game.DLProbeUids(say)
-    elseif what == "values" then
-        game.DLProbeValues(say)
-    elseif what == "defend" then
-        say("defend: " .. game.DeathLinkDefend(say))
-        game.DLProbeUids(say)
-    elseif what == "arrays" then
-        report(game.DLProbeArrays(say))
-    elseif what == "call" and p[2] and p[3] then
-        local words = {}
-        for i = 4, #p do words[#words + 1] = tostring(p[i]) end
-        say(game.DLProbeCall(tostring(p[2]), tostring(p[3]), words, say))
-        game.DLProbeParty(say)
-    else
-        notify("Usage: ffrap_dlprobe find | bfind | party | uids | deadwatch [off] | dead <uid,uid> | decidewatch [off] | decide [uid] | values | defend | arrays | hp <n> [all|<unit id>] [save] | call <unitN|aiN|enemyN|eaiN|class> <function> [args] | swap <skill>|off")
-        return
-    end
-    notify("DeathLink probe " .. what .. ": see the log")
-end)
 -- Round 130: the welcome window now, on the loaded Archipelago save (ffrap_welcome).
 command("ffrap_welcome", function()
     state.welcomeAt = state.ticks
@@ -4379,6 +4309,12 @@ state.dlRun = function(p)
     end
 end
 command("ffrap_deathlink", function(p) state.dlRun(p) end)
+-- Traps (idea 20): see M.Command in traps.lua.
+command("ffrap_trap", function(p)
+    local line = sessionSave() and state.traps.Command(p) or "Traps need the seed's save"
+    log("trap: " .. line)
+    notify(line)
+end)
 
 -- Round 153: ffrap_hosts [class ...]: the current map's zones, doors, NPCs and lifts, with their
 -- places and event rows, and the player's place, to hosts_<map>.txt.
@@ -6017,6 +5953,16 @@ state.deathlink.setup({
     cast = function() return game.SkillSwapCaster() end,
     defend = function() return game.DeathLinkDefend(function(step) log("deathlink: " .. step) end) end,
     lease = function(grey) return game.DeathLinkLease(grey) end,
+})
+-- Traps (traps.lua): the same cast as a DeathLink's, which goes first.
+state.sayTrap = function(text) log("trap: " .. text) end
+state.traps.setup({
+    log = state.sayTrap,
+    party = function() return game.InGame() and game.BattleParty() or nil end,
+    busy = function() return state.deathlink.Busy() end,
+    cast = function(skill, prefix) return game.CastOnParty("trap", skill, prefix, state.sayTrap) end,
+    uncast = function() game.SkillLabelDisarm("trap") end,
+    statuses = function() return game.PartyStatuses() end,
 })
 -- The music shuffle (music.lua, idea 9): game.lua's tables and the log.
 state.music.setup({ G = game, log = log })

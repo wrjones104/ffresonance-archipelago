@@ -75,7 +75,7 @@ Setting HP was dropped. The PR scanned `CPP_BtlUnitParameter` for the HP's offse
 - `test`: a DeathLink now, as if another player had died. In a battle it strikes at once; elsewhere it waits for the next one.
 - `mode`: the strike to use, and for `hp` its percent, until the client writes the seed's own lines again (on connecting, or `/deathlink`).
 
-`ffrap_dlprobe defend` runs step 2 on its own, with each write in the log. `values` lists the handler's values, `arrays` tests on a value never sent whether its arrays can grow, and `decide [uid]` and `decidewatch` are the round 178 and 179 probe. `CPP_UI_BtlCmdManager.DecideCommand` and `CPP_VM_BtlCmd.DecideActionKey` (from `ffrap_functions`, round 180) are the menu's own way in, if the field writes ever stop working.
+The probe behind this, `ffrap_dlprobe` (rounds 172 to 186), was taken out in round 228. It is in the tag `1.2.0`. `CPP_UI_BtlCmdManager.DecideCommand` and `CPP_VM_BtlCmd.DecideActionKey` (from `ffrap_functions`, round 180) are the menu's own way in, if the field writes ever stop working.
 
 On the contributor's install, UE4SS could not hook the game console (UE4SS.log: `[.ProcessConsoleExec.] Failed to add hook`), so no `ffrap_` command reached the mod. Testing there used temporary key bindings, left out of the mod because `RegisterKeyBind` callbacks run Lua off the game thread.
 

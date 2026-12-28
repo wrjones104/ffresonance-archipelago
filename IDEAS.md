@@ -134,6 +134,8 @@ The chapter-by-chapter progression (party, vehicles, gates, Visions, Espers) is 
 - One trap a battle, with the rest waiting their turn (proposed, no objection).
 - First a probe: a test command that fires each trap, to see that each status holds at a battle's start and that a trap and a DeathLink in one battle do not clash.
 
+**Built in round 228 (mod build f75d12cc, to test): the probe, `ffrap_trap <name> [sender]`.** `Scripts/traps.lua` holds the twelve traps and their skills: Bad Breath, Slow, Poison, Blind, Silence, Sleep, Confusion, Berserk, Debrave, Defaith, Deprotect and Deshell. The first living enemy casts the skill on the party (`G.CastOnParty`, shared with DeathLink), about 2 s into the battle, and the banner reads "Trap from Alice: Slowga". One trap a battle, and none while a DeathLink has the battle. The log lists each member's ailments as they change. In the game's data Bad Breath picks one of poison, blind, silence and confusion, half the time. No item gives a trap yet, and the queue is not saved.
+
 **To find out (round 31; not needed if the cast works):**
 - The parameters of those calls: `ffrap_functions CPP_BFL_Battle CPP_UnitParameter CPP_ContFxAddRandStatusCondition` in a battle.
 - How to start a continuous effect on a unit: through a skill (Bad Breath's effect 1376), or by making a `CPP_ContFxAddRandStatusCondition` and adding it to the unit.

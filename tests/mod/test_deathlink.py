@@ -554,13 +554,13 @@ assert len(stats) == 2 and any("in battle: Goblin: HP 90/90" in s and "Divine 21
 party = G.BattleParty()
 names = [party[i].name for i in range(1, len(party) + 1)]
 assert names == ["Jake", "Rain"], "only the party, in path order: " + str(names)
-assert L.eval('G.DeathLinkStrike("death", 30)') == (True, "Goblin")
+assert L.eval('G.DeathLinkStrike("death", 30, say)') == (True, "Goblin")
 assert list(L.eval("casts").values()) == [f"Goblin {EXECUTION} Jake+Rain true true"], list(L.eval("casts").values())
 L.execute("casts = {}")
-assert L.eval('G.DeathLinkStrike("doom", 30)') == (True, "Goblin")
+assert L.eval('G.DeathLinkStrike("doom", 30, say)') == (True, "Goblin")
 assert list(L.eval("casts").values()) == [f"Goblin {DOOM} Jake+Rain true true"], list(L.eval("casts").values())
 L.execute("casts = {}")
-assert L.eval('G.DeathLinkStrike("banana", 30)') == (False, "no mode banana") and len(L.eval("casts")) == 0
+assert L.eval('G.DeathLinkStrike("banana", 30, say)') == (False, "no mode banana") and len(L.eval("casts")) == 0
 print("ok  the party is the friendly AIs' units, and the first living enemy casts Execution or Doom on them")
 
 # Jake's Attack on the Goblin becomes Rain's Defend, field by field, and is sent
@@ -701,7 +701,7 @@ FIRE_ELEMENTAL, FIRE = "BP_BtlUnitAI_009Elemental_C", 500510
 # Knockdown (round 187), with no cast by the mod; the row's own values come back when the lease ends,
 # and a second strike in the lease keeps the row's own values, not ours
 L.execute("casts = {}")
-assert L.eval('G.DeathLinkStrike("hp", 45)') == (True, "the next enemy to act")
+assert L.eval('G.DeathLinkStrike("hp", 45, say)') == (True, "the next enemy to act")
 assert len(L.eval("casts")) == 0, "no ActivateSkill in the hp mode"
 assert L.eval("G.SkillSwapCaster()") is None
 assert L.eval(f'callHook("{SET_SKILL}", "{FIRE_ELEMENTAL}", {FIRE})') == KNOCKDOWN
@@ -709,7 +709,7 @@ assert L.eval(f'callHook("{TARGETS}", "{FIRE_ELEMENTAL}", {FIRE})') == KNOCKDOWN
 assert L.eval("G.SkillSwapCaster()") == FIRE_ELEMENTAL
 assert (L.eval("skillRows.Knockdown.magnification"), L.eval("skillRows.Knockdown.accuracy")) == (45, 500)
 assert L.eval("skillRows.Doom.magnification") == 0, "only Knockdown's row"
-L.eval('G.DeathLinkStrike("hp", 60)')
+L.eval('G.DeathLinkStrike("hp", 60, say)')
 assert L.eval("G.DeathLinkLease(false)") is None
 assert L.eval("G.DeathLinkLeaseTick()") is None, "renewed: the row stays ours"
 assert L.eval("G.DeathLinkLeaseTick()") == (f"skill {KNOCKDOWN} back to magnification 20, accuracy 100; "
@@ -717,7 +717,7 @@ assert L.eval("G.DeathLinkLeaseTick()") == (f"skill {KNOCKDOWN} back to magnific
 assert L.eval(f'callHook("{SET_SKILL}", "{FIRE_ELEMENTAL}", {FIRE})') == FIRE, "disarmed with the lease"
 assert (L.eval("skillRows.Knockdown.magnification"), L.eval("skillRows.Knockdown.accuracy")) == (20, 100)
 L.execute("G.LoadObject = function() return nil end; casts = {}")
-assert L.eval('G.DeathLinkStrike("hp", 45)') == (False, f"Knockdown's row: no table {SKILL_TABLE}")
+assert L.eval('G.DeathLinkStrike("hp", 45, say)') == (False, f"Knockdown's row: no table {SKILL_TABLE}")
 assert len(L.eval("casts")) == 0, "no row written, no cast"
 assert L.eval("G.DeathLinkLease(true)").startswith("no table"), "no table: said so, nothing held"
 assert L.eval("G.DeathLinkLeaseTick()") is None
@@ -726,10 +726,10 @@ print("ok  hp: Knockdown's row at the percent for the cast, put back when the le
 # on the field there is no battle, and no Execution
 L.execute("onField = true; casts = {}")
 assert G.BattleParty() is None
-assert L.eval('G.DeathLinkStrike("death", 30)') == (False, "not in a battle") and len(L.eval("casts")) == 0
+assert L.eval('G.DeathLinkStrike("death", 30, say)') == (False, "not in a battle") and len(L.eval("casts")) == 0
 # Round 186: the swap rewrites the next enemy's own skill, and the targets it picks for that skill, once.
 KNOCKDOWN, THIEF_STEAL = 571040, 100710
-assert "armed" in L.eval(f'G.DLProbeSwap({KNOCKDOWN}, function(t) swapLog[#swapLog + 1] = t end)')
+assert L.eval(f'G.SkillSwapArm({KNOCKDOWN}, function(t) swapLog[#swapLog + 1] = t end)') is None
 set_skill, targets = SET_SKILL, TARGETS
 assert L.eval(f'callHook("{set_skill}", "BP_BtlUnitAIFriendlies_C", 400010)') == 400010, "a party AI is left alone"
 assert L.eval(f'callHook("{set_skill}", "BP_BtlUnitAI_007Thief_C", {THIEF_STEAL})') == KNOCKDOWN
@@ -748,7 +748,7 @@ bannerLoaded, labelLog = false, {}
 local ktl = live({}, "/Script/Engine.Default__KismetTextLibrary")
 function ktl:TextFromStringTable(tableId, key)
   assert(tableId:ToString() == "/Game/Datatable/Strings/ST_Skill/ST_SkillName.ST_SkillName")
-  local names = { SkillName571040 = "Knockdown", SkillName503140 = "Execution" }
+  local names = { SkillName571040 = "Knockdown", SkillName503140 = "Execution", SkillName230160 = "Slowga" }
   return fname(names[key] or "<MISSING STRING TABLE ENTRY>")
 end
 function StaticFindObject(p)
@@ -767,10 +767,10 @@ function banner(text)
   return shown
 end
 """.replace("BANNER", BANNER))
-assert L.eval(f"G.SkillLabelArm({KNOCKDOWN}, labelSay)") == "the banner's class is not loaded"
+assert L.eval(f"G.SkillLabelArm('deathlink', {KNOCKDOWN}, 'DeathLink: ', labelSay)") == "the banner's class is not loaded"
 L.execute("bannerLoaded = true")
-assert L.eval("G.SkillLabelArm(999, labelSay)") == "no name for skill 999"
-assert L.eval(f"G.SkillLabelArm({KNOCKDOWN}, labelSay)") is None
+assert L.eval("G.SkillLabelArm('deathlink', 999, 'DeathLink: ', labelSay)") == "no name for skill 999"
+assert L.eval(f"G.SkillLabelArm('deathlink', {KNOCKDOWN}, 'DeathLink: ', labelSay)") is None
 assert L.eval('banner("Fire")') == "Fire", "another skill's banner is left alone"
 assert L.eval('banner("Knockdown")') == "DeathLink: Knockdown"
 assert L.eval('banner("Knockdown")') == "Knockdown", "one banner per strike"
@@ -782,5 +782,20 @@ assert L.eval(f'banner("{EXECUTION_NAME}")') == f"DeathLink: {EXECUTION_NAME}", 
 L.eval('G.DeathLinkStrike("death", 0, labelSay)')
 L.eval("G.DeathLinkLeaseTick()")
 assert L.eval(f'banner("{EXECUTION_NAME}")') == EXECUTION_NAME, "disarmed when the lease ends"
+# Round 228: a trap's cast has a prefix of its own, and a DeathLink's lease leaves it alone. No living
+# enemy: no cast. The party's ailments are read from the battle's own parameters.
+SLOWGA = 230160
+L.execute("casts = {}")
+assert L.eval(f'G.CastOnParty("trap", {SLOWGA}, "Trap from Alice: ", labelSay)') == (True, "Goblin")
+assert L.eval("casts[1]").startswith(f"Goblin {SLOWGA} ") and L.eval("casts[1]").endswith(" true true")
+L.eval("G.DeathLinkLeaseTick()")
+assert L.eval('banner("Slowga")') == "Trap from Alice: Slowga" and L.eval('banner("Slowga")') == "Slowga"
+L.eval(f'G.CastOnParty("trap", {SLOWGA}, "Trap: ", labelSay)')
+L.execute('G.SkillLabelDisarm("trap")')
+assert L.eval('banner("Slowga")') == "Slowga", "the battle is over"
+assert all("unreadable" in line for line in L.eval("G.PartyStatuses()").values()), "no such call: said so"
+L.execute("for _, m in ipairs(G.BattleParty()) do m.param.HasStatusCondition = function(_, id) return id == 12 or id == 1 end end")
+assert all(line.endswith(": Poison, Slow") for line in L.eval("G.PartyStatuses()").values())
+print("ok  traps: the cast, its own banner, and the party's ailments")
 print("ok  banner: a DeathLink's skill reads DeathLink: <name> once per strike")
 print("game.lua battle side: ok")

@@ -322,6 +322,11 @@ local function finishKill(party)
     end
 end
 
+-- Whether a DeathLink waits for a battle, or has the one going on (traps.lua waits for it).
+function D.Busy()
+    return held ~= nil or battle ~= nil and (battle.linked or battle.kill ~= nil)
+end
+
 -- `ffrap_deathlink test`: a DeathLink from `source`, handled as one from the client would be.
 function D.receive(source)
     local party = call("party")

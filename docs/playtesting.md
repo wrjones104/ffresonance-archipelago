@@ -2,11 +2,26 @@
 
 Only open items that still need to be tested in game live here. Once tested, record the results in [docs/playtesting_archive.md](playtesting_archive.md) and remove completed items from this file. Automated suite tests are documented in [tests/README.md](../tests/README.md).
 
-Current builds: `main` is mod and world `1.2.0` (mod build `4f142edc`, apworld build `b81a02b1`). The last release is v1.2.0 (tester pre-release, tag `1.2.0`, from 1f01943 on `main`, 2026-12-28, the same builds). The stable release is v1.1.7 (tag `1.1.7`, from eca6c38 on `release/1.1`, 2026-12-28: mod build `be001d79`, apworld build `f3b49dfb`).
+Current builds: `main` is mod and world `1.2.1` (mod build `f75d12cc`, apworld build `b81a02b1`). The last release is v1.2.0 (tester pre-release, tag `1.2.0`, from 1f01943 on `main`, 2026-12-28: mod build `4f142edc`, apworld build `b81a02b1`). The stable release is v1.1.7 (tag `1.1.7`, from eca6c38 on `release/1.1`, 2026-12-28: mod build `be001d79`, apworld build `f3b49dfb`).
 
 Install: copy `Scripts`, `Assets` and the apworld from `dist`. Send the `[FFRAP]` lines of `UE4SS.log`. If the game crashes, send `Mods/FFRArchipelago/ap_trace.txt`, the crash folder, and the log before starting the game again.
 
 ## Open
+
+### Round 228: the trap probe, and DeathLink after its probe was taken out
+
+Copy `Scripts` only. Any Archipelago save works, no new seed. The commands go in the UE4SS console. Use battles that last a few turns, so save first and turn enemy scaling up if they end too fast.
+
+- [ ] The log shows mod `1.2.1 (build f75d12cc)`.
+- [ ] In a random battle, `ffrap_trap slow Alice`. An enemy casts at once, the banner reads "Trap from Alice: Slowga", and the party is slowed. Playing on, the ailment stays until its turns run out.
+- [ ] In the same battle or others, each of `badbreath`, `poison`, `blind`, `silence`, `sleep`, `confusion`, `berserk`, `debrave`, `defaith`, `deprotect` and `deshell`. Each shows its icon on the party. Blind, silence, sleep, confusion and Bad Breath miss a member half the time.
+- [ ] Say which ones feel too harsh or too weak, sleep and confusion most of all.
+- [ ] On the field, `ffrap_trap all`, then three battles. Each battle gets one trap, about 2 s in, and the game goes on as normal after it.
+- [ ] A trap in a boss battle: `ffrap_trap poison` on the field, then start the boss.
+- [ ] `/deathlink` on in the client. On the field, `ffrap_deathlink test Bob` and `ffrap_trap slow Alice`. The next battle has the DeathLink and no trap. After a Load, the trap comes in the next battle.
+- [ ] In a battle, `ffrap_trap slow`, and after it `ffrap_deathlink test Bob`. The DeathLink ends the battle, and Retry is greyed out.
+- [ ] `ffrap_deathlink mode hp 30`, then `ffrap_deathlink test Bob` in a battle. An enemy's own turn becomes Knockdown, "DeathLink: Knockdown" shows, and the damage stays.
+- [ ] Send `UE4SS.log`. Its `trap: statuses:` lines say which ailments each member had.
 
 ### Rounds 226 and 227: what is left for testers
 

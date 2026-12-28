@@ -4453,15 +4453,14 @@ print("archipelago page lines: ok")
 # stays the same until a release. It is logged on load, and a CRLF copy gives the same build. The
 # Python copy of the hash is tools/package_release.py's, which names a release's mod build.
 sys.path.insert(0, str(paths.REPO / "tools"))
-from package_release import mod_build  # noqa: E402
+from package_release import MOD_SCRIPTS, mod_build  # noqa: E402
 
 L, G = boot(CAPTURE)
 build = mod_build(Path(WORK))
 assert any(f"version {VERSION} (build {build})" in x for x in list(L.eval("logged").values())), "logged on load"
 crlf = tempfile.mkdtemp(prefix="ffrap_crlf_")
 os.makedirs(os.path.join(crlf, "Scripts"))
-for name in ("main.lua", "game.lua", "bridge.lua", "field_items.lua", "quests.lua", "gifts.lua", "cards.lua", "shops.lua",
-             "deathlink.lua", "skills.lua", "music.lua", "awakening.lua", "mastery_list.lua", "libra.lua", "scans.lua"):
+for name in MOD_SCRIPTS:
     text = open(os.path.join(WORK, "Scripts", name), "rb").read().replace(b"\r\n", b"\n")
     open(os.path.join(crlf, "Scripts", name), "wb").write(text.replace(b"\n", b"\r\n"))
 B = runtime()
@@ -4948,84 +4947,31 @@ assert any("fastskip: hold stub" in m for m in logged()), logged()
 print("fast skip: ok")
 
 
-# Rounds 172 and 173 (idea 41): ffrap_dlprobe. `hp` sets the party's field HP through game.lua and reads it
-# back; a unit id sets only that unit, and `save` picks the save row; a bad word prints the usage.
+# Round 228 (idea 20): ffrap_trap. A trap asked for on the field waits for the next battle and is cast
+# there once, past its opening; one asked for in the battle comes at once.
 L.execute(CAPTURE)
 L.execute('''
-  G.dlSet = {}
-  function G.DLProbePartyIds() return { 1001, 1002 } end
-  function G.DLProbeSetHp(ids, hp, how, say)
-    for _, id in ipairs(ids) do G.dlSet[#G.dlSet + 1] = id .. " " .. hp .. " " .. how end
-    return { "set stub" }
-  end
-  function G.DLProbeParty(say) say("party stub") end
+  G.trapCasts, G.trapParty, G.realParty = {}, nil, G.BattleParty
+  function G.BattleParty() return G.trapParty end
+  function G.PartyStatuses() return { "Rain: Slow" } end
+  function G.SkillLabelDisarm(owner) G.trapUnlabelled = owner end
+  function G.CastOnParty(owner, skill, prefix) G.trapCasts[#G.trapCasts + 1] = owner .. " " .. skill .. " " .. prefix; return true, "Goblin" end
+  commands["ffrap_trap"]("ffrap_trap", {"slow", "Alice"})
 ''')
-L.execute('commands["ffrap_dlprobe"]("ffrap_dlprobe", {"hp", "0"})')
-assert list(L.eval("G.dlSet").values()) == ["1001 0 setter", "1002 0 setter"], list(L.eval("G.dlSet").values())
-assert any("dlprobe: hp on the seed's save" in m for m in logged()), logged()
-assert any("dlprobe: set stub" in m for m in logged()) and any("dlprobe: party stub" in m for m in logged())
-L.execute('G.dlSet = {}; commands["ffrap_dlprobe"]("ffrap_dlprobe", {"hp", "1", "1002", "save"})')
-assert list(L.eval("G.dlSet").values()) == ["1002 1 save"], list(L.eval("G.dlSet").values())
-L.execute('G.dlSet = {}; commands["ffrap_dlprobe"]("ffrap_dlprobe", {"hp", "5", "save"})')
-assert list(L.eval("G.dlSet").values()) == ["1001 5 save", "1002 5 save"], list(L.eval("G.dlSet").values())
-L.execute('G.dlSet = {}; commands["ffrap_dlprobe"]("ffrap_dlprobe", {"hp"})')
-assert len(L.eval("G.dlSet")) == 0, "no value: nothing is set"
-# Round 173: `call` hands the target, the function and the rest of the words to game.lua
-L.execute('''
-  G.dlCalls = {}
-  function G.DLProbeCall(target, fn, words, say)
-    G.dlCalls[#G.dlCalls + 1] = target .. " " .. fn .. " " .. table.concat(words, ",")
-    return "call stub"
-  end
-''')
-L.execute('commands["ffrap_dlprobe"]("ffrap_dlprobe", {"call", "unit2", "AddContEffect", "1071", "unit1"})')
-assert list(L.eval("G.dlCalls").values()) == ["unit2 AddContEffect 1071,unit1"], list(L.eval("G.dlCalls").values())
-assert any("dlprobe: call stub" in m for m in logged()), logged()
-L.execute('commands["ffrap_dlprobe"]("ffrap_dlprobe", {"call", "unit2"})')
-assert len(L.eval("G.dlCalls")) == 1, "no function: nothing is called"
-# Round 177: `dead` sends the update for each unique id in a comma list
-L.execute('''
-  G.dlDead = {}
-  function G.DLProbeSendDead(uids, say)
-    for _, u in ipairs(uids) do G.dlDead[#G.dlDead + 1] = u end
-    return { "dead stub" }
-  end
-  function G.DLProbeUids(say) end
-''')
-L.execute('commands["ffrap_dlprobe"]("ffrap_dlprobe", {"dead", "0,1"})')
-assert list(L.eval("G.dlDead").values()) == [0, 1], list(L.eval("G.dlDead").values())
-assert any("dlprobe: dead stub" in m for m in logged()), logged()
-L.execute('commands["ffrap_dlprobe"]("ffrap_dlprobe", {"dead", "x"})')
-assert len(L.eval("G.dlDead")) == 2, "no unique id: nothing is sent"
-# Round 178: `decide` takes an optional unique id; `decidewatch off` turns the watch off
-L.execute('''
-  G.dlDecide = {}
-  function G.DLProbeDecide(uid, say)
-    G.dlDecide[#G.dlDecide + 1] = tostring(uid)
-    return { "decide stub" }
-  end
-  function G.DLProbeWatchDecide(on, say) G.dlDecide[#G.dlDecide + 1] = "watch " .. tostring(on); return "watch stub" end
-''')
-L.execute('commands["ffrap_dlprobe"]("ffrap_dlprobe", {"decide"})')
-L.execute('commands["ffrap_dlprobe"]("ffrap_dlprobe", {"decide", "1"})')
-L.execute('commands["ffrap_dlprobe"]("ffrap_dlprobe", {"decidewatch"})')
-L.execute('commands["ffrap_dlprobe"]("ffrap_dlprobe", {"decidewatch", "OFF"})')
-assert list(L.eval("G.dlDecide").values()) == ["nil", "1", "watch true", "watch false"], list(L.eval("G.dlDecide").values())
-assert any("dlprobe: decide stub" in m for m in logged()), logged()
-# Round 180: `values`, `arrays`, and `defend` (DeathLink's own Defend, no mode since round 181)
-L.execute('''
-  G.dlRound180, G.realDefend = {}, G.DeathLinkDefend
-  function G.DLProbeValues(out) G.dlRound180[#G.dlRound180 + 1] = "values"; out("values stub") end
-  function G.DLProbeArrays(say) G.dlRound180[#G.dlRound180 + 1] = "arrays"; return { "arrays stub" } end
-  function G.DeathLinkDefend(say, mode) G.dlRound180[#G.dlRound180 + 1] = "defend " .. tostring(mode); return "decided" end
-''')
-for words in (["values"], ["arrays"], ["defend"], ["defend", "skill"]):
-    L.execute(f'commands["ffrap_dlprobe"]("ffrap_dlprobe", {{{", ".join(repr(w).replace(chr(39), chr(34)) for w in words)}}})')
-assert list(L.eval("G.dlRound180").values()) == ["values", "arrays", "defend nil", "defend nil"], \
-    list(L.eval("G.dlRound180").values())
-assert any("dlprobe: defend: decided" in m for m in logged()) and any("dlprobe: arrays stub" in m for m in logged())
-L.execute("G.DeathLinkDefend = G.realDefend")
-print("dlprobe command: ok")
+tick(6)
+assert len(L.eval("G.trapCasts")) == 0, "no battle"
+L.execute('G.trapParty = { { name = "Rain", hp = 100 } }')
+tick(6)
+assert list(L.eval("G.trapCasts").values()) == ["trap 230160 Trap from Alice: "]
+assert any("trap: statuses: Rain: Slow" in m for m in logged()), logged()
+L.execute('commands["ffrap_trap"]("ffrap_trap", {"sleep"})')
+tick(1)
+assert list(L.eval("G.trapCasts").values())[1:] == ["trap 235000 Trap: "]
+L.execute("G.trapParty = nil")
+tick(1)
+assert L.eval("G.trapUnlabelled") == "trap"
+L.execute("G.BattleParty = G.realParty")
+print("trap command: ok")
 
 # DeathLink: `cfg deathlink 1` turns it on. In the seed's save, a party wiped out in a battle sends
 # one death line. A DeathLink received in a battle has an enemy cast Execution, then Defend is decided,
