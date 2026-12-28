@@ -2070,7 +2070,7 @@ function save.newStartTick()
     state.welcomeAt = state.ticks + state.WELCOME_DELAY_TICKS
     -- IDEAS.md idea 72: no random battles come on a Dirnado start until a map loads.
     if a == game.FOOT_STARTS.dirnado then
-        notify("Walk into Dilmagia and out again: no random battles come until you do")
+        notify("Change maps to enable random encounters")
     end
 end
 

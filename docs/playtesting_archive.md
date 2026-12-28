@@ -2816,6 +2816,14 @@ Passed, every open check.
 - **Round 213:** Normal's band at level 1 off Grandshelt, at party level 3 to 5 in Grandshelt, and at 20 to 30 in a region ahead; the 6% cut for an empty slot; the later logic for Salome, Jotunn and Malboro Varietas; Casual on a `mixed_skill_chaos` seed.
 - **Round 212:** a passive that came as an item has its effect with no AP spent.
 
+## Round 227 (the user, 2026-12-28: no Libra before the Libra item, idea 30; built: mod 1.2.0 build 9bd7383d, apworld build b81a02b1)
+
+**Results (the user, 2026-12-28, with the log):** passed. The two optional checks, with progressive skills and with mixed chaos, are left to testers.
+- **Before the item:** Nichol has no Libra at level 2, or after a save and load. A Vision's skill list shows no Libra and no gap, and its other skills work.
+- **After it:** everyone has Libra, and the Visions' rows came back 2 s later (24 slots). A scan sends its check.
+- **Another save** has Nichol's and the Visions' own Libra.
+- **Left from round 226:** the MRP notice's new wording is right. The Dirnado notice shows, and random battles come after a map change. The user asked for a shorter one, now "Change maps to enable random encounters".
+
 ## Round 226 (the user, 2026-12-28: Librasanity, MRP items and enemies scanned from the start, ideas 30 and 80; built: mod 1.2.0 build aeeb8fe1, apworld build c219b300)
 
 **Results (the user, 2026-12-28, with the log):** passed, but for the Dirnado notice, which was not tried.

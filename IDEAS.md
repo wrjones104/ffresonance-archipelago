@@ -406,7 +406,7 @@ Along the same lines, I would also want an option for players to start with all 
 - Found off-line: six sources, all of the one skill 210220. Nichol at level 2, and Leah, Ayaka, Aileen, Cloud and Vaan before any awakening. No gear and no Mastery Rank has it. "Libra Lenses" (12009) is only a name in the text, with no item.
 - Each of those Visions has another active before awakening, so clearing its Libra slot leaves it one.
 
-**Built in round 227 (mod build 9bd7383d, apworld build b81a02b1, to test):** with `librasanity_libra: item`, the Libra item is the seed's only Libra.
+**Built in round 227 (mod build 9bd7383d, apworld build b81a02b1; passed in game):** with `librasanity_libra: item`, the Libra item is the seed's only Libra.
 - Not shuffled: the mod takes Libra off Nichol's list and level row, and out of the five Visions' rows (the skills after it move up, as no row of the game's has a gap). The Visions' come back with the item.
 - Party skills vanilla: the item takes the place of "Nichol: Libra". Nichol's level 2 is still a check. With progressive skills he has one copy less, and the logic and the mod both pass over Libra.
 - Chaos and mixed chaos: another active skill of the same deal, picked at random and never a signature move, is dealt for each Libra (decided with the user).
@@ -588,7 +588,7 @@ Along the same lines, I would also want an option for players to start with all 
 
 **Off-line (2026-12-28):** boxes 3101 and 3102 have nothing unusual in the level (priority 100, no condition), so the cause is not in their data. The exe has two calls that may load a map again, `RequestTransition` and `ExecuteTransition`. Round 225 asks for their arguments (`ffrap_functions CPP_MapManager`). Another way, with no such call: start the new game inside Dilmagia, so the player's own walk out is the map change.
 
-**Round 225 (2026-12-28): no map reload from Lua.** `CPP_MapManager` does not have either call as a function. Round 226 (mod build aeeb8fe1) shows a notice on a Dirnado start instead: walk into Dilmagia and out again.
+**Round 225 (2026-12-28): no map reload from Lua.** `CPP_MapManager` does not have either call as a function. Round 226 (mod build aeeb8fe1) shows a notice on a Dirnado start instead (passed; since then it reads "Change maps to enable random encounters").
 
 **To find out:** what a map load resets that a teleport within the world map does not, and why only Dirnado needs it. The way left to try: start the new game inside Dilmagia (map 2060, the title's `TransitionMapId`). The player's spot there and the Airship's parking are untested, and a broken start is worse than the notice.
 
