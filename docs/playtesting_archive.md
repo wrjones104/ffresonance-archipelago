@@ -2816,6 +2816,15 @@ Passed, every open check.
 - **Round 213:** Normal's band at level 1 off Grandshelt, at party level 3 to 5 in Grandshelt, and at 20 to 30 in a region ahead; the 6% cut for an empty slot; the later logic for Salome, Jotunn and Malboro Varietas; Casual on a `mixed_skill_chaos` seed.
 - **Round 212:** a passive that came as an item has its effect with no AP spent.
 
+## Round 226 (the user, 2026-12-28: Librasanity, MRP items and enemies scanned from the start, ideas 30 and 80; built: mod 1.2.0 build aeeb8fe1, apworld build c219b300)
+
+**Results (the user, 2026-12-28, with the log):** passed, but for the Dirnado notice, which was not tried.
+- **Scan checks:** each scan's check goes out after a win and after an escape, and three scans in one battle send three. A member who joins later has Libra. A save that is not the seed's sends nothing.
+- **246 scans are not too many:** "The whole point of it is to be a lot". Whether every enemy is where the list says needs more play, and testers.
+- **MRP items:** both the MRP and the gil in its place work, and 50, 150 and 400 feel fine. The user asked for the notice to say "x MRP converted to x gil".
+- **Enemies scanned from the start** show their weaknesses, bosses too. The log has 511 records changed at the first load, with no crash.
+- **Libra as an item** teaches everyone when it comes, after a save and load too. Until then Nichol can still use his own. The user wants every source of Libra blank until the item arrives.
+
 ## Round 225 (the user, 2026-12-28: the Librasanity probe and MRP, ideas 30, 72 and 80; built: mod 1.2.0 build d58c4253, apworld unchanged, f3b49dfb)
 
 **Built:** `ffrap_libra` (watch, give, take, mark), and `ffrap_mastery add <n>`.

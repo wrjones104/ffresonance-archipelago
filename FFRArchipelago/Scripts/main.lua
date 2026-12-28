@@ -572,7 +572,7 @@ local GRANTS = {
         if #given > 0 then return "ok", table.concat(given, "; ") end
         local gil = it.id * state.GIL_PER_MRP
         local code, detail = game.GrantGil(gil)
-        if code == "ok" then notify("Nobody wears a Vision, so " .. it.id .. " MRP came as " .. gil .. " gil") end
+        if code == "ok" then notify(it.id .. " MRP converted to " .. gil .. " gil") end
         return code, detail
     end,
 }

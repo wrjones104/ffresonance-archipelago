@@ -393,7 +393,7 @@ Along the same lines, I would also want an option for players to start with all 
 
 **Round 225 passed (2026-12-28):** the save gets `IsAnalyzed` as the battle ends, on a win and on an escape, and a lost battle keeps nothing. All eight members can use Libra. `IsAnalyzed` alone shows details, not weaknesses: those are in `analyzedElments`.
 
-**Built in round 226 (mod build aeeb8fe1, apworld build c219b300, to test):**
+**Built in round 226 (mod build aeeb8fe1, apworld build c219b300; passed in game):**
 - `librasanity`: 246 locations, `scan:<unit>`, named after the enemy and the place it is most common ("Scan: Goblin (...)"). The boxes and their enemies are in `data/game/encounter_boxes.tsv`. Logic asks for Libra and any one place the enemy is met. Eight enemies under 1 battle in 10 hold only filler.
 - Fewer than the 255 guessed above: nine more are only on maps closed at story 8000 or with no way in.
 - `librasanity_libra`: everyone, item or vanilla. Vanilla follows the shuffled skills and Visions, and turns into everyone, with a warning, when nobody in the seed would have Libra.
@@ -402,7 +402,12 @@ Along the same lines, I would also want an option for players to start with all 
 - `ffrap_libra` lists the enemies left, by area.
 - Assumed, not known: on foot, the world map's small boxes with a priority of 500 or more need the Airship, and the Crystal Tower's deeper boxes are past Behemoth.
 
-**Left:** enemysanity (`defeatNum`), after Librasanity's test.
+**Asked after round 226 (the user, 2026-12-28): with `librasanity_libra: item`, no one has Libra until the item arrives.** Nichol and the Visions included, so no scan check can be made before it. The logic already asks for the item; the game still lets those six scan early.
+- Found off-line: six sources, all of the one skill 210220. Nichol at level 2, and Leah, Ayaka, Aileen, Cloud and Vaan before any awakening. No gear and no Mastery Rank has it. "Libra Lenses" (12009) is only a name in the text, with no item.
+- Each of those Visions has another active before awakening, so clearing its Libra slot leaves it one.
+- Proposed, not decided: the seed deals no Libra of its own in this mode. The one item takes the place of "Nichol: Libra" in the pool, and any slot that would hold Libra gives nothing extra. Chaos needs a choice: leave those slots empty, or fill them with other skills.
+
+**Left:** enemysanity (`defeatNum`).
 
 ## 45. Quest second rewards, and stat bonuses as items
 
@@ -658,6 +663,4 @@ Along the same lines, I would also want an option for players to start with all 
 
 **Round 225 passed (2026-12-28):** the write works for a Vision never worn in a battle, the menu shows the rank at once, and the ranks' checks go out.
 
-**Built in round 226 (mod build aeeb8fe1, apworld build c219b300, to test):** 50 MRP, 150 MRP and 400 MRP, in the filler of every seed. With no Vision worn by anyone, the item comes as 20 gil a point.
-
-**To find out:** which sizes feel good.
+**Built in round 226 (mod build aeeb8fe1, apworld build c219b300; passed in game):** 50 MRP, 150 MRP and 400 MRP, in the filler of every seed. With no Vision worn by anyone, the item comes as 20 gil a point. The user finds the three sizes fine.
