@@ -564,18 +564,6 @@ Along the same lines, I would also want an option for players to start with all 
 
 **To find out:** which caps feel right, and whether EXP, gil and MRP stopping at the cap slows a run too much.
 
-## 76. Umbra's second fight as a boss location
-
-**The user (2026-12-23):** add Umbra to the next release, in the Wandering Lands, where Archwitch Fina stands on the Battlefield.
-
-**Known (off-line):**
-- Group 9049, unit 2067, level 50 (tier D), 260,000 HP, map 3272. Weak to light, halves dark. He counters light attacks, and charges power when hit by anything else.
-- His script (7180) only plays `C07_718_01`'s lines at the start. The fight has no lose event, guest or fixed party.
-- Maps 3272 and 10042 share their layout: the save point is at (16688, -825, 203) on both. So Fina's spot (16981, 1662, 302) should hold for him, as a `spot` boss with battle sprite 2067.
-- The game's own door to him (uid 3) is off from story 7090, and needs no change.
-
-**Built (round 219, mod 1.1.6 build 33c2a3d7, apworld build e83757eb):** `boss:9049` and its Crystal Fragment, with win flag 1966. The logic asks for tier D and for light or dark resistance. He has a pin and a face in the PopTracker pack. He stands there only in seeds that hold him (`cfg umbra`), so he needs a new seed. The fight and its checks passed (the user, 2026-12-23). His checks also ask for Tellus in the Forest Path (the user, commit 9cf2b15, apworld build d50d7072). Losing to him and an older seed passed too. Only his difficulty is still to test, by the testers.
-
 ## 77. The story's music for Leviathan and the Cave of Waters
 
 **From players (the user, 2026-12-23):** Leviathan's fight should have its own music, and the Cave of Waters the track with Luka's voice.

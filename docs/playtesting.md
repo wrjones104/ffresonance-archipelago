@@ -2,41 +2,31 @@
 
 Only open items that still need to be tested in game live here. Once tested, record the results in [docs/playtesting_archive.md](playtesting_archive.md) and remove completed items from this file. Automated suite tests are documented in [tests/README.md](../tests/README.md).
 
-Current builds: mod and world `1.1.7` (mod build `e7fbfa8e`, apworld build `f3b49dfb`), in `dist/release/v1.1.7`, packaged from a256e90 on `release/1.1` and not released yet. `main` is at 1.2.0 with the same changes. The last release is v1.1.6 (stable, tag `1.1.6`, from 31abe95, 2026-12-26: mod build `4ce0630a`, the same apworld build).
+Current builds: `main` is mod and world `1.2.0` (mod build `4d6d7681`, apworld build `f3b49dfb`). v1.1.7 is not released: its package (mod build `e7fbfa8e`, from a256e90 on the laptop's `release/1.1`) is from before round 224 and has to be made again. The last release is v1.1.6 (stable, tag `1.1.6`, from 31abe95, 2026-12-26: mod build `4ce0630a`, the same apworld build).
 
 Install: copy `Scripts`, `Assets` and the apworld from `dist`. Send the `[FFRAP]` lines of `UE4SS.log`. If the game crashes, send `Mods/FFRArchipelago/ap_trace.txt`, the crash folder, and the log before starting the game again.
 
 ## Open
 
-### Round 223: boss HP, Sanctity and quiet DeathLinks (before v1.1.7 is released)
+### Round 224: the save cards' Archipelago line on both computers (before v1.1.7 is released)
 
-Copy `Scripts` from `dist/release/v1.1.7/FFRArchipelago.zip`. A v1.1.6 seed goes on as it is. Your last settings were Custom on, with both strengths saved as Casual: turn **AP: Custom scaling** off and set **both** strengths to Normal.
+The gold line on the Load and Save cards now goes with Steam Cloud. Copy `Scripts` to both computers, from the same commit. No new seed is needed. Quit the game, and let Steam finish its sync, before you change computers.
 
-- [ ] The log shows `version 1.1.7 (build e7fbfa8e)`.
-- [ ] The `scale:` line at party level 25 to 30 with four members reads `bosses centre ... (103%), ... HP 75%, power 100%`.
-- [ ] A story boss around level 30 to 40 on Normal: say how long it took and whether it still feels too long. The `battle: won` line has the seconds.
-- [ ] Sanctity, with Lux (the write that is not proven). In a dungeon with a closed chest, with Custom on and **Boss power (%)** at 100, run `ffrap_bossfight 9039 quiet` and open the chest. In the battle, run `ffrap_scale show lux`, and note what Banishga hits for. Load the save, set Boss power to 50, close the menu, and do it again. The second `in battle:` line should have a `Divine` of about half the first, the same `Mind`, and Banishga should hit for clearly less. Send both logs. Load the save after, and do not save over it.
-- [ ] A boss that heals or uses Light magic does not heal for 0, hit for 0, or hit for a huge number.
+- [ ] The log shows `version 1.2.0 (build 4d6d7681)` and `save cards: GameSaveDataFFRAP.sav beside the game's saves goes with Steam Cloud`.
+- [ ] The Load screen lists the same saves as before: no extra slot, no damaged one, and loading works.
+- [ ] Save once on the first computer and quit. On the second, open the Load screen before you load anything: those saves show their line, with the slot name and server.
+- [ ] Save on the second computer and quit. The first one shows the line for that save.
+
+### Round 223: Sanctity and quiet DeathLinks (before v1.1.7 is released)
+
+- [ ] Sanctity in a battle. One fight with Lux is enough now, at any level: run `ffrap_scale show lux` in it and send the log. The `in battle:` line's `Divine` should be about the row line's `Mind` and `Divine` added together, not `Mind` alone.
 - [ ] A DeathLink received in the field shows nothing on screen, and the next battle has the cast. The log has `held for the next battle`.
-
-### Round 222: progressive Mastery Ranks
-
-`mastery_rank_items: progressive` gives each Vision one item, such as "Progressive Y'shtola Mastery Rank". Each copy teaches the skill of its next rank. Copy `Scripts` and the apworld, and generate a new seed with `shuffle_mastery_ranks: vanilla` and `mastery_rank_items: progressive`.
-
-- [ ] Optional: with `mastery_rank_checks: each_character`, "Progressive Y'shtola Mastery Rank (Lid)" gives the skill to Lid only.
-
-### Round 219: Umbra, and the story's music
-
-Everything passed but his difficulty, which goes to the testers: the user beat him with the scaling turned down. He is in the highest tier (D). Umbra needs a new seed with `include_bosses` on.
-
-- [ ] Say how hard he is at your level. He is weak to light, but counters light hits. Any other hit makes him charge power.
 
 ### Round 218: Chloe's weapon event and the Bow's pedestal (PR #4)
 
 Chloe's weapon event is a check now ("Quest: Chloe's Weapon"), and its Ancient Bow opens Dabih's pedestal in the Chamber of Arms, a check with `include_chamber_of_arms` on. Copy `Scripts` and the apworld, and generate a new seed with `include_side_quests` and `include_chamber_of_arms` on.
 
 - [ ] Say how hard Dabih is at your level. He is weak to ice and light, and the logic asks for one of them.
-- [ ] On a seed made before this build, with the side quests on (a 1.0.1 or 1.1.4 seed): Chloe gives the real Ancient Bow, and no `check quest:100` line comes.
 
 ### Round 217: the bosses' new flags
 

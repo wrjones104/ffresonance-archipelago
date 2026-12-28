@@ -223,6 +223,8 @@ Live `BP_MapGimmick_FieldItem*` actors can report a different `m_UniqueId` than 
 
 Save slots are tracked by `SavedDateTime.Ticks` via `GameSaveDataSummaryMap` rather than slot number alone so saves copied across slots remain bound to the same AP session.
 
+Steam Cloud takes only `GameSaveData*.sav` from the game's save folder, `%LOCALAPPDATA%\FFRS\Steam\<Steam ID>` (44 files, 30 MB). `cards.lua` keeps its slot records there as `GameSaveDataFFRAP.sav`, a plain text copy of `ap_saves.txt`, so the save cards' line shows on another computer (round 224). Steam sets `STEAMID` for the game, which names the folder.
+
 `CPP_VM_Party:AddUnit` leaves party flags incomplete on its own (`JoinStatus`, `IsUsable`, and gear/EXP behavior), so character grants call `G.FinishJoin`, and `G.SyncSlotLevel` keeps Rain's level synchronized while unjoined in open-world mode.
 
 `G.VisionShopGuard` protects vision-upgrade behavior by toggling shopkeeper rows between `EVENT_SEQUENCE` and `EVENT_BLUEPRINT`, paired with a post-hook on `CPP_BFL_VisionUpgrade:IsVisionUpgrade`.

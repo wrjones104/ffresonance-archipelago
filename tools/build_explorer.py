@@ -1243,7 +1243,7 @@ tr:hover td { background: color-mix(in srgb, var(--accent) 5%, transparent); }
           <summary>Under the hood: table patches and load/save card injection</summary>
           <div class="hood-body">
             <p><strong>Table patches persist in memory:</strong> chest blanking, quest rewrites, and shop edits modify shared DataTables that stay loaded until restart. Loading a vanilla save after playing an AP save triggers a restart warning.</p>
-            <p><strong>Save card labeling:</strong> <code>cards.lua</code> matches each slot card's <code>SavedDateTime.Ticks</code> against <code>ap_saves.txt</code> and paints a gold line showing <code>slotName (server)</code>. If a vanilla save overwrites that slot, the ticks mismatch clears the record.</p>
+            <p><strong>Save card labeling:</strong> <code>cards.lua</code> matches each slot card's <code>SavedDateTime.Ticks</code> against <code>ap_saves.txt</code> and paints a gold line showing <code>slotName (server)</code>. If a vanilla save overwrites that slot, the ticks mismatch clears the record. A copy named <code>GameSaveDataFFRAP.sav</code> sits beside the game's saves, so Steam Cloud carries the line to another computer.</p>
           </div>
         </details>
       </div>

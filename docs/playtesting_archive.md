@@ -2816,6 +2816,16 @@ Passed, every open check.
 - **Round 213:** Normal's band at level 1 off Grandshelt, at party level 3 to 5 in Grandshelt, and at 20 to 30 in a region ahead; the 6% cut for an empty slot; the later logic for Salome, Jotunn and Malboro Varietas; Casual on a `mixed_skill_chaos` seed.
 - **Round 212:** a passive that came as an item has its effect with no AP spent.
 
+## Round 224 (the user, 2026-12-28: the save cards' line on both computers; built: mod 1.2.0 build 4d6d7681, apworld unchanged, f3b49dfb)
+
+**Asked:** the Archipelago line on the Load and Save cards is only there on the computer that made the save, which is hard when you play on two.
+
+**Why:** the seed and the item count are in the save itself (round 77), but the server and slot name are in `ap_saves.txt`, in the mod's folder. A card is drawn before its save is loaded, from a summary with no room for text, and the `.sav` files are not readable from outside the game.
+
+**Found off-line:** Steam Cloud takes `GameSaveData*.sav` from `%LOCALAPPDATA%\FFRS\Steam\<Steam ID>`, up to 44 files and 30 MB (the app's `ufs` entry in Steam's `appinfo.vdf`). Steam starts the game with `STEAMID` set to that folder's name, read from the running game on UE4SS v4.0.0.
+
+**Built:** `cards.lua` keeps the same records in `GameSaveDataFFRAP.sav` in that folder too. At start it reads both files and takes the later save of each slot. Started without Steam, it uses `ap_saves.txt` alone. The game looks its saves up by slot number and shows none of the other mods' files in that folder, so it should not see this one. Not tested in game yet: the checks are in [playtesting.md](playtesting.md).
+
 ## Round 223 (the user, 2026-12-27: boss HP, Sanctity, quiet DeathLinks; built: mod 1.1.7 build e7fbfa8e on `release/1.1`, apworld build unchanged, f3b49dfb)
 
 **Reports on v1.1.6:**
@@ -2831,7 +2841,14 @@ Passed, every open check.
 | Dragon (9076) | 33 | Custom 103/75/75 | 89,000 (Normal: 160,000) | 241 s |
 | Gelidus (9044) | 34 | Custom 103/75/75 | 102,000 (Normal: 183,000) | 274 s |
 
-**Built:** Normal's bosses end at 103% level, 75% HP and 100% power, Casual's at 100/65/90 and Expert's at 110/95/110. The Custom boss sliders default to 103, 75 and 100. Boss power reaches Sanctity through `Divine`. A received DeathLink is only logged. `ffrap_scale show` in a battle logs the live stats. The reasons are in open_world.md, section 5; the in-game checks are open in playtesting.md.
+**Built:** Normal's bosses end at 103% level, 75% HP and 100% power, Casual's at 100/65/90 and Expert's at 110/95/110. The Custom boss sliders default to 103, 75 and 100. Boss power reaches Sanctity through `Divine`. A received DeathLink is only logged. `ffrap_scale show` in a battle logs the live stats. The reasons are in open_world.md, section 5.
+
+**Results (the user, 2026-12-27 on the laptop, and 2026-12-28 on the desktop with `main`, mod 1.2.0 build 358aa246, UE4SS v4.0.0):** the scaling passed. The laptop's log is not here.
+- The `scale:` line at party level 25 to 30, and a story boss around level 30 to 40 on Normal (the laptop).
+- A few Cave Masters that use Rejuvenation healed as they should (the laptop). No boss with the common Cure spells was fought.
+- Lux (9039) at party level 3 with Fina and Sakura, on Normal: won in 573 s, and nothing about her attacks stood out. The boss line read `107%, HP 84%, power 82%`.
+- `scale.txt` has her row from after that fight, at party level 5: Mind 53 and Divine -10, so a Sanctity of 43, 82% of 53. So the row holds what boss power asks for. What the battle itself reads is still open, as `ffrap_scale show lux` was not run in it.
+- No DeathLink was received, so the quiet one is still open.
 
 ## Round 222 (the user, 2026-12-23: progressive Mastery Ranks; built: mod 1.1.6 build 4ce0630a, apworld build 3e0ad6c8)
 
@@ -2846,6 +2863,8 @@ Passed, every open check.
 - The user asked why Lid got "Lid: Mechamog Scan" with progressive party skills. It is as designed: the six Mechabo quest skills have no level, so `Progressive Lid Skill` leaves them out, and each is always its own item (idea 28). The option's text and the README say so now (apworld build f3b49dfb, text only).
 - A boss win stays in the save (round 217's open check): with Umbra beaten and saved, a load of the save from before the fight brought him back, and a load of the save from after it kept him gone. The `boss flags:` line came once in the whole log. The game was not restarted in between, but the win and the mark of the move are both flags in the save.
 - Off-line, 266 seeds with random options, solo and two players: 259 filled and can be won. The other 7 stopped with the "Turn off a shuffle option" message, as they had more items than filler to replace.
+
+**The rest (the user, 2026-12-27):** passed. With `each_character`, "Progressive Y'shtola Mastery Rank (Lid)" gives the skill to Lid only.
 
 ## Round 221 (the user, 2026-12-23: the Seed tab; built: mod 1.1.6 build 76eb66f0, apworld unchanged, d50d7072)
 
@@ -2893,6 +2912,8 @@ The leftover tutorial scenes (idea 78) are not in this round, as the user wanted
 - A save that is not a seed's has the game's own music. With `music_shuffle` on, both places play a shuffled track.
 - How hard he is stays open, as the user had the scaling turned down. The user wants him in the highest tier: he is close to the last story boss before the Crystal Tower, and very hard in the base game. He is in it (D, level 50).
 
+**His difficulty (the user, 2026-12-27):** in line with the other bosses. He stays in tier D.
+
 ## Round 218 (2026-12-22: PR #4 by SoriiOnABudget merged; built: mod 1.1.5 build d768d986, apworld build fa2ecaa3)
 
 **Merged:** the PopTracker maps, pins, counters and hint marks (idea 47), Chloe's weapon event as "Quest: Chloe's Weapon" (`quest:100`), and Dabih, the Bow's pedestal, as a Chamber of Arms location. The PR's own notes called this round 215.
@@ -2905,6 +2926,8 @@ The leftover tutorial scenes (idea 78) are not in this round, as the user wanted
 Not tested in game yet: the checks are in [playtesting.md](playtesting.md).
 
 **Results (the user, 2026-12-23, mod 4ce0630a, apworld 3e0ad6c8):** passed: Chloe's event gives the Archipelago item and sends `quest:100`, no Ancient Bow comes with it, and Dabih's pedestal starts the fight and sends `boss:9952`. His difficulty and an older seed are still open.
+
+**An older seed (the user, 2026-12-27):** passed. Chloe gives the real Ancient Bow, and no `quest:100` check goes out. Only Dabih's difficulty is open.
 
 ## Round 217 (the user, 2026-12-21: no Lazarov on the balcony; built: mod 1.1.5 build 1513238c, apworld unchanged, f1ee6044)
 

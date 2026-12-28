@@ -5941,7 +5941,7 @@ state.masteryList.setup({ G = game, awakening = state.awakening, log = log, mark
     result = function() state.checksDue = true end,
     logo = LOGO_PATH, star = MOD_DIR .. "Assets/star_received.png" })
 loadState()
-state.cards.load(MOD_DIR .. "ap_saves.txt")
+state.cards.load(MOD_DIR .. "ap_saves.txt", state.cards.cloudPath())
 loadSeen()
 readCrossings()
 for _, f in ipairs(bridge.readOut()) do
@@ -5951,6 +5951,9 @@ bridge.write("hello", VERSION, PROTOCOL)
 if state.seed then bridge.write("seed", state.seed) end
 readInbox(true)
 log("version " .. VERSION .. " (build " .. bridge.build(MOD_DIR) .. ") loaded from " .. MOD_DIR .. ", " .. state.applied .. " items already applied")
+-- The folder's name is the player's Steam ID and logs get shared, so only the file is named.
+log("save cards: " .. (state.cards.cloudPath() and state.cards.CLOUD_NAME .. " beside the game's saves goes with Steam Cloud" or
+    "no Steam ID, so the Archipelago lines stay on this computer"))
 if randomizerWarning then log(randomizerWarning) end
 
 -- A dialog class that is not loaded yet costs about 7 ms to look for, and OpenDialog's own hook looks

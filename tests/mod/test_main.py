@@ -25,6 +25,10 @@ if os.path.exists(WORK):
     shutil.rmtree(WORK)
 shutil.copytree(SRC, WORK, ignore=shutil.ignore_patterns("ap_*.txt", "*.tsv", "ffrap_dump.txt"))
 SCRIPTS = os.path.join(WORK, "Scripts").replace("\\", "/")
+# Round 224: the mod also writes beside the game's saves, so the tests give it a save folder of their own.
+APPDATA, STEAM_ID = os.path.join(MODS, "AppData").replace("\\", "/"), "76561190000000000"
+CLOUD_RECORDS = os.path.join(APPDATA, "FFRS", "Steam", STEAM_ID, "GameSaveDataFFRAP.sav")
+os.makedirs(os.path.dirname(CLOUD_RECORDS))
 VERSION = re.search(r'local VERSION = "([^"]+)"', open(os.path.join(SRC, "Scripts", "main.lua"), encoding="utf-8").read()).group(1)
 
 
@@ -40,6 +44,7 @@ def read(name):
 def runtime():
     L = lua54.LuaRuntime(unpack_returned_tuples=True)
     L.execute(f'package.path = "{SCRIPTS}/?.lua;" .. package.path')
+    L.execute(f'os.getenv = function(name) return ({{ LOCALAPPDATA = "{APPDATA}", STEAMID = "{STEAM_ID}" }})[name] end')
     return L
 
 
@@ -820,7 +825,7 @@ print("sessions: ok")
 
 
 # 5. 0.5.0: each session belongs to one save
-for name in ("ap_in.txt", "ap_out.txt", "ap_state.txt", "seen.tsv", "ap_saves.txt"):
+for name in ("ap_in.txt", "ap_out.txt", "ap_state.txt", "seen.tsv", "ap_saves.txt", CLOUD_RECORDS):
     if os.path.exists(path(name)):
         os.remove(path(name))
 open(path("seen.tsv"), "w", encoding="utf-8", newline="\n").write("chest\t2002\t7\t3020:1\t209\t3\t-1\t\n")
@@ -928,6 +933,7 @@ G.slotOf = L.table_from({"500": 2, "600": 3, "700": 4})
 tick(1)
 assert state_slots() == "2,4", state_slots()
 assert card_records()[4] == ("700", "S5:0:1", SERVER, PLAYER), card_records()
+assert open(CLOUD_RECORDS, encoding="utf-8").read() == read("ap_saves.txt"), "round 224: the copy for Steam Cloud"
 assert L.eval("package.loaded.game.cardPasses") > 0, "the cards are looked at on the tick"
 
 # f: another game saves over slot 4: slot 4 is no longer linked

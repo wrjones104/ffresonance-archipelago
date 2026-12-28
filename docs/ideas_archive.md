@@ -1312,6 +1312,8 @@ Awakening a vision fully costs one of each tier, so 26 visions need 78. A defaul
 
 **Round 128 in game:** the records worked, but no card showed a line: `SlotIndex` is on the card's view model (`CPP_VM_SaveData`), not the card. **Round 129 (mod build 85f036b5):** the card's save is read from its view model, and its summary's timestamp picks the record. To test.
 
+**Round 224 (the user, mod build 4d6d7681):** the line was only on the computer that made the save. The records are also kept in `GameSaveDataFFRAP.sav`, beside the game's saves, a name Steam Cloud takes along. To test.
+
 ## 59. No main quest tracker on the field
 
 **Asked (the user, round 143, 2026-12-03):** take the main quest tracker ("Chapter 8 ...") off the top left of the screen. In the open world the story sits at chapter 8, so it points nowhere useful.
@@ -1672,3 +1674,19 @@ Awakening a vision fully costs one of each tier, so 26 visions need 78. A defaul
 **Built in round 164 (the user, mod build a93b27f8):** the Seed tab ends with a **Quality of life** section: fast travel from dungeons, the palace safes with no talk, and the scene skip as its setting has it. It passed in round 166, but the heading looked like an empty row.
 
 **Built in round 166 (the user, mod build 2e1c06b9):** no heading; each line starts "QoL:": "Fast travel from anywhere", "Oblivion Palace - skip talking to the princess", "Scene skip - instant" or "hold to skip".
+
+## 76. Umbra's second fight as a boss location
+
+**Status:** Implemented (round 219), released in v1.1.6.
+
+**The user (2026-12-23):** add Umbra to the next release, in the Wandering Lands, where Archwitch Fina stands on the Battlefield.
+
+**Known (off-line):**
+- Group 9049, unit 2067, level 50 (tier D), 260,000 HP, map 3272. Weak to light, halves dark. He counters light attacks, and charges power when hit by anything else.
+- His script (7180) only plays `C07_718_01`'s lines at the start. The fight has no lose event, guest or fixed party.
+- Maps 3272 and 10042 share their layout: the save point is at (16688, -825, 203) on both. So Fina's spot (16981, 1662, 302) should hold for him, as a `spot` boss with battle sprite 2067.
+- The game's own door to him (uid 3) is off from story 7090, and needs no change.
+
+**Built (round 219, mod 1.1.6 build 33c2a3d7, apworld build e83757eb):** `boss:9049` and its Crystal Fragment, with win flag 1966. The logic asks for tier D and for light or dark resistance. He has a pin and a face in the PopTracker pack. He stands there only in seeds that hold him (`cfg umbra`), so he needs a new seed. The fight and its checks passed (the user, 2026-12-23). His checks also ask for Tellus in the Forest Path (the user, commit 9cf2b15, apworld build d50d7072). Losing to him and an older seed passed too. Only his difficulty is still to test, by the testers.
+
+**His difficulty (the user, 2026-12-27):** in line with the other bosses, so he stays in tier D.

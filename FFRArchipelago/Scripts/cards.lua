@@ -5,32 +5,59 @@
 --   ap_saves.txt   one line per slot: slot <tab> save ticks <tab> session <tab> server <tab> player
 --                  session is the client's seed:team:slot; server and player may be empty (a
 --                  client older than round 128 did not send them).
+--
+-- Round 224 (the user, who plays on two computers): ap_saves.txt stays on one computer, so the same
+-- records are also kept beside the game's saves, where Steam Cloud carries them. It takes only
+-- `GameSaveData*.sav` from that folder, so the copy has such a name. The game finds its saves by
+-- slot number, so it should never open this one.
 
-local C = { path = nil, slots = {} }
+local C = { paths = {}, slots = {} }
+C.CLOUD_NAME = "GameSaveDataFFRAP.sav"
 
-function C.load(path)
-    C.path, C.slots = path, {}
+-- The copy Steam Cloud carries, or nil when the game was not started by Steam: Steam gives the
+-- game the user's ID, which names the save folder.
+function C.cloudPath()
+    local appData, steamId = os.getenv("LOCALAPPDATA"), os.getenv("STEAMID")
+    if not (appData and steamId) then return nil end
+    return appData .. "/FFRS/Steam/" .. steamId .. "/" .. C.CLOUD_NAME
+end
+
+-- Adds a file's records. The two copies differ after play on another computer, and the later save
+-- of a slot is the one the slot holds.
+local function read(path)
     local f = io.open(path, "r")
     if not f then return end
     for line in f:lines() do
         local slot, ticks, session, server, player = line:match("^(%d+)\t(%d+)\t([^\t]*)\t([^\t]*)\t([^\t\r]*)")
-        if slot then C.slots[tonumber(slot)] = { ticks = ticks, session = session, server = server, player = player } end
+        slot = tonumber(slot)
+        local known = slot and C.slots[slot]
+        if slot and not (known and tonumber(known.ticks) >= tonumber(ticks)) then
+            C.slots[slot] = { ticks = ticks, session = session, server = server, player = player }
+        end
     end
     f:close()
 end
 
+function C.load(path, cloudPath)
+    C.paths, C.slots = { path, cloudPath }, {}
+    for _, p in ipairs(C.paths) do read(p) end
+end
+
 local function write()
-    if not C.path then return end
-    local f = io.open(C.path, "w")
-    if not f then return end
-    local slots = {}
+    local slots, lines = {}, {}
     for slot in pairs(C.slots) do slots[#slots + 1] = slot end
     table.sort(slots)
     for _, slot in ipairs(slots) do
         local r = C.slots[slot]
-        f:write(table.concat({ slot, r.ticks, r.session, r.server, r.player }, "\t"), "\n")
+        lines[#lines + 1] = table.concat({ slot, r.ticks, r.session, r.server, r.player }, "\t") .. "\n"
     end
-    f:close()
+    for _, path in ipairs(C.paths) do
+        local f = io.open(path, "w")
+        if f then
+            f:write(table.concat(lines))
+            f:close()
+        end
+    end
 end
 
 -- The save in `slot` (timestamp `ticks`) holds this session's game. A server or player not given
