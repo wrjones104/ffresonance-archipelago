@@ -17,9 +17,8 @@ The gold line on the Load and Save cards now goes with Steam Cloud. Copy `Script
 - [ ] Save once on the first computer and quit. On the second, open the Load screen before you load anything: those saves show their line, with the slot name and server.
 - [ ] Save on the second computer and quit. The first one shows the line for that save.
 
-### Round 223: Sanctity and quiet DeathLinks (before v1.1.7 is released)
+### Round 223: quiet DeathLinks (before v1.1.7 is released)
 
-- [ ] Sanctity in a battle. One fight with Lux is enough now, at any level: run `ffrap_scale show lux` in it and send the log. The `in battle:` line's `Divine` should be about the row line's `Mind` and `Divine` added together, not `Mind` alone.
 - [ ] A DeathLink received in the field shows nothing on screen, and the next battle has the cast. The log has `held for the next battle`.
 
 ### Round 218: Chloe's weapon event and the Bow's pedestal (PR #4)

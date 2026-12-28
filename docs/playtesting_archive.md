@@ -2847,7 +2847,8 @@ Passed, every open check.
 - The `scale:` line at party level 25 to 30, and a story boss around level 30 to 40 on Normal (the laptop).
 - A few Cave Masters that use Rejuvenation healed as they should (the laptop). No boss with the common Cure spells was fought.
 - Lux (9039) at party level 3 with Fina and Sakura, on Normal: won in 573 s, and nothing about her attacks stood out. The boss line read `107%, HP 84%, power 82%`.
-- `scale.txt` has her row from after that fight, at party level 5: Mind 53 and Divine -10, so a Sanctity of 43, 82% of 53. So the row holds what boss power asks for. What the battle itself reads is still open, as `ffrap_scale show lux` was not run in it.
+- `scale.txt` has her row from after that fight, at party level 5: Mind 53 and Divine -10, so a Sanctity of 43, 82% of 53. So the row holds what boss power asks for.
+- Sanctity in a battle (the desktop, 2026-12-28): passed. `ffrap_scale show lux` in a second fight with her, at party level 3: the row has Mind 38 and Divine -7, and the battle reads Mind 38 and Divine 31. So `GetDivine` gives the whole Sanctity, at 82% of Mind, and her magic defense keeps the full 38.
 - No DeathLink was received, so the quiet one is still open.
 
 ## Round 222 (the user, 2026-12-23: progressive Mastery Ranks; built: mod 1.1.6 build 4ce0630a, apworld build 3e0ad6c8)
