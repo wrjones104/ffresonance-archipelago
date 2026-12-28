@@ -104,6 +104,8 @@ print("mark ok")
 L = runtime()
 assert list(L.eval("M.Teach()").values()) == [str(RAIN)], "Nichol has it, and the others are not in this save"
 assert list(L.eval("M.Teach()").values()) == []
+assert list(L.eval("M.TakeAway()").values()) == [str(RAIN), str(NICHOL)], "Nichol's own too"
+assert list(L.eval("M.TakeAway()").values()) == [] and list(L.eval("M.Teach()").values()) == [str(RAIN), str(NICHOL)]
 assert command(L, f"take {RAIN}") == f"libra: take: {RAIN}"
 assert command(L, f"take {RAIN}") == "libra: take: no change"
 print("teach ok")

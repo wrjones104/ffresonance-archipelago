@@ -251,7 +251,8 @@ class LibrasanityLibra(Choice):
     """
     Who can cast Libra with librasanity on.
     everyone: every party member knows it from the start.
-    item: Libra is one item in the pool. It teaches every party member.
+    item: nobody has Libra, Nichol and the Visions included, until the one Libra item in the pool
+    arrives. It teaches every party member. No enemy can be scanned before it.
     vanilla: only those who have it in the game, Nichol and five Visions. If your skill or Vision
     options move it, it goes where they put it.
     """

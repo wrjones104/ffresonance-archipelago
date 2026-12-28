@@ -83,6 +83,7 @@ local G, hooks = nil, nil
 -- Probe writes, in order: { table = path, row = name, vision =, level =, field = "masteryPoint"|"Level"|"slot",
 -- slot =, kind =, value =, orig = (the game's value), origKind = }.
 M.writes = {}
+M.blank = nil                 -- a skill no Vision may teach (round 227: Libra, until its item is in), set by main.lua
 M.gated = false               -- whether Gate wrote the seed's values, which another save must lose
 M.slots = {}                  -- row name -> the game's slots, { { kind, skill }, ... }, read before Gate clears any
 M.standIn = {}                -- vision -> the stand-in an un-received row keeps (the last Gate's)
@@ -205,14 +206,21 @@ end
 -- Round 201 (chaos): the slots a row should have. The game's, or with a deal (deal[vision][level + 1],
 -- the dealt skills in slot order) the dealt skill in each filled slot. Mixed chaos (round 212) deals an
 -- active to a slot that held a passive, and the other way.
+-- Round 227: M.blank leaves its slot and those after it move up, as the game's rows have no gap.
 local function Wanted(game, dealt)
-    if not dealt then return game end
+    if not dealt and not M.blank then return game end
     local slots, k = {}, 0
     for i, slot in ipairs(game) do
         slots[i] = slot
-        if slot[1] ~= 0 and dealt[k + 1] then
+        if slot[1] ~= 0 and dealt and dealt[k + 1] then
             k = k + 1
             slots[i] = { KindOf(dealt[k]), dealt[k] }
+        end
+    end
+    for i = #slots, 1, -1 do
+        if slots[i][1] == M.KIND_OF.active and slots[i][2] == M.blank then
+            table.remove(slots, i)
+            slots[#slots + 1] = { M.KIND_OF.none }
         end
     end
     return slots
@@ -251,7 +259,7 @@ end
 -- active of the Vision's dealt unawakened row. With held nil the deal is ignored. moogle (round 202):
 -- the moogle's screen is open, so received rows keep the game's masteryPoint.
 function M.Gate(held, deal, moogle)
-    if not G or not held and not M.gated then return 0 end
+    if not G or not held and not M.gated and not M.blank then return 0 end
     if not held then deal = nil end
     local written = 0
     for _, dt in ipairs(Tables()) do
@@ -293,7 +301,7 @@ function M.Gate(held, deal, moogle)
             end)
         end)
     end
-    M.gated = held ~= nil
+    M.gated = held ~= nil or M.blank ~= nil
     return written
 end
 

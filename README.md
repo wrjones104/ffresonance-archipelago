@@ -49,7 +49,7 @@ The template yaml explains every option. The rest, in short:
 | `shopsanity` | off | About 430 shop slots in towns, on the airship and at the Colosseum become checks. Each slot names its Archipelago item. The Colosseum's slots need Proofs of Victory from the Arena. Logic doesn't count gil. |
 | `shop_price_min`, `shop_price_max` | 500, 3000 | The price range for shopsanity slots. |
 | `librasanity` | off | 246 checks, one for each enemy you can meet in random battles. Scan it with Libra, then win or run. Bosses don't count. |
-| `librasanity_libra` | everyone | Who can cast Libra with librasanity on: `everyone` from the start, everyone once the Libra `item` arrives, or (`vanilla`) only Nichol and the Visions that have it in the game. |
+| `librasanity_libra` | everyone | Who can cast Libra with librasanity on: `everyone` from the start, nobody until the Libra `item` arrives and then everyone, or (`vanilla`) only Nichol and the Visions that have it in the game. |
 | `start_with_enemies_scanned` | off | Every enemy starts scanned, so you see its HP and weaknesses. Does nothing with librasanity on. |
 | `restock_shop` | on | A bought slot sells its own item again. When off, the slot stays empty, and logic counts that gear only once you've received it. |
 | `arena_ranks` | 2 | How many Arena ranks (0 to 4) are checks: each rank's first clear and its five first-time battle rewards. |

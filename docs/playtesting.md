@@ -2,11 +2,23 @@
 
 Only open items that still need to be tested in game live here. Once tested, record the results in [docs/playtesting_archive.md](playtesting_archive.md) and remove completed items from this file. Automated suite tests are documented in [tests/README.md](../tests/README.md).
 
-Current builds: `main` is mod and world `1.2.0` (mod build `7c25fef2`, apworld build `c219b300`). The last release is v1.1.7 (stable, tag `1.1.7`, from eca6c38 on `release/1.1`, 2026-12-28: mod build `be001d79`, apworld build `f3b49dfb`). `main` adds Librasanity and MRP items to it.
+Current builds: `main` is mod and world `1.2.0` (mod build `9bd7383d`, apworld build `b81a02b1`). The last release is v1.1.7 (stable, tag `1.1.7`, from eca6c38 on `release/1.1`, 2026-12-28: mod build `be001d79`, apworld build `f3b49dfb`). `main` adds Librasanity and MRP items to it.
 
 Install: copy `Scripts`, `Assets` and the apworld from `dist`. Send the `[FFRAP]` lines of `UE4SS.log`. If the game crashes, send `Mods/FFRArchipelago/ap_trace.txt`, the crash folder, and the log before starting the game again.
 
 ## Open
+
+### Round 227: no Libra before the item
+
+Copy `Scripts` and the apworld (`dist/ff_resonance.apworld`), and generate a new seed with `librasanity: true`, `librasanity_libra: item` and Nichol as a starting character. Do not use a seed made before this build.
+
+- [ ] The log shows mod `1.2.0 (build 9bd7383d)` and the client's apworld build `b81a02b1`.
+- [ ] Nichol reaches level 2 and has no Libra in the next battle, or after a save and load.
+- [ ] Put on Leah, Ayaka, Aileen, Cloud or Vaan. The Vision's skill list has no Libra and no gap, its other skills work, and there is no Libra in battle.
+- [ ] Type `/send <you> Libra` in the server console. Everyone has Libra, and within a few seconds the Vision's list shows it again. A scan sends its check.
+- [ ] Load a save of your own. Nichol and the Visions have Libra as in the game.
+- [ ] Optional, on a seed with `shuffle_party_skills: vanilla` and `party_skill_items: progressive`: Nichol's second Progressive skill teaches Water, and the Level Up window at level 2 names that check's item.
+- [ ] Optional, on a seed with `mixed_skill_chaos: true`: no member, Vision or Mastery Rank shows Libra before the item.
 
 ### Round 226: what is left
 

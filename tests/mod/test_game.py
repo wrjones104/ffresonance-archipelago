@@ -2309,6 +2309,12 @@ L.execute(f"""
 finaLevels["{CURE_LEVEL}"] = {{ Level = {CURE_LEVEL}, AddSkills = {{ {CURE}, {NO_SKILL} }} }}
 """)
 cure_slots = f'finaLevels["{CURE_LEVEL}"].AddSkills'
+# Round 227: one skill kept out with no shuffle on (Nichol's Libra), and back once it is not
+L.execute(f"G.blankSkill = {CURE}")
+assert L.eval("G.LevelTableRows(true, nil)") == 2 and L.eval(f"{cure_slots}[1]") == NO_SKILL, "Holy's row is written"
+assert L.eval("G.LevelTableRows(true, nil)") == 0, "once"
+assert L.eval("G.LevelTableRows(false, nil)") == 2 and L.eval(f"{cure_slots}[1]") == CURE, "another save: the game's"
+L.execute("G.blankSkill = nil")
 assert L.eval(f"G.LevelTableRows(true, {CUTOFF})") == 1, "Cure's slot cleared; Holy is shuffled, so not written"
 assert L.eval(f"{cure_slots}[1]") == NO_SKILL and L.eval(f"{fina_slots}[1]") == NO_SKILL
 assert L.eval(f"G.LevelTableRows(true, {CUTOFF})") == 0, "once"

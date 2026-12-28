@@ -4085,8 +4085,15 @@ state.heldSkills = function(limit)
     local deal = (seedCfg.skills or 0) >= 2 and seedCfg.skillDeal or {}
     for unit, n in pairs(copies) do
         held[unit] = held[unit] or {}
+        -- Round 227: with Libra an item of its own, Nichol has one copy less, and his Libra is passed over.
+        local passed = 0
         for _, s in ipairs(game.PARTY_SKILLS[unit] and game.PARTY_SKILLS[unit].skills or {}) do
-            if s.order and s.order <= n then held[unit][(deal[unit] or {})[s.skill] or s.skill] = true end
+            local taught = (deal[unit] or {})[s.skill] or s.skill
+            if s.order and taught == state.libra.LIBRA and state.libraIsItem() then
+                passed = 1
+            elseif s.order and s.order - passed <= n then
+                held[unit][taught] = true
+            end
         end
     end
     if state.libraForAll(limit) then
@@ -4099,20 +4106,32 @@ state.heldSkills = function(limit)
 end
 -- Round 226 (idea 30): whether every member knows Libra: from the start, or once the seed's Libra item
 -- is in items 0 .. limit - 1 (cfg libra 1). With cfg libra 2 only those who have it in the game do.
+state.libraIsItem = function() return (seedCfg.librasanity or 0) >= 1 and seedCfg.libra == 1 end
 state.libraForAll = function(limit)
     if (seedCfg.librasanity or 0) < 1 then return false end
-    if seedCfg.libra ~= 1 then return seedCfg.libra ~= 2 end
+    if not state.libraIsItem() then return seedCfg.libra ~= 2 end
     for i = 0, limit - 1 do
         if state.items[i] and state.items[i].kind == "libra" then return true end
     end
     return false
 end
--- Teaches Libra to whoever should have it, and once for each loaded save looks for its scans and, with
+-- Round 227: whether the mod decides who has Libra. Nichol's level row then never gives it, as the game
+-- gives a skill a second time to a member who has it already (round 190).
+state.libraFromMod = function() return (seedCfg.librasanity or 0) >= 1 and seedCfg.libra ~= 2 end
+-- Round 227 (the user): until the seed's Libra item is in, no one has Libra, a Vision neither. The skill
+-- to clear from the Visions' rows, or nil, which gives it back.
+state.libraBlank = function(seedSave)
+    return seedSave and state.libraIsItem() and not state.libraForAll(state.applied) and state.libra.LIBRA or nil
+end
+-- Teaches Libra to whoever should have it, or takes it off everyone (libraBlank), and once for each loaded save looks for its scans and, with
 -- cfg scanned, writes every enemy as scanned.
 state.libraTick = function()
     if state.libraForAll(state.applied) then
         local taught = state.libra.Teach()
         if #taught > 0 then log("libra: taught to " .. table.concat(taught, ", ")) end
+    elseif state.libraIsItem() then
+        local lost = state.libra.TakeAway()
+        if #lost > 0 then log("libra: taken off until its item is in: " .. table.concat(lost, ", ")) end
     end
     if state.scansSave == save.obj then return end
     state.scansSave = save.obj
@@ -4917,6 +4936,7 @@ seedExtrasTick = function()
     state.mark("extras: story skills")
     if state.ticks % STATUS_EVERY == state.STATUS_AT.skills then
         local cutoff = seedSave and state.skillCutoff() or nil
+        game.blankSkill = seedSave and state.libraFromMod() and state.libra.LIBRA or nil
         local okRows, rows = pcall(game.LevelTableRows, seedSave and true or false, cutoff)
         if okRows and rows > 0 then log("skills: " .. rows .. " level table slots written (" .. (seedSave and "the seed's" or "the game's") .. ")") end
         local okLevelUp, levelUpErr = pcall(state.levelUpSetup, cutoff)
@@ -4954,10 +4974,11 @@ seedExtrasTick = function()
     state.mark("extras: awakening")
     if state.ticks % STATUS_EVERY == state.STATUS_AT.awaken then
         local on = seedSave and (seedCfg.awaken or 0) >= 1
+        state.awakening.blank = state.libraBlank(seedSave)
         local okGate, rows = pcall(state.awakening.Gate, on and state.heldAwakenings(state.applied) or nil, state.awakenDeal(),
             state.awakening.moogle)
         if not okGate then log("awakening: " .. tostring(rows)) end
-        if okGate and rows > 0 then log("awakening: " .. rows .. " slots written (" .. (on and "the seed's" or "the game's") .. ")") end
+        if okGate and rows > 0 then log("awakening: " .. rows .. " slots written (" .. ((on or state.awakening.blank) and "the seed's" or "the game's") .. ")") end
         if on and game.OnField() then state.sendReached("awaken") end
     end
     -- Round 206 (idea 28): the same for the Mastery Ranks.

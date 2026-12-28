@@ -405,7 +405,14 @@ Along the same lines, I would also want an option for players to start with all 
 **Asked after round 226 (the user, 2026-12-28): with `librasanity_libra: item`, no one has Libra until the item arrives.** Nichol and the Visions included, so no scan check can be made before it. The logic already asks for the item; the game still lets those six scan early.
 - Found off-line: six sources, all of the one skill 210220. Nichol at level 2, and Leah, Ayaka, Aileen, Cloud and Vaan before any awakening. No gear and no Mastery Rank has it. "Libra Lenses" (12009) is only a name in the text, with no item.
 - Each of those Visions has another active before awakening, so clearing its Libra slot leaves it one.
-- Proposed, not decided: the seed deals no Libra of its own in this mode. The one item takes the place of "Nichol: Libra" in the pool, and any slot that would hold Libra gives nothing extra. Chaos needs a choice: leave those slots empty, or fill them with other skills.
+
+**Built in round 227 (mod build 9bd7383d, apworld build b81a02b1, to test):** with `librasanity_libra: item`, the Libra item is the seed's only Libra.
+- Not shuffled: the mod takes Libra off Nichol's list and level row, and out of the five Visions' rows (the skills after it move up, as no row of the game's has a gap). The Visions' come back with the item.
+- Party skills vanilla: the item takes the place of "Nichol: Libra". Nichol's level 2 is still a check. With progressive skills he has one copy less, and the logic and the mod both pass over Libra.
+- Chaos and mixed chaos: another active skill of the same deal, picked at random and never a signature move, is dealt for each Libra (decided with the user).
+- No scan of the same player can hold the Libra item. Minimal accessibility could put it there, where nothing could reach it.
+- In `everyone` mode too, Nichol's level row no longer gives Libra, as the game would give it a second time.
+- The PopTracker pack counts Nichol's progressive skills with Libra in them, so it needs this rule when it gets the scans (47).
 
 **Left:** enemysanity (`defeatNum`).
 

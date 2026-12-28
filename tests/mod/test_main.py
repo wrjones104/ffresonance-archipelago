@@ -3193,6 +3193,7 @@ package.loaded.libra = { LIBRA = 210220, MEMBERS = { 1001, 1005 }, taught = 0, m
 local B = package.loaded.libra
 function B.setup() end
 function B.Teach() B.taught = B.taught + 1 return {} end
+function B.TakeAway() B.takenAway = (B.takenAway or 0) + 1 return {} end
 function B.Reached() return { "scan:2" } end
 function B.Mark(only, scanned) assert(only == nil and scanned) B.marked = B.marked + 1 return 596 end"""
 
@@ -3222,9 +3223,27 @@ assert list(G.gil.values()) == [1000], "nobody wears a Vision: 20 gil a point"
 L, G = libra_boot("S226item", "cfg\tlibrasanity\t1\ncfg\tlibra\t1\n")
 tick(24)
 assert L.eval("package.loaded.libra.taught") == 0
+# Round 227 (the user): before it Libra is off every member, the level tables and the Visions' rows
+assert L.eval("package.loaded.libra.takenAway") > 0 and L.eval("package.loaded.awakening.blank") == 210220
+assert G.blankSkill == 210220
 inbox("item\t0\tlibra\t210220\t1\tLibra\n")
-tick(14)
+tick(24)
 assert L.eval("package.loaded.libra.taught") > 1, "as it comes, and again for a save loaded later"
+assert L.eval("package.loaded.awakening.blank") is None, "the Visions' own again"
+assert G.blankSkill == 210220, "a level would give it to Nichol a second time"
+taken = L.eval("package.loaded.libra.takenAway")
+tick(20)
+assert L.eval("package.loaded.libra.takenAway") == taken
+# Nichol's progressive skills pass over Libra, his second: two copies are his first and third
+NICHOL_SKILLS = """G.PARTY_SKILLS = { [1005] = { levels = "Nichol", skills = { { skill = 405060, level = 1, order = 1 },
+  { skill = 210220, level = 2, order = 2 }, { skill = 220130, level = 3, order = 3 }, { skill = 401090, level = 6, order = 4 } } } }"""
+for libra, taught in ((1, [405060, 220130]), (0, [405060, 210220])):
+    L, G = libra_boot(f"S227prog{libra}", f"cfg\tlibrasanity\t1\ncfg\tlibra\t{libra}\ncfg\tskills\t1\ncfg\tskillcutoff\t{SKILL_CUTOFF}\n"
+                      "cfg\tskillitems\t1\n" + "".join(f"item\t{n}\tprogskill\t1005\t1\tProgressive Nichol Skill\n" for n in range(2)))
+    L.execute(SKILL_STUB)
+    L.execute(NICHOL_SKILLS)
+    tick(12)
+    assert sorted(G.synced[len(G.synced)].held[1005].keys()) == sorted(taught), libra
 # with the party skills shuffled, the sync that takes skills off leaves Libra on
 L, G = libra_boot("S226skills", f"cfg\tlibrasanity\t1\ncfg\tlibra\t0\ncfg\tskills\t1\ncfg\tskillcutoff\t{SKILL_CUTOFF}\n")
 L.execute(SKILL_STUB)
@@ -3234,7 +3253,7 @@ assert held[1001][210220] and held[1005][210220]
 # vanilla: only those who have it in the game, and no scans without librasanity
 L, G = libra_boot("S226vanilla", "cfg\tlibrasanity\t1\ncfg\tlibra\t2\n")
 tick(24)
-assert L.eval("package.loaded.libra.taught") == 0
+assert L.eval("package.loaded.libra.taught") == 0 and L.eval("package.loaded.libra.takenAway") is None and G.blankSkill is None
 L, G = libra_boot("S226off", "cfg\tscanned\t1\n")
 tick(44)
 L.execute("fastFn()")

@@ -13,7 +13,7 @@ from test.general import gen_steps
 from ..data import ADAMANTITE_ITEM, AIRSHIP_ITEM, AWAKENINGS, FORGE, BOSSES, CHESTS, FILLER_VALUE, FRAGMENTS, GIFTS, CHOCOBO_ITEM, MAGICITE_ITEMS, MASTERY_RANKS, NO_ROUTE, POOL_ADDITIONS, RADAR, RADAR_ITEM, RADAR_PARTS, RADAR_PART_CHESTS, CONTINENT_UNLOCKS, CRYSTALS, FRAGMENT_ITEM, ITEMS, NO_BOX, PARTY_SKILLS, SIDE_QUESTS, TABLET_SHINIES, PROGRESSION, SHINIES, SHUFFLE_ID_LIMIT, UNIT_ITEM_BASE, SHIPS, ARENA_BATTLES, SHOPS, SUMMONS
 from .. import boss_logic, locations
 from ..boss_logic import BOSS_NEEDS, BOSS_TIER, ELEMENTS, MECHAMOG_SCAN, awakening, has_capability
-from ..data import CAPABILITIES, LIBRA_ITEM, RANK_SKILLS, SCANS, SIGNATURE_SKILLS, SKILL_CAPS, VISION_ROWS, VISION_SKILL_NAMES
+from ..data import CAPABILITIES, LIBRA, LIBRA_ITEM, RANK_SKILLS, SCANS, SIGNATURE_SKILLS, SKILL_CAPS, VISION_ROWS, VISION_SKILL_NAMES
 from ..items import CLASSIFICATIONS, FILLER_CATEGORIES, FILLER_ITEMS, FRAGMENT_NAME, HEALING_VISIONS, additions, item_name_groups
 from ..locations import (GOAL_EVENT, LOCATION_KEY_TO_ID, PINNED_VISION_SKILLS, SEPHIROTH, VICTORY, chosen_bosses,
                          chosen_skills, seed_visions, skills_kept)
@@ -2823,9 +2823,91 @@ class TestLibrasanityItem(FFResonanceTestBase):
         self.collect_by_name("Libra")
         self.assertTrue(self.can_reach_location(name))
 
+    def test_no_scan_holds_its_own_libra(self) -> None:
+        libra = self.world.create_item("Libra")
+        for scan in SCANS:
+            self.assertFalse(self.multiworld.get_location(scan["name"], self.player).item_rule(libra), scan["name"])
+
     def test_enemies_do_not_start_scanned(self) -> None:
         """The game would count every scan as done."""
         self.assertFalse(self.world.fill_slot_data()["enemies_scanned"])
+
+
+class LibraItemTestBase(FFResonanceTestBase):
+    """Round 227 (the user): in item mode the Libra item is the seed's only Libra."""
+    base = {"librasanity": True, "librasanity_libra": "item", "starting_continent": "grandshelt"}
+
+    def assert_one_libra(self) -> None:
+        pool = [item for item in self.multiworld.itempool if item.player == self.player]
+        self.assertEqual([item.name for item in pool if "Libra" in item.name], ["Libra"])
+        self.assertEqual(len(pool), len(self.multiworld.get_unfilled_locations(self.player)))
+        dealt = list(self.world.skill_deal.values())
+        dealt += [skill for vision in seed_visions(self.world) for row in self.world.vision_deal.get(vision // 1000, []) for skill in row]
+        dealt += [skill for ranks in self.world.rank_deal.values() for skill in ranks.values()]
+        self.assertNotIn(LIBRA, dealt)
+
+
+class TestLibraItemWithSkills(LibraItemTestBase):
+    options = LibraItemTestBase.base | {"shuffle_party_skills": "vanilla"}
+
+    def test_it_takes_nichols_place(self) -> None:
+        self.assert_one_libra()
+        level_2 = next(s["location"] for s in PARTY_SKILLS if s["skill"] == LIBRA)
+        self.assertIsNone(self.multiworld.get_location(level_2, self.player).item, "his level is still a check")
+
+
+class TestLibraItemWithProgressiveSkills(LibraItemTestBase):
+    options = LibraItemTestBase.base | {"shuffle_party_skills": "vanilla", "party_skill_items": "progressive"}
+
+    def test_nichol_has_a_copy_for_each_skill_but_libra(self) -> None:
+        self.assert_one_libra()
+        nichol = [s for s in PARTY_SKILLS if s["unit"] == 1005 and "key" in s and s["level"] <= SKILL_CUTOFF]
+        copies = [item.name for item in self.multiworld.itempool].count("Progressive Nichol Skill")
+        self.assertEqual(copies, len(nichol) - 1)
+        self.assertEqual(max(s["order"] for s in self.world.party_skills if s["unit"] == 1005 and s.get("order") and s["level"] <= SKILL_CUTOFF),
+                         copies, "his last skill needs every copy and no more")
+
+    def test_the_tracker_has_the_same_skills(self) -> None:
+        rebuilt = TestTrackerRebuild.rebuilt(self).worlds[1]
+        self.assertEqual(rebuilt.party_skills, self.world.party_skills)
+        self.assertEqual(rebuilt.skills_by_capability, self.world.skills_by_capability)
+
+
+class TestLibraItemWithChaos(LibraItemTestBase):
+    options = LibraItemTestBase.base | {"shuffle_party_skills": "chaos", "shuffle_vision_awakening": "chaos",
+                                        "shuffle_mastery_ranks": "chaos", "party_skill_items": "progressive"}
+
+    def test_another_skill_is_dealt_for_each_libra(self) -> None:
+        self.assert_one_libra()
+        self.assertEqual(len(self.world.skill_deal), len(chosen_skills(self.world)), "no slot is left empty")
+        for vision, levels in VISION_ROWS.items():
+            self.assertEqual([len(row) for row in self.world.vision_deal[vision]], [len(row) for row in levels])
+
+    def test_the_tracker_rebuilds_the_deal(self) -> None:
+        rebuilt = TestTrackerRebuild.rebuilt(self).worlds[1]
+        for deal in ("skill_deal", "vision_deal", "party_skills"):
+            self.assertEqual(getattr(rebuilt, deal), getattr(self.world, deal), deal)
+
+
+class TestLibraItemWithMixedChaos(LibraItemTestBase):
+    options = LibraItemTestBase.base | {"mixed_skill_chaos": True, "shuffle_mastery_ranks": "vanilla"}
+
+    def test_another_skill_is_dealt_for_each_libra(self) -> None:
+        self.assert_one_libra()
+        copies = collections.Counter(self.world.skill_deal.values())
+        copies.update(skill for levels in self.world.vision_deal.values() for row in levels for skill in row)
+        self.assertLessEqual(max(copies[skill] for skill in SIGNATURE_SKILLS), 1)
+
+
+class TestLibraItemWithNicholAlone(LibraItemTestBase):
+    """He can hold no skill twice, so the one in Libra's place is another member's."""
+    options = LibraItemTestBase.base | {"shuffle_party_skills": "chaos", "shuffle_party_members": False,
+                                        "starting_roster": 1, "starting_character_1": "nichol"}
+
+    def test_he_learns_another_members_skill(self) -> None:
+        self.assert_one_libra()
+        own = {s["skill"] for s in PARTY_SKILLS if s["unit"] == 1005}
+        self.assertEqual(len(set(self.world.skill_deal.values()) - own), 1)
 
 
 class TestLibrasanityVanilla(FFResonanceTestBase):

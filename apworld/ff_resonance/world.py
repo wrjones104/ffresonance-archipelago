@@ -166,6 +166,7 @@ class FFResonanceWorld(World):
                 locations.apply_vision_deal(self, locations.deal_vision_skills(self))
             if boss_logic.chaos_ranks(self):
                 self.rank_deal = locations.deal_rank_skills(self)
+        locations.take_libra_out(self)
         if self.options.librasanity:
             libra = self.options.librasanity_libra
             # A deal can put every Libra on Visions this seed does not have.
@@ -195,6 +196,7 @@ class FFResonanceWorld(World):
             locations.apply_vision_deal(self, {int(vision): rows for vision, rows in slot_data["vision_skill_deal"].items()})
         self.rank_deal = {int(vision): {int(rank): skill for rank, skill in ranks.items()}
                           for vision, ranks in slot_data.get("mastery_rank_deal", {}).items()}
+        locations.take_libra_out(self)
 
     def create_regions(self) -> None:
         locations.create_regions_and_locations(self)

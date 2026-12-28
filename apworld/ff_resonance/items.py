@@ -171,7 +171,8 @@ def create_all_items(world: FFResonanceWorld) -> None:
     # Round 133 (the user): with party skills shuffled, Lid's Mechabo quest skills are items too.
     if boss_logic.skills_shuffled(world) and (world.options.shuffle_party_members or 1004 in world.starting_party):
         extra += [s["item"] for s in PARTY_SKILLS if s["source"] == "quest"]
-    if world.options.librasanity and world.options.librasanity_libra.value == world.options.librasanity_libra.option_item:
+    # With party skills shuffled in the vanilla way it is in place of Nichol's (locations.take_libra_out).
+    if boss_logic.libra_is_item(world) and LIBRA_ITEM not in held:
         extra.append(LIBRA_ITEM)
     # Round 198: each Vision's awakenings take one Magicite of each tier, so with awakening shuffled
     # the pool has at least one of each tier per Vision (locations.awakening_rule).

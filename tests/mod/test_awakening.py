@@ -226,6 +226,20 @@ assert tuple(L.eval('slot("Amelia0", 1)')) == (2, DUAL_GUNS) and tuple(L.eval('s
 assert tuple(L.eval('slot("Amelia1", 1)')) == (1, FIRA), "the stand-in passes over the passive"
 L.eval(f"M.Gate({{ [{AMELIA}] = {{ [1] = true }} }}, {MIXED})")
 assert tuple(L.eval('slot("Amelia1", 1)')) == (2, MP_UP) and tuple(L.eval('slot("Amelia1", 2)')) == (1, RAPID_FIRE)
+# Round 227: a skill no Vision may teach (Libra, before its item) is left out with nothing shuffled too. The
+# skills after it move up, as no row of the game's has a gap.
+L = runtime()
+assert L.eval("M.Gate(nil)") == 0
+L.execute("M.blank = FIRE")
+assert L.eval("M.Gate(nil)") > 0
+assert tuple(L.eval('slot("Amelia0", 1)')) == (2, MP_UP) and tuple(L.eval('slot("Amelia0", 2)'))[0] == 0
+assert tuple(L.eval('slot("Amelia1", 1)')) == (1, RAPID_FIRE) and L.eval('row("Amelia1").masteryPoint') == 1
+assert L.eval("M.Gate(nil)") == 0, "once"
+L.execute("DT = makeTable()")
+assert L.eval("M.Gate(nil)") > 0 and tuple(L.eval('slot("Tronn0", 1)'))[0] == 0, "a table loaded again"
+L.execute("M.blank = nil")
+assert L.eval("M.Gate(nil)") > 0 and tuple(L.eval('slot("Amelia0", 1)')) == (1, FIRE) and tuple(L.eval('slot("Amelia0", 2)')) == (2, MP_UP)
+assert L.eval("M.Gate(nil)") == 0
 print("chaos ok")
 
 # ---- round 198, the checks: each awakening the moogle gave, up to 3

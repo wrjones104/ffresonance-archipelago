@@ -391,6 +391,12 @@ def libra_sources(world: FFResonanceWorld, visions: list[int]) -> bool:
             or not world.vision_sources.get("libra", {}).keys().isdisjoint(visions))
 
 
+def libra_is_item(world: FFResonanceWorld) -> bool:
+    """Round 227 (the user): the Libra item is the seed's only Libra, so no one scans before it comes."""
+    return bool(world.options.librasanity
+                and world.options.librasanity_libra.value == world.options.librasanity_libra.option_item)
+
+
 def can_scan(world: FFResonanceWorld, state: CollectionState) -> bool:
     mode = world.options.librasanity_libra
     if mode.value == mode.option_everyone:

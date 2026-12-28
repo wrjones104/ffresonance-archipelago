@@ -1,17 +1,17 @@
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Iterable
 
 from BaseClasses import ItemClassification, Location, LocationProgressType, Region
 from Options import OptionError
 
 from .data import (ADAMANTITE_ITEM, AIRSHIP_AREA, AIRSHIP_ITEM, AWAKENINGS, BOSSES, CHESTS, CONTINENT_UNLOCKS, FORGE, FRAGMENTS,
                    GAIA_HAMMER_ITEM, GIFTS, PARTY_SKILLS, RADAR, RADAR_ITEM, SHIPS, ARENA_BATTLES, SHOPS, SUMMONS,
-                   RADAR_PART_CHESTS, CRYSTALS, FINAL_AREA, ITEMS, MAGICITE_ITEMS, MASTERY_RANKS, OPEN_AREA,
+                   RADAR_PART_CHESTS, CRYSTALS, FINAL_AREA, ITEMS, LIBRA, LIBRA_ITEM, MAGICITE_ITEMS, MASTERY_RANKS, OPEN_AREA,
                    PROGRESSION, RANK_SKILLS, SCANS, SHINIES, SIDE_QUESTS, SIGNATURE_SKILLS, SKILL_CAPS, TABLET_SHINIES,
                    UNIT_ITEM_BASE, VISION_ROWS, VISION_SKILL_NAMES)
 from .boss_logic import (PARTY_MEMBERS, TIER_NEEDS, awakening_item, awakening_shuffled, boss_rule, has_airship,
-                         can_scan, party_in_hand, ranks_shuffled, reaches_continents, skill_item, skill_shuffled, skills_by_capability,
+                         can_scan, chaos_skills, libra_is_item, party_in_hand, ranks_shuffled, reaches_continents, skill_item, skill_shuffled, skills_by_capability,
                          skills_shuffled, vision_sources)
 
 # Each Arena rank's location, by the fight it is keyed to: its rank.
@@ -199,6 +199,27 @@ def skills_kept(world: FFResonanceWorld, unit: int) -> set[int]:
     return {s["skill"] for s in PARTY_SKILLS if s["unit"] == unit and not skill_shuffled(world, s)}
 
 
+def replace_libra(world: FFResonanceWorld, skills: list[int], spares: Iterable[int]) -> list[int]:
+    """Round 227: with Libra an item of its own, a deal's Libras become other active skills, picked at
+    random from `spares`. A Vision's signature move stays the one copy it is."""
+    if not libra_is_item(world):
+        return skills
+    spares = sorted({skill for skill in spares if is_active(skill)} - {LIBRA, *PINNED_SKILLS, *SIGNATURE_SKILLS})
+    return [world.random.choice(spares) if skill == LIBRA else skill for skill in skills]
+
+
+def take_libra_out(world: FFResonanceWorld) -> None:
+    """Round 227: with Libra an item of its own, Nichol's level slot teaches nothing. His progressive
+    skills past it each need one copy less. A chaos deal has no Libra in it (replace_libra)."""
+    if not libra_is_item(world) or chaos_skills(world):
+        return
+    libra = next(s for s in PARTY_SKILLS if s["skill"] == LIBRA)
+    world.party_skills = [
+        {**s, "order": s["order"] - 1} if s["unit"] == libra["unit"] and s.get("order", 0) > libra["order"] else s
+        for s in PARTY_SKILLS if s is not libra]
+    world.skills_by_capability = skills_by_capability(world.party_skills)
+
+
 def deal_skills(world: FFResonanceWorld) -> dict[str, int]:
     """Chaos: the shuffled skills of the members who can join, dealt at random over their level slots
     (location key -> the skill it teaches). No member is dealt a skill twice (Meteor is in two tables),
@@ -208,6 +229,11 @@ def deal_skills(world: FFResonanceWorld) -> dict[str, int]:
     slots = [s for s in chosen if s["skill"] not in PINNED_SKILLS]
     kept = {unit: skills_kept(world, unit) for unit in PARTY_MEMBERS}
     skills = [s["skill"] for s in slots]
+    # A spare needs a member free to take it: with Nichol alone, no skill of his own will do.
+    members = {s["unit"] for s in slots}
+    skills = replace_libra(world, skills, [
+        s["skill"] for s in PARTY_SKILLS if "key" in s and skill_shuffled(world, s)
+        and skills.count(s["skill"]) < sum(s["skill"] not in kept[unit] for unit in members)])
     world.random.shuffle(skills)
 
     def clashes(i: int) -> bool:
@@ -281,6 +307,7 @@ def deal_vision_skills(world: FFResonanceWorld) -> dict[int, list[list[int]]]:
                  for level, row in enumerate(levels) for i, (k, skill) in enumerate(row)
                  if k == kind and skill not in PINNED_VISION_SKILLS.get(vision, ())]
         skills = [VISION_ROWS[vision][level][i][1] for vision, level, i in spots]
+        skills = replace_libra(world, skills, skills)
         world.random.shuffle(skills)
         by_vision: dict[int, list[int]] = {}
         for n, (vision, _, _) in enumerate(spots):
@@ -366,6 +393,7 @@ def deal_mixed_skills(world: FFResonanceWorld) -> tuple[dict[str, int], dict[int
 
     signature = set(SIGNATURE_SKILLS)
     skills = [place[at] for _, place, at in spots]
+    skills = replace_libra(world, skills, skills)
     counted = {cap for skill in skills for cap in SKILL_CAPS.get(skill, ())}
     world.random.shuffle(skills)
 
@@ -529,6 +557,8 @@ def create_regions_and_locations(world: FFResonanceWorld) -> None:
             location.progress_type = LocationProgressType.EXCLUDED
         if "places" in loc:
             rules.append(scan_rule(world, loc["places"]))
+            # With minimal accessibility the fill could put Libra on a scan, where nothing could reach it.
+            location.item_rule = lambda item: item.player != player or item.code != LIBRA_ITEM
             if loc.get("rare") or excluded.issuperset(place["area"] for place in loc["places"]):
                 location.progress_type = LocationProgressType.EXCLUDED
         # A radar treasure requires as many Progressive Radars as its tier. The mod opens a whole tier at once.
@@ -590,7 +620,9 @@ def create_regions_and_locations(world: FFResonanceWorld) -> None:
         # out, as Titan's rock asks for exactly one (round 137).
         hammer_twice = loc["vanilla"] == GAIA_HAMMER_ITEM and world.options.include_bosses
         if "skill" in loc:
-            world.vanilla_items.append(skill_item(world, world.dealt_skills.get(loc["key"], loc["skill"])))
+            skill = world.dealt_skills.get(loc["key"], loc["skill"])
+            taken_out = skill["skill"] == LIBRA and libra_is_item(world)
+            world.vanilla_items.append(LIBRA_ITEM if taken_out else skill_item(world, skill))
         elif "awaken" in loc:
             world.vanilla_items.append(awakening_item(world, loc["awaken"]["vision"], loc["awaken"]["level"]))
         elif "rank" in loc:

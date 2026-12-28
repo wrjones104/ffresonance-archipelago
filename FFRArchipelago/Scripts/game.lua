@@ -6432,12 +6432,14 @@ end
 -- Level Up window, which lists the level table, and empties them again at once). Round 190 put
 -- received skills back instead; the user wanted the scouted rewards there. With `on` false (a save
 -- not linked to the seed) every row is the game's again. `cutoff` is the seed's skill shuffle's
--- (nil: off). Returns the number of slots written.
+-- (nil: off). Round 227: G.blankSkill leaves its row too, shuffled or not (Nichol's Libra, when
+-- the mod gives Libra). Returns the number of slots written.
 G.LEVEL_TABLE = "/Game/Datatable/Unit/LevelParameter/Playable/DT_UnitLevelParameter%s.DT_UnitLevelParameter%s"
 function G.LevelTableRows(on, cutoff, showUnit)
     local shuffle = on and cutoff or nil
+    local blank = on and G.blankSkill or nil
     local function kept(s)
-        return not (s ~= nil and G.SkillShuffled(s, shuffle))
+        return not (s ~= nil and (G.SkillShuffled(s, shuffle) or s.skill == blank))
     end
     local wanted = {}    -- level table name -> { { level =, skill =, present = } }
     local function want(levels, level, skill, present)
@@ -6447,10 +6449,11 @@ function G.LevelTableRows(on, cutoff, showUnit)
     for _, a in ipairs(G.STORY_ABILITIES) do
         want(a.levels, a.level, a.skill, on and (kept(G.SkillOf(a.unit, a.skill)) or a.unit == showUnit))
     end
-    -- The shuffled skills' slots are read only while a shuffle is on, and once more after, to put
-    -- them back: about 120 rows a pass.
-    local tables = shuffle ~= nil or G.skillRowsOut
-    G.skillRowsOut = shuffle ~= nil
+    -- The shuffled skills' slots are read only while a shuffle or a blank is on, and once more after,
+    -- to put them back: about 120 rows a pass.
+    local taken = shuffle ~= nil or blank ~= nil
+    local tables = taken or G.skillRowsOut
+    G.skillRowsOut = taken
     for unit, m in pairs(tables and G.PARTY_SKILLS or {}) do
         for _, s in ipairs(m.skills) do
             if s.level > 0 and not s.story then

@@ -61,6 +61,15 @@ function M.Teach()
     return taught
 end
 
+-- Round 227: Libra off every member's skill list, while the seed's Libra item is not in. Returns who lost it.
+function M.TakeAway()
+    local lost = {}
+    for _, member in ipairs(M.MEMBERS) do
+        if G.SetUnitSkill(member, M.LIBRA, false) then lost[#lost + 1] = tostring(member) end
+    end
+    return lost
+end
+
 local function Known(r, element)
     local known = false
     r.analyzedElments:ForEach(function(k, v)
