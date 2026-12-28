@@ -123,7 +123,17 @@ The chapter-by-chapter progression (party, vehicles, gates, Visions, Espers) is 
 
 **Planned for the 1.2 line (2026-12-28). DeathLink built most of it:** an enemy casts a skill on the whole party with `ActivateSkill`, a held one waits for the next battle, and Doom showed that a status cast this way stays. The banner can name the sender. No continuous effect has to be made by hand.
 
-**Skills that hit the whole party (off-line, `DT_SkillData`):** Bad Breath 505020, Deprotega 235030, Deshellga 235040, Debravega 235050, Defaithga 235060, Slowga 230160, Blindga 235010, Silencega 235020, Poisonga 225180, Mega Berserk 235080. The four stat downs, Slowga, Poisonga and Mega Berserk always land unless resisted; Blindga and Silencega land half the time. Confusega and Sleepga could lose a battle by themselves, so leave them out at first.
+**Skills that hit the whole party (off-line, `DT_SkillData`):** Bad Breath 505020, Deprotega 235030, Deshellga 235040, Debravega 235050, Defaithga 235060, Slowga 230160, Blindga 235010, Silencega 235020, Poisonga 225180, Mega Berserk 235080. The four stat downs, Slowga, Poisonga and Mega Berserk always land unless resisted; Blindga and Silencega land half the time. Confusega 235070 and Sleepga 235000 land half the time on each member and last two of that member's actions.
+
+**Decided with the user (2026-12-28), for 1.2.1:**
+- Confusion and Sleep are in. A player who turns traps on gets what they signed up for.
+- Boss battles are not left out, for the same reason.
+- `trap_chance`: the share of the filler that becomes traps, 0 by default.
+- One yaml line per trap with its own number, as in many games, so a player can turn a single trap off.
+- A switch in the client, as `/deathlink` is for DeathLink, so traps only act on a player who wants them.
+- To settle when building: what happens to a trap that arrives while the switch is off. Dropping it is the simple rule.
+- One trap a battle, with the rest waiting their turn (proposed, no objection).
+- First a probe: a test command that fires each trap, to see that each status holds at a battle's start and that a trap and a DeathLink in one battle do not clash.
 
 **To find out (round 31; not needed if the cast works):**
 - The parameters of those calls: `ffrap_functions CPP_BFL_Battle CPP_UnitParameter CPP_ContFxAddRandStatusCondition` in a battle.
