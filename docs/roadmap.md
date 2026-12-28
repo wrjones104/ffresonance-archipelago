@@ -1,6 +1,6 @@
 # Roadmap
 
-What to build next, in order, and what goes together. The ideas themselves, with what is known, are in [IDEAS.md](../IDEAS.md); numbers below are its idea numbers (done ones are in [ideas_archive.md](ideas_archive.md)). This file says only the order and the reasons. Shipped milestones are in [roadmap_archive.md](roadmap_archive.md). Updated 2026-12-11, after the v1.0.0 release.
+What to build next, in order, and what goes together. The ideas themselves, with what is known, are in [IDEAS.md](../IDEAS.md); numbers below are its idea numbers (done ones are in [ideas_archive.md](ideas_archive.md)). This file says only the order and the reasons. Shipped milestones are in [roadmap_archive.md](roadmap_archive.md). Updated 2026-12-28, after the v1.1.7 release.
 
 ## Where we are
 
@@ -11,6 +11,22 @@ v1.1.6 was the first stable release of the 1.1 line (2026-12-26). v1.1.7, a hotf
 A contributor opened the first outside pull request on 2026-12-11: DeathLink ([wrjones104/ffresonance-archipelago#1](https://github.com/wrjones104/ffresonance-archipelago/pull/1)). The same contributor's music shuffle ([wrjones104/ffresonance-archipelago#2](https://github.com/wrjones104/ffresonance-archipelago/pull/2)) was merged on 2026-12-14 and released in v1.1.2.
 
 ## The order
+
+### Now: the 1.2 line, Librasanity and traps
+
+Planned 2026-12-28 with the user. Librasanity is the main feature, as players ask for it most. Traps come second. The version numbers are a guess: they follow the tester builds.
+
+| Build | What goes in |
+|---|---|
+| Round 225 (probe) | When the save marks an enemy as scanned, whether any member can use Libra, whether MRP can be given, and a map reload call for Dirnado (72) |
+| 1.2.0 (tester) | Librasanity (30) with its new filler, MRP items (80), the option to start with every enemy scanned, and the Dirnado fix (72) |
+| 1.2.1 (tester) | Traps (20), and the trim of `ffrap_dlprobe`, so one DeathLink test covers both |
+| 1.2.2 (tester) | Leftover tutorial scenes (78), the missing gifts (43), and enemysanity (30) if Librasanity went well |
+| 1.2.3 (tester), then stable | The PopTracker pack for the new locations (47), once the list has settled |
+
+- The Dirnado fix moved up: a start there has no random battles until a reload, so it has no scans either.
+- The jump rope (62), merchant ship 5 (70) and Alluvion's second fight (73) go in 1.2.2 if there is room, or in 1.3.
+- Not in 1.2: boss re-fights (79), quest stat bonuses (45), gear lines (71), enemy randomization (7, 8) and the in-game client (12).
 
 ### 1. The 1.1 line: DeathLink and shuffled party skills
 
@@ -24,7 +40,7 @@ Planned 2026-12-11 with the user. The two do not touch each other, so they can b
 
 ### 2. Traps (20)
 
-On DeathLink's held queue (round 180), or the same battle-start hook. Bad Breath and stat downs, banked until the next battle starts, with a `trap_chance` option.
+In the 1.2 line, above. On DeathLink's held queue (round 180), or the same battle-start hook. Bad Breath and stat downs, banked until the next battle starts, with a `trap_chance` option.
 
 ### 3. The rest of shuffled skills (28)
 
@@ -35,7 +51,8 @@ Vision awakening started in round 197 with a probe (`ffrap_awake`), which passed
 ### 4. More locations and pool options
 
 Each behind its own option, off by default, as new location groups have been since v0.33.0:
-- Librasanity and enemysanity (30). Hundreds of locations: these need the filler design that skills turned out not to.
+- Librasanity and enemysanity (30): in the 1.2 line, above.
+- Boss re-fights (79). They would let boss scans be checks too.
 - Character-quest stat bonuses as items (45). Still unknown what writes them.
 - The jump rope minigame (62).
 - Merchant ship 5 with the radar treasures (70).
@@ -66,7 +83,6 @@ Small items to pick up when a round has room:
 - Archipelago page layout: headings and framed rows (38). Nice, not needed.
 - The two missing gifts, `1407` and `1409` (43).
 - Dragon's Maw's lag, seen by one tester (55).
-- No battles on a Dirnado start until a save and load (72). A known issue for now; fix it after the 1.1 feature work.
 - A longer play on UE4SS v4, for other reads that hand back an object (61).
 - Test the Nexus "Change field Leader" mod, Party Members Only version, with ours, and list it in the README if it works (50, way 1). Its permissions do not let us take its code.
 - Remove the old autosave prologue-skip fallback once the direct open start (`ffrap_newstart`, v0.32.0) has full playtest mileage (52).
@@ -77,10 +93,11 @@ Small items to pick up when a round has room:
 
 | Group | Ideas | Shared piece |
 |---|---|---|
-| Battle start | 20, 41 | the banked-effect queue and the battle-start hook |
+| Battle start | 20, 41 | the banked-effect queue, the battle-start hook and the enemy's cast |
 | Shuffled skills | 28 | the level table rows (`G.LevelTableRows`) and each member's skill list (`G.SyncPartySkills`) |
 | Pool shape | 28, 71 | item-per-thing or progressive, as a yaml option |
-| Big location counts | 30, 45 | filler |
+| Big location counts | 30, 45, 80 | filler |
+| Bosses fought again | 30, 79 | boss scans, which could be missed for good without a re-fight |
 | Enemy data | 7, 8, boss logic | the logic must read the rolled weaknesses |
 | Trackers | 28, 47 | the location list must settle before a pack |
 | Other mods | 10, 50 | the compatibility list |

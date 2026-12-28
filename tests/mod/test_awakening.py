@@ -414,7 +414,7 @@ print("stars ok")
 # ---- round 205, the Mastery Ranks: the same command over their own table, and a member's MRP. The
 # save's synchroPoints is a map, read with ForEach and written with Add
 RANKS = r"""
-local function Map(values)
+function Map(values)
     local m = {}
     function m:ForEach(fn)
         for k, v in pairs(values) do fn({ get = function() return k end }, { get = function() return v end }) end
@@ -455,6 +455,17 @@ assert ranks(L, f"point {AMELIA} {FINA} 95").endswith("= 95 MRP: done")
 ranks(L, "")
 assert has(L, f"{AMELIA}:{FINA}=95, {AMELIA}:{RAIN}=40") or has(L, f"{AMELIA}:{RAIN}=40, {AMELIA}:{FINA}=95")
 assert ranks(L, f"point {TRONN} {FINA} 95").endswith(": not owned")
+
+# Round 225 (idea 80): MRP for the Vision each member wears. Fina wears none, and a member with no MRP
+# entry for their Vision yet gets one.
+R = runtime()
+R.execute(RANKS)
+R.execute("SAVE.visionList[1].synchroPoints = Map({ [FINA] = 7 })")
+assert ranks(R, "add 100") == "mastery: 100 MRP for 1 members"
+assert has(R, f"mastery: {RAIN}: {AMELIA} 0 -> 100")
+ranks(R, "add 50")
+ranks(R, "")
+assert has(R, f"{AMELIA}:{RAIN}=150") and has(R, f"{AMELIA}:{FINA}=7"), "a Vision not worn gets nothing"
 
 command(L, f"mastery {AMELIA} 1 0")
 ranks(L, f"skill {AMELIA} 1 1 -1 none")

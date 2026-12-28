@@ -698,6 +698,31 @@ local function SetMasteryPoints(vision, unit, n)
     return done
 end
 
+-- Round 225 (IDEAS.md idea 80), the probe of an MRP item: `n` MRP for each member with the Vision they
+-- wear. Returns "1001: 13017 40 -> 140" for each, with "not written" for one that did not read back.
+function M.AddMastery(n)
+    local given = {}
+    local _, worn = M.SaveState()
+    for _, unit in ipairs(M.MEMBERS) do
+        local vision = worn and worn[unit]
+        if vision and vision > 0 then
+            pcall(function()
+                local list = G.SaveData().visionList
+                for i = 1, #list do
+                    if G.Int(list[i].ID) == vision then
+                        local was = MasteryPoints(list[i])[unit] or 0
+                        list[i].synchroPoints:Add(unit, was + n)
+                        local now = MasteryPoints(list[i])[unit]
+                        given[#given + 1] = string.format("%d: %d %d -> %s", unit, vision, was,
+                            now == was + n and tostring(now) or "not written")
+                    end
+                end
+            end)
+        end
+    end
+    return given
+end
+
 -- `ffrap_awake` (round 197 probe), and `ffrap_mastery` (round 205) with `ranks` true, which takes the
 -- same words for the Mastery Rank rows. Returns the line for the screen.
 --   ffrap_awake [vision]                                 the save's Visions and the rows to the log
@@ -705,6 +730,7 @@ end
 --   ffrap_awake skill <vision> <level> <slot> <skill> [active|passive|none]   one slot's skill
 --   ffrap_awake point <vision> <n>                       the save's awakeningPoint for a Vision
 --   ffrap_mastery point <vision> <unit> <n>              the save's MRP for a member with a Vision
+--   ffrap_mastery add <n>                                n more MRP for each member with the Vision they wear
 --   ffrap_awake reset                                    the game's rows back
 function M.Command(p, ranks)
     local path, label = ranks and M.MASTERY or M.TABLE, ranks and "mastery" or "awakening"
@@ -724,6 +750,10 @@ function M.Command(p, ranks)
     elseif what == "point" and ranks and n[2] and n[3] and n[4] then
         local done = SetMasteryPoints(n[2], n[3], n[4])
         return string.format("mastery: %d with %d = %d MRP: %s", n[3], n[2], n[4], done and "done" or "not owned")
+    elseif what == "add" and ranks and n[2] then
+        local given = M.AddMastery(n[2])
+        for _, line in ipairs(given) do log(line, label) end
+        return string.format("mastery: %d MRP for %d members", n[2], #given)
     elseif what == "point" and not ranks and n[2] and n[3] then
         local sd = G.SaveData()
         local done = false
@@ -742,7 +772,7 @@ function M.Command(p, ranks)
     elseif what ~= nil and not tonumber(what) then
         return "Usage: " .. (ranks and "ffrap_mastery" or "ffrap_awake")
             .. " [vision] | mastery|level <vision> <level> <value> | skill <vision> <level> <slot> <skill> [active|passive|master|none] | point <vision> "
-            .. (ranks and "<unit> " or "") .. "<n> | reset"
+            .. (ranks and "<unit> <n> | add <n>" or "<n>") .. " | reset"
     end
     local only = tonumber(what)
     local owned, worn = M.SaveState()

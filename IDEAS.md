@@ -121,7 +121,11 @@ The chapter-by-chapter progression (party, vehicles, gates, Visions, Espers) is 
 - **Battle units can be found** through `CPP_BFL_Battle`: `GetBattleUnitByUnitId`, `GetBattleUnitListByRelation`, `GetBattleUnitParameterByUnitId` and others. `GetStatusConditionList` is there too.
 - There is a debug call, `CPP_DBG_BFL_Battle.DBG_ShowStatusConditionResistances`. The debug battle menu (`DT_DebugMenu_BattleUnit`, 38 entries) may have a "give status" entry to copy.
 
-**To find out (round 31):**
+**Planned for the 1.2 line (2026-12-28). DeathLink built most of it:** an enemy casts a skill on the whole party with `ActivateSkill`, a held one waits for the next battle, and Doom showed that a status cast this way stays. The banner can name the sender. No continuous effect has to be made by hand.
+
+**Skills that hit the whole party (off-line, `DT_SkillData`):** Bad Breath 505020, Deprotega 235030, Deshellga 235040, Debravega 235050, Defaithga 235060, Slowga 230160, Blindga 235010, Silencega 235020, Poisonga 225180, Mega Berserk 235080. The four stat downs, Slowga, Poisonga and Mega Berserk always land unless resisted; Blindga and Silencega land half the time. Confusega and Sleepga could lose a battle by themselves, so leave them out at first.
+
+**To find out (round 31; not needed if the cast works):**
 - The parameters of those calls: `ffrap_functions CPP_BFL_Battle CPP_UnitParameter CPP_ContFxAddRandStatusCondition` in a battle.
 - How to start a continuous effect on a unit: through a skill (Bad Breath's effect 1376), or by making a `CPP_ContFxAddRandStatusCondition` and adding it to the unit.
 - Whether a status set at the very start of a battle is cleared by the battle's own setup.
@@ -368,7 +372,26 @@ Step 1 needs none of the Vision answers and can ship alone.
 
 Along the same lines, I would also want an option for players to start with all enemies already scanned. If this option is enabled, it would need to disable Librasanity though, otherwise the player would send out hundreds of checks immediately - unless we could set it up where the game needed to "see" the enemy to trigger the check. That's probably more work, but probably doable. Eventually I think I would also want an Enemysanity option, very similar where you get a check for each time you defeat a unique enemy.
 
-**Deferred to the 1.1 line (was v0.35.0) (the user, 2026-11-30),** with 28 and 45.
+**Planned for the 1.2 line (the user, 2026-12-28)** as its main feature ([roadmap](docs/roadmap.md)).
+
+**Found off-line (2026-12-28):**
+- **A scan is in the save.** `unitList` has 558 records, one per unit: `SaveId`, `IsAnalyzed` (scanned), `defeatNum` (wins over it) and `analyzedElments`. A scan check is a read of `IsAnalyzed`, and an enemysanity check is a read of `defeatNum`. For every enemy of a random battle, `SaveId` is the unit's own ID.
+- **261 enemies are in the random battles** (`encounters.tsv`), and each of the 101 encounter tables is used by a box on a map. The boxes are not in `dump/`; `dotnet run --project tools/dump_game -- maps --classes Encount --out <folder>` writes them.
+- **About 255 can be checks.** Arachne, Zoldaadian Soldier, Gargoyle and Gremlin are only in boxes whose story condition is over at 8000. Crimson Pot and Azure Pot have a ratio of about 0.
+- Nine enemies come up in fewer than 1 battle in 10 even in their best area.
+- **Who has Libra (210220):** Nichol at level 2, and five Visions from the start (Leah, Ayaka, Aileen, Cloud, Vaan). It costs 1 MP, has one target, and its data lets any member use it.
+- The Analysis Hammer (10419) and Noctis's Scan and Strike (1399) add damage against a scanned enemy, so starting with every enemy scanned makes them stronger.
+- FFR Bestiary reads the same flag and lists scanned enemies by area, so it already shows a player what is left. The README should name it.
+
+**Decided with the user (2026-12-28):**
+- No boss scans: a story boss is fought once, so its scan could be missed for good. Boss re-fights (79) could change that.
+- A yaml option for who has Libra: everyone (the default), one item that teaches the whole party, or as in the game.
+- The option to start with every enemy scanned cannot be on together with Librasanity.
+- The new filler is gil, useful consumables, MRP (80) and traps (20). **No extra Magicite:** the seed's own copies and `extra_magicite` already set how much there is, and having little is what makes a player think about where to spend it. Gil gets a large share, more so with shopsanity on.
+
+**Built in round 225 (mod build d58c4253, to test):** `ffrap_libra`, a probe (`libra.lua`). `watch` logs each battle and each record that changes, `give` puts Libra on every member's skill list, and `mark` writes `IsAnalyzed`.
+
+**To find out (round 225):** when the game writes `IsAnalyzed` (at the cast, at a win, after an escape or a lost battle). FFR Bestiary's notes say a story fight that ends in a scene never reaches the save. If only a win counts, logic has to ask that the party can win there.
 
 ## 45. Quest second rewards, and stat bonuses as items
 
@@ -538,6 +561,10 @@ Along the same lines, I would also want an option for players to start with all 
 
 **Decided (the user, 2026-12-14):** a known issue for now, with the workaround (save, then load). Fix it after the 1.1 feature work.
 
+**Moved up to the 1.2 line (2026-12-28):** no random battles also means no scans for Librasanity (30).
+
+**Off-line (2026-12-28):** boxes 3101 and 3102 have nothing unusual in the level (priority 100, no condition), so the cause is not in their data. The exe has two calls that may load a map again, `RequestTransition` and `ExecuteTransition`. Round 225 asks for their arguments (`ffrap_functions CPP_MapManager`). Another way, with no such call: start the new game inside Dilmagia, so the player's own walk out is the map change.
+
 **To find out:** what a map load resets that a teleport within the world map does not, and why only Dirnado needs it. One fix to try: reload the map once after a Dirnado start, as a save and load does.
 
 ## 73. Alluvion's second fight at Lake Ryusei as a boss location
@@ -594,3 +621,26 @@ Along the same lines, I would also want an option for players to start with all 
 - The shipyard's levers start switched off, and the right one turns lift 73 on. `G.WakeShipyardElevators` turns 73 on already, so the levers should not be needed. This is the one that can block a player if it is wrong.
 - Flag 222 off plays a "you cannot come back for a while" warning in the shipyard. It is not true in an open world, so it could go too.
 - All of it is in the mod, so it can work on a seed that is already being played.
+
+## 79. Fighting a boss again
+
+**Idea (the user, 2026-12-28):** let players fight a beaten boss again. The boss's sprite could come back on the map after the win, with a question before the fight so that it is optional. It came up because boss scans are left out of Librasanity (30): with re-fights, no boss scan could be missed for good. It would also give players a place to earn MRP.
+
+**Known:**
+- The mod already puts each story boss's sprite on the map and starts the fight from the game's own event rows, while the boss's win flag is off (docs/bosses.md).
+- The Chamber of Arms pedestals and the crystals ask before they act, so the game has a yes or no row to copy. Round 49 found two traps with it: a "yes" row must lead to a real fight row, and the row after a win must be a Sequence row, or the screen stays black.
+- A second win must not send the check or the Crystal Fragment again. Both go by the win flag, which stays on.
+
+**To find out:** whether the question works on every kind of boss host (zone, door, NPC, startup), and whether a sprite that stays blocks the way past any boss. Start with one boss of each kind.
+
+## 80. MRP as an item
+
+**Idea (the user, from players, 2026-12-28):** an item that gives MRP, for the filler pool. Players ask for more MRP.
+
+**Known:** the save keeps MRP per Vision and member (`visionList[i].synchroPoints`), and round 205 wrote it: the next battle took Camille to the rank the MRP was for. So the item can be the mod's own, with no game item behind it. Half of the random battles pay under 38 MRP, and a quarter pay 90 or more, before scaling. Ranks need 10, about 100, about 500, about 1,500 and about 4,500.
+
+**The design to try:** each member gets the MRP with the Vision they wear when the item comes in, so what a player wears matters. Three sizes, such as 50, 150 and 400. With `shuffle_mastery_ranks` on, the MRP can reach a rank and send its check, as a battle's would.
+
+**Built in round 225 (mod build d58c4253, to test):** `ffrap_mastery add <n>`, the same write as the item would make.
+
+**To find out:** whether the write works for a Vision with no battle behind it (no `synchroPoints` entry yet), whether the abilities menu shows the new rank at once or after a battle, and which sizes feel good.

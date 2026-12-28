@@ -44,7 +44,8 @@
 --   ffrap_deathlink [status|test [name]]  DeathLink (deathlink.lua): its state, or one received now
 --   ffrap_skills [unit]|take|give <unit> <skill>  round 189: members' skill lists to the log, or one skill off or on
 --   ffrap_awake [vision]|mastery|level|skill|point|reset  round 197: Vision awakening rows and probe writes (awakening.lua)
---   ffrap_mastery [vision]|mastery|level|skill|point|reset  round 205: the same for Mastery Ranks and MRP
+--   ffrap_mastery [vision]|mastery|level|skill|point|add|reset  round 205: the same for Mastery Ranks and MRP
+--   ffrap_libra [watch [off]|give|take [unit]|mark|unmark <unit|all>]  round 225: enemies' scan records (libra.lua)
 --   ffrap_blank [on|off]         chests that are Archipelago locations give nothing instead
 --   ffrap_sync                   report every known location the save says is looted
 --   ffrap_bind                   link the loaded save to the client's session (also /bind in the client)
@@ -227,6 +228,7 @@ state.deathlink = require("deathlink")   -- DeathLink
 state.music = require("music")           -- the music shuffle (idea 9)
 state.awakening = require("awakening")   -- Vision awakening (idea 28, step 3)
 state.masteryList = require("mastery_list")   -- the Mastery Bonuses list (idea 28, round 207)
+state.libra = require("libra")           -- Librasanity (idea 30); round 225 is its probe
 state.cardsOn = true   -- ffrap_cards off leaves the cards as the game draws them
 
 -- Round 77: a crash about a second after a map change, in a game-thread Lua loop (FName::ToString
@@ -2899,6 +2901,8 @@ local function tick()
             -- Round 197: the awakening probe's values again after a table reload (none unless typed).
             state.mark("awakening")
             pcall(state.awakening.Tick)
+            state.mark("libra")
+            pcall(state.libra.Tick)
             state.mark("settings")
             if state.ticks % STATUS_EVERY == state.STATUS_AT.settings then pcall(settingsTick) end
             -- Round 117: one tick in two carried every slow step (25 to 40 ms on the user's desktop,
@@ -4267,6 +4271,13 @@ end)
 -- Round 205 probe (idea 28, Mastery Ranks): the same command over the ranks' rows.
 command("ffrap_mastery", function(p)
     notify(state.awakening.Command(p, true))
+end)
+
+-- Round 225 probe (idea 30, Librasanity): see M.Command in libra.lua.
+command("ffrap_libra", function(p)
+    local line = state.libra.Command(p)
+    log(line)
+    notify(line)
 end)
 
 -- DeathLink: ffrap_deathlink [status | test [name] | mode <death|doom|hp> [percent]]. status: whether
@@ -5937,6 +5948,7 @@ state.music.setup({ G = game, log = log })
 -- Vision awakening (awakening.lua, idea 28): round 197 is its probe, ffrap_awake.
 state.awakening.setup({ G = game, log = log, mark = state.mark, logo = LOGO_PATH,
     star = MOD_DIR .. "Assets/star_received.png" })
+state.libra.setup({ G = game, log = log })
 state.masteryList.setup({ G = game, awakening = state.awakening, log = log, mark = state.mark, info = state.rankInfo,
     result = function() state.checksDue = true end,
     logo = LOGO_PATH, star = MOD_DIR .. "Assets/star_received.png" })

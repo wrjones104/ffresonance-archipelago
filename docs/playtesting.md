@@ -2,11 +2,43 @@
 
 Only open items that still need to be tested in game live here. Once tested, record the results in [docs/playtesting_archive.md](playtesting_archive.md) and remove completed items from this file. Automated suite tests are documented in [tests/README.md](../tests/README.md).
 
-Current builds: `main` is mod and world `1.2.0` (mod build `4d6d7681`, apworld build `f3b49dfb`). The last release is v1.1.7 (stable, tag `1.1.7`, from eca6c38 on `release/1.1`, 2026-12-28: mod build `be001d79`, the same apworld build). It has the same mod as `main` but for the version.
+Current builds: `main` is mod and world `1.2.0` (mod build `d58c4253`, apworld build `f3b49dfb`). The last release is v1.1.7 (stable, tag `1.1.7`, from eca6c38 on `release/1.1`, 2026-12-28: mod build `be001d79`, the same apworld build). `main` adds round 225's probe commands to it.
 
 Install: copy `Scripts`, `Assets` and the apworld from `dist`. Send the `[FFRAP]` lines of `UE4SS.log`. If the game crashes, send `Mods/FFRArchipelago/ap_trace.txt`, the crash folder, and the log before starting the game again.
 
 ## Open
+
+### Round 225: the Librasanity probe, MRP, and a Dirnado start
+
+Copy `Scripts` only. No new seed is needed, but **use a save you do not need**: parts 3 and 4 write to it. Type the commands in the console, and send `UE4SS.log` after.
+
+- [ ] The log shows mod `1.2.0 (build d58c4253)`.
+
+**1. When a scan counts.** Type `ffrap_libra watch` first. Use an enemy you have not scanned for each line, and leave a few seconds between steps.
+
+- [ ] Type `ffrap_libra give`. A member who did not know Libra has it in the Skills menu in battle, and it works.
+- [ ] Scan an enemy, wait 5 seconds, then win.
+- [ ] Scan another enemy, then escape.
+- [ ] Scan another enemy, then lose the battle and pick Retry. Scan nothing, and win.
+- [ ] Scan another enemy, win, then load your last save without saving. Type `ffrap_libra` after the load.
+- [ ] Does the game stutter with the watch on? Type `ffrap_libra watch off` after.
+
+**2. Any boss you have not beaten, if one is near.** With the watch on:
+
+- [ ] Scan the boss, then win. Say which boss.
+
+**3. Enemies marked as scanned.**
+
+- [ ] Type `ffrap_libra mark all`, then start a battle with an enemy you never scanned. Its weaknesses and details show as if you had.
+
+**4. MRP.** Give one member a Vision they have never worn in a battle.
+
+- [ ] Note each member's Mastery Rank, then type `ffrap_mastery add 400`. Open the abilities menu before any battle. Say which ranks went up.
+- [ ] After one battle, say whether any more went up, and whether the game showed a rank up.
+
+**5. A Dirnado start (idea 72).** Make a new Archipelago game with `starting_continent: dirnado`.
+
+- [ ] Before any map change, type `ffrap_functions CPP_MapManager` and send `functions.txt` from the mod's folder.
 
 ### Round 218: Chloe's weapon event and the Bow's pedestal (PR #4)
 
