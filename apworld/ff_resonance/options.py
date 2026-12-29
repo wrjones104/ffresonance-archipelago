@@ -58,7 +58,7 @@ class FinalBossFragments(Range):
     display_name = "Final Boss Fragments"
     range_start = 0
     range_end = FRAGMENT_BOSSES
-    default = 25
+    default = 30
 
 
 class StartingContinent(Choice):
@@ -186,7 +186,7 @@ class ArenaRanks(Range):
 
 class IncludeChamberOfArms(Toggle):
     """
-    Adds first-awakening checks + Crystal Fragments for pedestals whose base weapon is a check.
+    Adds first-awakening checks + Crystal Fragments for pedestal fights.
     Base weapons become progression items; awakened weapons are added to the pool.
     """
     display_name = "Include Chamber of Arms"
@@ -195,7 +195,7 @@ class IncludeChamberOfArms(Toggle):
 class IncludeMerchantShips(Toggle):
     """
     Adds the 4 one-time merchant ship purchases as checks. Requires Airship; costs 35k-60k gil
-    (untracked by logic).
+    (can be troublesome if there's early progression there - gil cost is untracked by logic).
     """
     display_name = "Include Merchant Ships"
 
@@ -240,16 +240,15 @@ class RestockShop(DefaultOnToggle):
 
 class Librasanity(Toggle):
     """
-    Adds 246 checks: one for each enemy you can meet in random battles. Cast Libra on an enemy to
-    scan it. The check is sent after the battle, whether you win or run. Bosses don't count.
+    Adds 246 checks: one for each enemy. Cast Libra on an enemy to scan it.
+    The check is sent after the battle, whether you win or run. Bosses aren't included.
     """
     display_name = "Librasanity"
 
 
 class ExcludeRareScans(DefaultOnToggle):
     """
-    Eight enemies show up in fewer than one battle in ten. True = their Librasanity checks only hold
-    filler. False = they can hold anything, so you may have to hunt one down to finish.
+    Enemies with extremely low encounter rates will only hold filler if this is true.
     """
     display_name = "Exclude Rare Scans"
 
@@ -258,10 +257,8 @@ class LibrasanityLibra(Choice):
     """
     Who can cast Libra with librasanity on.
     everyone: every party member knows it from the start.
-    item: nobody has Libra, Nichol and the Visions included, until the one Libra item in the pool
-    arrives. It teaches every party member. No enemy can be scanned before it.
-    vanilla: only those who have it in the game, Nichol and five Visions. If your skill or Vision
-    options move it, it goes where they put it.
+    item: nobody has Libra, Nichol and the Visions included, until the one Libra item is received.
+    vanilla: only those who have it in the game, Nichol and five Visions.
     """
     display_name = "Librasanity Libra"
     option_everyone = 0
@@ -272,8 +269,7 @@ class LibrasanityLibra(Choice):
 
 class StartWithEnemiesScanned(Toggle):
     """
-    Start with every enemy scanned, bosses too, so you always see HP and weaknesses. Does nothing
-    with librasanity on.
+    Start with every enemy scanned. Does nothing with librasanity on.
     """
     display_name = "Start With Enemies Scanned"
 
@@ -403,13 +399,13 @@ class EarlyHealingVision(DefaultOnToggle):
 class TrapChance(Range):
     """
     Percent of your filler items that become traps. When you receive a trap, an enemy casts it on your
-    party in your next battle, bosses included. Each battle has one trap at most; the rest wait.
+    party in your next battle, bosses included.
     0 = no traps.
     """
     display_name = "Trap Chance"
     range_start = 0
     range_end = 100
-    default = 0
+    default = 5
 
 
 class TrapWeights(OptionCounter):

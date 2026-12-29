@@ -25,7 +25,7 @@ To report a bug or send feedback, use the template in the [Playtester guide](doc
 
 DeathLink is optional (`death_link` in the player options): a party wiped out in a battle kills the other DeathLink players, and their deaths hit your party in a battle, at once or when your next one starts. `death_link_mode` picks the hit: Execution (you lose the battle), Doom, or a loss of a share of max HP on the next enemy's turn (`death_link_hp_loss`). The skill shows as "DeathLink: <name>" in battle. A battle lost to a DeathLink has no Retry: you load a save. Run `/deathlink` in the client to turn it on or off for the session.
 
-Traps are optional too. `trap_chance` (0 by default) is the percent of your filler items that become traps, and `trap_weights` has a line for each of the twelve, so you can make one more common or set it to 0 to leave it out. When you receive a trap, an enemy casts it on your party in your next battle, bosses included. The banner names the trap and who sent it, like "Trap from Alice: Slowga". If you have several, they come one battle at a time. You pick your traps when you make the yaml, and can't switch them off later.
+Traps are optional too. `trap_chance` (5 by default, 0 for none) is the percent of your filler items that become traps, and `trap_weights` has a line for each of the twelve, so you can make one more common or set it to 0 to leave it out. When you receive a trap, an enemy casts it on your party in your next battle, bosses included. The banner names the trap and who sent it, like "Trap from Alice: Slowga". If you have several, they come one battle at a time. You pick your traps when you make the yaml, and can't switch them off later.
 
 Party skills can be shuffled too (`shuffle_party_skills`, off by default). Each skill a character learns by level becomes a check, sent when they reach that level, and they can only use the skill once its item comes in. Limit Bursts always stay with their character. `party_skill_level_cutoff` (40 by default) leaves skills learned past that level alone, and `party_skill_items` picks one item per skill or one progressive item per character. The six skills Lid gets from the Mechabo quests are always separate items, because they have no level. With `shuffle_party_skills: chaos`, the skills are dealt out among the characters first, so Sakura might learn Rain's Tackle. After a battle, the Level Up window lists what each skill check holds in place of the skill's name. You can also look any time: open a character's skills from **Equipment & Abilities** and pick **Checks**.
 
@@ -65,7 +65,7 @@ The template yaml explains every option. The rest, in short:
 | `early_healing_vision` | on | Puts a heal early in your own world: a Vision with Cure or Esuna, or a healing skill for a starting character. |
 | `extra_magicite` | 9 | Extra Magicite in the pool, in place of cheap consumables. |
 | `priority_bosses`, `priority_story_bosses`, `priority_espers` | on | Bosses are more likely to hold progression items. |
-| `trap_chance` | 0 | Percent of your filler items that become traps. |
+| `trap_chance` | 5 | Percent of your filler items that become traps. 0 means no traps. |
 | `trap_weights` | all 10 | How common each trap is compared with the others. 0 leaves that trap out. |
 | `excluded_regions` | none | Regions that only ever hold your own filler. |
 
@@ -117,7 +117,7 @@ Skip this step if you already have a UE 5.6 build of UE4SS, for example from FFR
 
 ## Generating and playing a seed
 
-1. In the Archipelago Launcher, click **Generate Template Options** to make a YAML for *Final Fantasy Resonance*. You can also copy [apworld/Final Fantasy Resonance.yaml](apworld/Final%20Fantasy%20Resonance.yaml) into Archipelago's `Players` folder. Then set your options.
+1. In the Archipelago Launcher, click **Generate Template Options** to make a YAML for *Final Fantasy Resonance*. You can also copy [apworld/Final Fantasy Resonance.yaml](apworld/Final%20Fantasy%20Resonance.yaml) into Archipelago's `Players` folder. That copy asks for Archipelago 0.6.8. Then set your options.
 2. Generate the seed and host it as usual, locally (`MultiServer.py`) or on archipelago.gg.
 3. Start *Final Fantasy Resonance*. The title screen should show `FFRArchipelago <version>` above the game's version, and a **New Game (Archipelago)** entry in the menu.
 4. In the Archipelago Launcher, start **Final Fantasy Resonance Client** and connect to your server and slot.

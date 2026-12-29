@@ -32,7 +32,7 @@ description: Default Final Fantasy Resonance Template
 
 game: Final Fantasy Resonance
 requires:
-  version: 0.6.7 # Version of Archipelago required for this yaml to work as expected.
+  version: 0.6.8 # Version of Archipelago required for this yaml to work as expected.
   game:
     Final Fantasy Resonance: 1.2.1 # Version of the world required for this yaml to work as expected.
 
@@ -120,7 +120,7 @@ Final Fantasy Resonance:
     # You can define additional values between the minimum and maximum values.
     # Minimum value is 0
     # Maximum value is 75
-    25: 50
+    30: 50
     random: 0
     random-low: 0 # random value weighted towards lower values
     random-high: 0 # random value weighted towards higher values
@@ -226,8 +226,7 @@ Final Fantasy Resonance:
     random-range-0-999999: 0 # random value between 0 and 999999
 
   start_with_enemies_scanned:
-    # Start with every enemy scanned, bosses too, so you always see HP and weaknesses. Does nothing
-    # with librasanity on.
+    # Start with every enemy scanned. Does nothing with librasanity on.
     'false': 50
     'true': 0
 
@@ -271,14 +270,14 @@ Final Fantasy Resonance:
     random-range-0-4: 0 # random value between 0 and 4
 
   include_chamber_of_arms:
-    # Adds first-awakening checks + Crystal Fragments for pedestals whose base weapon is a check.
+    # Adds first-awakening checks + Crystal Fragments for pedestal fights.
     # Base weapons become progression items; awakened weapons are added to the pool.
     'false': 50
     'true': 0
 
   include_merchant_ships:
     # Adds the 4 one-time merchant ship purchases as checks. Requires Airship; costs 35k-60k gil
-    # (untracked by logic).
+    # (can be troublesome if there's early progression there - gil cost is untracked by logic).
     'false': 50
     'true': 0
 
@@ -346,24 +345,21 @@ Final Fantasy Resonance:
     'true': 50
 
   librasanity:
-    # Adds 246 checks: one for each enemy you can meet in random battles. Cast Libra on an enemy to
-    # scan it. The check is sent after the battle, whether you win or run. Bosses don't count.
+    # Adds 246 checks: one for each enemy. Cast Libra on an enemy to scan it.
+    # The check is sent after the battle, whether you win or run. Bosses aren't included.
     'false': 50
     'true': 0
 
   exclude_rare_scans:
-    # Eight enemies show up in fewer than one battle in ten. True = their Librasanity checks only hold
-    # filler. False = they can hold anything, so you may have to hunt one down to finish.
+    # Enemies with extremely low encounter rates will only hold filler if this is true.
     'false': 0
     'true': 50
 
   librasanity_libra:
     # Who can cast Libra with librasanity on.
     # everyone: every party member knows it from the start.
-    # item: nobody has Libra, Nichol and the Visions included, until the one Libra item in the pool
-    # arrives. It teaches every party member. No enemy can be scanned before it.
-    # vanilla: only those who have it in the game, Nichol and five Visions. If your skill or Vision
-    # options move it, it goes where they put it.
+    # item: nobody has Libra, Nichol and the Visions included, until the one Libra item is received.
+    # vanilla: only those who have it in the game, Nichol and five Visions.
     everyone: 50
     item: 0
     vanilla: 0
@@ -537,13 +533,13 @@ Final Fantasy Resonance:
   #########
   trap_chance:
     # Percent of your filler items that become traps. When you receive a trap, an enemy casts it on your
-    # party in your next battle, bosses included. Each battle has one trap at most; the rest wait.
+    # party in your next battle, bosses included.
     # 0 = no traps.
     #
     # You can define additional values between the minimum and maximum values.
     # Minimum value is 0
     # Maximum value is 100
-    0: 50
+    5: 50
     random: 0
     random-low: 0 # random value weighted towards lower values
     random-high: 0 # random value weighted towards higher values

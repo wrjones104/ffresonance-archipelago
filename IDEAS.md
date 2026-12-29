@@ -128,7 +128,7 @@ The chapter-by-chapter progression (party, vehicles, gates, Visions, Espers) is 
 **Decided with the user (2026-12-28), for 1.2.1:**
 - Confusion and Sleep are in. A player who turns traps on gets what they signed up for.
 - Boss battles are not left out, for the same reason.
-- `trap_chance`: the share of the filler that becomes traps, 0 by default. It is the seed's on and off: 0 rolls a seed with no traps.
+- `trap_chance`: the share of the filler that becomes traps, 0 by default (5 since round 233). It is the seed's on and off: 0 rolls a seed with no traps.
 - One yaml line per trap with its own number, as in many games, so a player can turn a single trap off.
 - No switch in the client or the game. The traps are items in the seed, so the choice is made once, in the yaml.
 - One trap a battle, with the rest waiting their turn (proposed, no objection).
@@ -138,13 +138,15 @@ The chapter-by-chapter progression (party, vehicles, gates, Visions, Espers) is 
 
 **Round 228 passed (2026-12-29):** the traps show on the party and wear off, and a trap and a DeathLink in one battle do not clash. The user finds none too harsh or too weak, so the yaml's lines can start equal. A boss battle was not tried yet.
 
-**Built in round 230 (mod build 192d7d7e, apworld build e2511836, to test): the trap items.**
+**Built in round 230 (mod build 192d7d7e, apworld build e2511836; passed in game): the trap items.**
 - Twelve items, "Slow Trap" and so on, with Archipelago's trap class. The item's ID is 992,000,000 + the skill, and the client sends `item <index> trap <skill>`.
-- `trap_chance` (0 to 100, 0 by default) turns that share of the pool's filler items (consumables, gil and MRP) into traps, the filler of the game's own chests too. `trap_weights` is one option with a line per trap, 0 to 100, all 10 by default. A trap at 0, or not listed, is left out.
+- `trap_chance` (0 to 100; 0 by default then, 5 since round 233) turns that share of the pool's filler items (consumables, gil and MRP) into traps, the filler of the game's own chests too. `trap_weights` is one option with a line per trap, 0 to 100, all 10 by default. A trap at 0, or not listed, is left out.
 - How many: the default yaml has about 165 filler items (20% is 33 traps), with librasanity 410 (82), with shopsanity too 625 (125).
 - An excluded location can hold a trap, as it can hold any filler. That goes for the rare scans too.
 - **Each trap goes off once a seed.** `state.trapsDone` in `ap_state.txt` is how far the casts have come; what waits is worked out from the seed's items. A restart keeps the waiting ones, and an older save loaded brings none back. On another PC the save has no `ap_state.txt`, so the traps it held already are dropped.
 - The item feed names a trap when it arrives, before the battle. Decided with the user (2026-12-29): it stays that way, unlike a DeathLink, as a trap is a real Archipelago item. A shop slot, a chest and a skill list name one too, in the trap color.
+
+**Round 230 passed (the user, 2026-12-29):** a full playthrough with traps, bosses and a trap from another player's game included, felt good. **Round 233 (the user; apworld build 5848bdbf):** `trap_chance` is 5 by default, about 8 traps in a default seed.
 
 **To find out (round 31; not needed, as the cast works):**
 - The parameters of those calls: `ffrap_functions CPP_BFL_Battle CPP_UnitParameter CPP_ContFxAddRandStatusCondition` in a battle.
@@ -435,7 +437,7 @@ Along the same lines, I would also want an option for players to start with all 
 - In `everyone` mode too, Nichol's level row no longer gives Libra, as the game would give it a second time.
 - The PopTracker pack counts Nichol's progressive skills with Libra in them, so it needs this rule when it gets the scans (47).
 
-**Asked and built in round 229 (the user, 2026-12-29; apworld build 8ceb783c, to test): `exclude_rare_scans`**, on by default. The eight enemies under 1 battle in 10 hold only filler, as before. Off, they can hold anything, for players who like the hunt. An enemy met only in excluded regions still holds only filler.
+**Asked and built in round 229 (the user, 2026-12-29; apworld build 8ceb783c; `false` not tried in game): `exclude_rare_scans`**, on by default. The eight enemies under 1 battle in 10 hold only filler, as before. Off, they can hold anything, for players who like the hunt. An enemy met only in excluded regions still holds only filler.
 
 **Left:** enemysanity (`defeatNum`).
 
@@ -711,7 +713,7 @@ Along the same lines, I would also want an option for players to start with all 
 - Not in the list: Limit Bursts, which are not checks, and Lid's six Mechabo skills, which have no level.
 - Mastery Ranks and awakenings have their own lists (rounds 203 and 207).
 
-**Round 232 (the user; mod build 75d6c137, to test):** the text is size 18, as the menu's other entries (it was 24), and the help says "See checks by level."
+**Round 232 (the user; mod build 75d6c137, passed in game):** the text is size 18, as the menu's other entries (it was 24), and the help says "See checks by level."
 
 ## 82. The scouted item in a locked safe
 
@@ -719,4 +721,4 @@ Along the same lines, I would also want an option for players to start with all 
 
 **Known, from the dump:** the window is a dialog of its own, tag `UI.Dialog.Box.TreasureBox.CanNotOpen` ("It's locked, but you can make out what's inside."), with the chest's item line under the message. The Palace's 25 chests are safes (`BP_MapGimmick_TreasureBox_Safe`), and the Tower of Mysidia has one more (`chest:3180:4`), opened with a key item.
 
-**Built in round 232 (mod build 75d6c137, to test):** the mod knows the window by its tag and writes the item's name under the game's message, in its color. The safe is the nearest closed chest to the player. A look sends no check and no hint. A chest that is no location keeps the game's window.
+**Built in round 232 (mod build 75d6c137, passed in game at the Palace; the Tower's safe not tried):** the mod knows the window by its tag and writes the item's name under the game's message, in its color. The safe is the nearest closed chest to the player. A look sends no check and no hint. A chest that is no location keeps the game's window.

@@ -2816,6 +2816,25 @@ Passed, every open check.
 - **Round 213:** Normal's band at level 1 off Grandshelt, at party level 3 to 5 in Grandshelt, and at 20 to 30 in a region ahead; the 6% cut for an empty slot; the later logic for Salome, Jotunn and Malboro Varietas; Casual on a `mixed_skill_chaos` seed.
 - **Round 212:** a passive that came as an item has its effect with no AP spent.
 
+## Round 233 (the user, 2026-12-29: the template yaml's new defaults and shorter texts; built: apworld 1.2.1 build 5848bdbf, mod unchanged, 75d6c137)
+
+**The user edited the template yaml** for the 1.2.1 tester release:
+- `final_boss_fragments` is 30 by default (25 since round 216).
+- `trap_chance` is 5 by default (0 since round 230). A yaml that does not list it gets 5 too.
+- The template asks for Archipelago 0.6.8, the current release. The world itself still takes 0.6.7.
+- Shorter texts for `start_with_enemies_scanned`, `include_chamber_of_arms`, `include_merchant_ships`, `librasanity`, `exclude_rare_scans`, `librasanity_libra` and `trap_chance`. The template is made from `options.py`, so they are changed there too.
+
+## Rounds 229, 230 and 232 (the user, 2026-12-29, a playthrough with the log; mod 1.2.1 build 75d6c137, apworld build e2511836)
+
+**Results:** passed. "Playtesting felt really good with everything."
+- **Knockdown on the first turn (229):** the first enemy to act uses it. The late one of round 228 did not come back.
+- **The trap items (230):** named in red as they arrive, one a battle, the oldest first. They are kept over a restart, and do not go off again on an older save. A trap from another player reads "Trap from Rat-4: Deprotega". A trap in a boss battle works (Leviathan cast Debravega).
+- **The locked safes (232):** the log has 22 looks at 21 of the Palace's chests, each matched to the chest in front of the player (102 to 134 away). Chests opened right after a look had their own pop-ups.
+- **The Checks page (232):** its text is the size of the menu's other entries, and Summon Esper keeps its own icon.
+- The log has no Lua errors. Its slowest tick was 83 ms. Four "the save says open, the chest says closed; not sent" lines on map 3190 came after a save was loaded, and those checks had gone out already (as in round 140).
+
+**Not tried:** the Tower of Mysidia's locked safe, Nichol's 18 rows, and `exclude_rare_scans: false`.
+
 ## Round 231 (the user, 2026-12-29: Checks in the skills menu, idea 81; built: mod 1.2.1 build d9afccef, apworld unchanged, e2511836)
 
 **Results (the user, in a run already going):** works.

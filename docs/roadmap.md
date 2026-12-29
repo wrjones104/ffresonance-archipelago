@@ -20,9 +20,9 @@ Planned 2026-12-28 with the user. Librasanity is the main feature, as players as
 |---|---|
 | Round 225 (probe, passed) | When the save marks an enemy as scanned, whether any member can use Libra, whether MRP can be given, and a map reload call for Dirnado (72) |
 | 1.2.0 (tester) | Released 2026-12-28. Built and passed in round 226: Librasanity (30) with its new filler, MRP items (80), the option to start with every enemy scanned, and a notice on a Dirnado start (72). Round 227, passed: no Libra at all before the Libra item |
-| 1.2.1 (tester) | Traps (20), all statuses and boss battles included, with a line per trap in the yaml, and the trim of `ffrap_dlprobe`, so one DeathLink test covers both. Round 228, passed: the trap probe and the trim. Round 229, to test: `exclude_rare_scans` (30), and Knockdown on an enemy's first turn (41). Round 230, to test: the trap items, `trap_chance` and `trap_weights`. Round 231, passed: a member's checks in the skills menu (81). Round 232, to test: its smaller text, and the scouted item in a locked safe (82) |
+| 1.2.1 (tester) | Traps (20), all statuses and boss battles included, with a line per trap in the yaml, and the trim of `ffrap_dlprobe`, so one DeathLink test covers both. Round 228, passed: the trap probe and the trim. Round 229, passed: `exclude_rare_scans` (30), and Knockdown on an enemy's first turn (41). Round 230, passed: the trap items, `trap_chance` and `trap_weights`. Round 231, passed: a member's checks in the skills menu (81). Round 232, passed: its smaller text, and the scouted item in a locked safe (82). Round 233: the template yaml's new defaults, 30 fragments and 5% traps |
 | 1.2.2 (tester) | Leftover tutorial scenes (78), the missing gifts (43), and enemysanity (30) if Librasanity went well |
-| 1.2.3 (tester), then stable | The PopTracker pack for the new locations (47), once the list has settled |
+| 1.2.3 (tester), then stable | The PopTracker pack for the new locations (47), once the list has settled. Its stand-in for `final_boss_fragments` before a seed is connected is still 25; the default is 30 since round 233 |
 
 - Dirnado (72) is not fixed: round 225 found no map reload that Lua can call. A notice tells the player to walk into Dilmagia and out. Starting inside Dilmagia is the way left to try.
 - The jump rope (62), merchant ship 5 (70) and Alluvion's second fight (73) go in 1.2.2 if there is room, or in 1.3.
@@ -40,7 +40,7 @@ Planned 2026-12-11 with the user. The two do not touch each other, so they can b
 
 ### 2. Traps (20)
 
-In the 1.2 line, above. On DeathLink's held queue (round 180), or the same battle-start hook. Ailments (Confusion and Sleep too) and stat downs, banked until the next battle starts. Decided 2026-12-28: `trap_chance` (0, off, by default) and one yaml line per trap, no switch after the seed is rolled, and no exception for bosses.
+In the 1.2 line, above. On DeathLink's held queue (round 180), or the same battle-start hook. Ailments (Confusion and Sleep too) and stat downs, banked until the next battle starts. Decided 2026-12-28: `trap_chance` (off by default then, 5 since round 233) and one yaml line per trap, no switch after the seed is rolled, and no exception for bosses.
 
 ### 3. The rest of shuffled skills (28)
 

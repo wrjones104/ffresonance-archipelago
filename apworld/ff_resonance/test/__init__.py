@@ -11,7 +11,9 @@ CHESTS_ONLY = {"goal": "final_boss", "include_shinies": False, "include_crystals
                "starting_continent": "grandshelt", "starting_character_1": "rain",
                "starting_character_2": "lasswell", "starting_character_3": "fina",
                "starting_character_4": "lid", "start_with_airship": True, "arena_ranks": 0,
-               "final_boss_visions": 12, "priority_story_bosses": False}
+               "final_boss_visions": 12, "priority_story_bosses": False,
+               # Round 233: traps are on by default (5% of the filler), and these tests count the filler.
+               "trap_chance": 0}
 
 
 # Round 167: a boss asks for a Vision per party member it asks for. Unawakened, these give no heal,

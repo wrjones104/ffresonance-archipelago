@@ -2,43 +2,20 @@
 
 Only open items that still need to be tested in game live here. Once tested, record the results in [docs/playtesting_archive.md](playtesting_archive.md) and remove completed items from this file. Automated suite tests are documented in [tests/README.md](../tests/README.md).
 
-Current builds: `main` is mod and world `1.2.1` (mod build `75d6c137`, apworld build `e2511836`). The last release is v1.2.0 (tester pre-release, tag `1.2.0`, from 1f01943 on `main`, 2026-12-28: mod build `4f142edc`, apworld build `b81a02b1`). The stable release is v1.1.7 (tag `1.1.7`, from eca6c38 on `release/1.1`, 2026-12-28: mod build `be001d79`, apworld build `f3b49dfb`).
+Current builds: `main` is mod and world `1.2.1` (mod build `75d6c137`, apworld build `5848bdbf`). The last release is v1.2.0 (tester pre-release, tag `1.2.0`, from 1f01943 on `main`, 2026-12-28: mod build `4f142edc`, apworld build `b81a02b1`). The stable release is v1.1.7 (tag `1.1.7`, from eca6c38 on `release/1.1`, 2026-12-28: mod build `be001d79`, apworld build `f3b49dfb`).
 
 Install: copy `Scripts`, `Assets` and the apworld from `dist`. Send the `[FFRAP]` lines of `UE4SS.log`. If the game crashes, send `Mods/FFRArchipelago/ap_trace.txt`, the crash folder, and the log before starting the game again.
 
 ## Open
 
-### Round 232: a look into the locked safes, and smaller Checks text
+### Rounds 229 to 233: what is left for testers
 
-Copy `Scripts` only. The apworld is the same as round 230's, so a run already started can go on.
+Mod and world 1.2.1. Copy `Scripts` and the apworld, and generate a new seed.
 
-- [ ] The log shows mod `1.2.1 (build 75d6c137)`.
-- [ ] In the Oblivion Palace, look at a chest that is still locked. The window says "It's locked, but you can make out what's inside." with the check's item under it, in its color, and no "0" with a gil icon. The log says `locked safe: chest:2031:...`.
-- [ ] Look at the chest next to it, then at the first one again. Each shows its own item.
-- [ ] Right after a look, open a chest that is ready. Its pop-up shows its own item.
-- [ ] Optional: the Tower of Mysidia has one locked safe too. If it shows a window like the Palace's, its item is right.
-- [ ] **Checks** in the skills menu has text the size of the other entries, and its help says "See checks by level."
-- [ ] Open it for Nichol (up to 18 rows): the last row is inside the window.
-- [ ] Open it for a Fina with Summon Esper: Checks comes after it, with the logo, and Summon Esper has its own icon.
-
-### Round 230: the trap items
-
-Copy `Scripts` and the apworld, and generate a new seed with `trap_chance: 100`, so traps come fast. The template yaml has the two new options, `trap_chance` and `trap_weights`. Set two or three traps to 0. Round 229's checks can go on the same seed.
-
-- [ ] The log shows mod `1.2.1 (build 192d7d7e)` and apworld build `e2511836`.
-- [ ] A check that holds a trap: the feed names it in red ("Received Slow Trap"), and the next battle has it, about 2 s in, with the banner "Trap: Slowga".
-- [ ] Get two or three before a battle. They come one battle at a time, the oldest first.
-- [ ] With one or more waiting, save, close the game and start it again. They still come. `ffrap_trap` with no name says how many wait.
-- [ ] Load a save from before a trap that already went off. Its items come in again, and that trap does not go off a second time.
-- [ ] The traps you set to 0 are not in the spoiler.
-- [ ] Optional, with a second player: a trap they find for you reads "Trap from <their name>: ...".
-
-### Round 229: Knockdown on the first turn, and the rare scans option
-
-The first check works on any Archipelago save. The commands go in the UE4SS console.
-
-- [ ] On the field, `ffrap_deathlink mode hp 30`, then `ffrap_deathlink test Bob`. In the next battle the first enemy to act uses Knockdown. Try three or four battles, with a fresh `test Bob` before each. If an enemy attacks as normal first, send the log.
-- [ ] A trap in a boss battle: `ffrap_trap poison` on the field, then start the boss. Left from round 228.
+- [ ] The log shows mod `1.2.1 (build 75d6c137)` and apworld build `5848bdbf`.
+- [ ] A seed from the template yaml as it is: the Crystal Tower's last climb asks for 30 fragments, and the spoiler has a few traps (about 8).
+- [ ] The Tower of Mysidia has one locked safe. If it shows a window like the Oblivion Palace's, its item is right.
+- [ ] With `shuffle_party_skills` on, open **Checks** for Nichol (up to 18 rows): the last row is inside the window.
 - [ ] Optional: a new seed with `librasanity: true` and `exclude_rare_scans: false`. The spoiler has something other than filler or a trap on at least one of the eight rare scans: Wraith Soldier, Tunnel Armor, Nanochu, Crunchu, Mammon, A-Type Magitek Armor+, Lieutenant or Amoebozoa. It's luck, so one seed may have none.
 
 ### Rounds 226 and 227: what is left for testers

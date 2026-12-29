@@ -17,7 +17,7 @@ from ..data import CAPABILITIES, LIBRA, LIBRA_ITEM, RANK_SKILLS, SCANS, SIGNATUR
 from ..items import CLASSIFICATIONS, FILLER_CATEGORIES, FILLER_ITEMS, FRAGMENT_NAME, HEALING_VISIONS, additions, item_name_groups
 from ..locations import (GOAL_EVENT, LOCATION_KEY_TO_ID, PINNED_VISION_SKILLS, SEPHIROTH, VICTORY, chosen_bosses,
                          chosen_skills, seed_visions, skills_kept)
-from ..options import ExcludedRegions, ExtraMagicite, FinalBossFragments, Goal, StartingContinent, TabletShardsRequired
+from ..options import ExcludedRegions, ExtraMagicite, FinalBossFragments, Goal, StartingContinent, TabletShardsRequired, TrapChance
 from . import FFResonanceTestBase
 
 # Round 77: location names are readable now; tests that pick a place by its number use the key.
@@ -1471,12 +1471,17 @@ class TestDefaultOptions(FFResonanceTestBase, real_defaults=True):
         self.assertEqual(Goal.default, Goal.option_final_boss)
         self.assertEqual(TabletShardsRequired.default, 50)
 
-    def test_the_final_boss_needs_25_fragments_by_default(self) -> None:
-        """Round 216 (the user; 34 since round 151): 25 Crystal Fragments, which a default seed's
+    def test_the_final_boss_needs_30_fragments_by_default(self) -> None:
+        """Round 233 (the user; 25 since round 216): 30 Crystal Fragments, which a default seed's
         bosses all give, so the number is not lowered."""
-        self.assertEqual(FinalBossFragments.default, 25)
-        self.assertGreaterEqual(len(chosen_bosses(self.world)), 25)
-        self.assertEqual(self.world.fill_slot_data()["final_boss_fragments"], 25)
+        self.assertEqual(FinalBossFragments.default, 30)
+        self.assertGreaterEqual(len(chosen_bosses(self.world)), 30)
+        self.assertEqual(self.world.fill_slot_data()["final_boss_fragments"], 30)
+
+    def test_a_few_traps_by_default(self) -> None:
+        """Round 233 (the user; 0 since round 230): trap_chance is 5, so a default seed has some."""
+        self.assertEqual(TrapChance.default, 5)
+        self.assertTrue(any(item.trap for item in self.multiworld.itempool))
 
     def test_enemy_scaling_is_not_a_yaml_option(self) -> None:
         self.assertFalse([k for k in self.world.fill_slot_data() if k.startswith("enemy_")])
@@ -3003,12 +3008,12 @@ class TestTrapsEverywhere(FFResonanceTestBase):
 
 
 class TestNoTraps(FFResonanceTestBase):
-    options = {"librasanity": True}
+    options = {"librasanity": True, "trap_chance": 0}
 
     def test_a_weight_for_each_trap(self) -> None:
         self.assertEqual(set(self.world.options.trap_weights.value), item_name_groups["Traps"])
 
-    def test_off_by_default(self) -> None:
+    def test_zero_means_none(self) -> None:
         self.assertEqual(pool_kinds(self)[ItemClassification.trap], 0)
 
 
