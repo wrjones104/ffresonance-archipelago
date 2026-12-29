@@ -2,23 +2,24 @@
 
 Only open items that still need to be tested in game live here. Once tested, record the results in [docs/playtesting_archive.md](playtesting_archive.md) and remove completed items from this file. Automated suite tests are documented in [tests/README.md](../tests/README.md).
 
-Current builds: `main` is mod and world `1.2.1` (mod build `d9afccef`, apworld build `e2511836`). The last release is v1.2.0 (tester pre-release, tag `1.2.0`, from 1f01943 on `main`, 2026-12-28: mod build `4f142edc`, apworld build `b81a02b1`). The stable release is v1.1.7 (tag `1.1.7`, from eca6c38 on `release/1.1`, 2026-12-28: mod build `be001d79`, apworld build `f3b49dfb`).
+Current builds: `main` is mod and world `1.2.1` (mod build `75d6c137`, apworld build `e2511836`). The last release is v1.2.0 (tester pre-release, tag `1.2.0`, from 1f01943 on `main`, 2026-12-28: mod build `4f142edc`, apworld build `b81a02b1`). The stable release is v1.1.7 (tag `1.1.7`, from eca6c38 on `release/1.1`, 2026-12-28: mod build `be001d79`, apworld build `f3b49dfb`).
 
 Install: copy `Scripts`, `Assets` and the apworld from `dist`. Send the `[FFRAP]` lines of `UE4SS.log`. If the game crashes, send `Mods/FFRArchipelago/ap_trace.txt`, the crash folder, and the log before starting the game again.
 
 ## Open
 
-### Round 231: Checks in the skills menu
+### Round 232: a look into the locked safes, and smaller Checks text
 
-Copy `Scripts` only. The apworld is the same as round 230's, so a run already started can go on. It needs a seed with `shuffle_party_skills` on. Save first: this adds to one of the game's own menus. If the game crashes there, `ap_trace.txt` has the step.
+Copy `Scripts` only. The apworld is the same as round 230's, so a run already started can go on.
 
-- [ ] The log shows mod `1.2.1 (build d9afccef)`.
-- [ ] Open a member's skills from Equipment & Abilities. **Checks** is the last entry on the left, with the Archipelago logo, and its help text is right.
-- [ ] Pick it: the right side lists each level and what its check holds, in the item's color. Levels not reached yet are dim. Compare it with that member's Level Up window.
-- [ ] Go up and down the left list, with the controller or keys and with the mouse. Skills, the Vision's skills and Limit Bursts show their own lists as before, and Checks never stays behind.
-- [ ] Press confirm on Checks, then back. Nothing gets stuck.
-- [ ] Open it for Nichol (the longest list, up to 18 rows), for another member, and for a Fina with Summon Esper. All rows fit the window, and no other entry has the logo.
-- [ ] Say whether "SKILL LIST" over the page should say something else.
+- [ ] The log shows mod `1.2.1 (build 75d6c137)`.
+- [ ] In the Oblivion Palace, look at a chest that is still locked. The window says "It's locked, but you can make out what's inside." with the check's item under it, in its color, and no "0" with a gil icon. The log says `locked safe: chest:2031:...`.
+- [ ] Look at the chest next to it, then at the first one again. Each shows its own item.
+- [ ] Right after a look, open a chest that is ready. Its pop-up shows its own item.
+- [ ] Optional: the Tower of Mysidia has one locked safe too. If it shows a window like the Palace's, its item is right.
+- [ ] **Checks** in the skills menu has text the size of the other entries, and its help says "See checks by level."
+- [ ] Open it for Nichol (up to 18 rows): the last row is inside the window.
+- [ ] Open it for a Fina with Summon Esper: Checks comes after it, with the logo, and Summon Esper has its own icon.
 
 ### Round 230: the trap items
 

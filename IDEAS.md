@@ -703,10 +703,20 @@ Along the same lines, I would also want an option for players to start with all 
 - The menu is `WBP_UnitSkillLayout`. Its left list (`WBP_UnitSkillPanelCategoryList`) makes an entry per command ID in `SetCommandIdList`, and a picked entry writes its ID in the view model's `CommandId`. Its right side is a `WidgetSwitcher` with two pages, "no skills" and the skills.
 - `DT_CommandSkillData` has rows the game never uses. 914 ("[TEMP]Dummy") has a name, a help text and an icon, and no skill belongs to it.
 
-**Built in round 231 (mod build d9afccef, to test): the fourth entry (`skill_checks.lua`).**
+**Built in round 231 (mod build d9afccef, passed in game): the fourth entry (`skill_checks.lua`).**
 - It shows with `shuffle_party_skills` on, for a member with checks. It has the Archipelago logo, and its page lists each level with what its check holds, in the item's color. A level not reached yet is dim, as in the Level Up window.
 - The mod calls `SetCommandIdList` again with 914 at the end and adds a third page to the switcher. The game turns the page back by itself when the next command has other skills; the mod does it when both have none.
-- The window does not scroll. 15 rows fit at full size, and a member with more (18 at most) gets smaller rows.
+- The window does not scroll. No member has more than 18 rows, and at round 232's size 18 rows fit.
 - The heading over the page still says "SKILL LIST".
 - Not in the list: Limit Bursts, which are not checks, and Lid's six Mechabo skills, which have no level.
 - Mastery Ranks and awakenings have their own lists (rounds 203 and 207).
+
+**Round 232 (the user; mod build 75d6c137, to test):** the text is size 18, as the menu's other entries (it was 24), and the help says "See checks by level."
+
+## 82. The scouted item in a locked safe
+
+**Idea (the user, 2026-12-29):** in the game, a locked chest in the Oblivion Palace shows the item it holds. In a seed it showed 0 gil, as the mod empties the chests. It should show the check's item.
+
+**Known, from the dump:** the window is a dialog of its own, tag `UI.Dialog.Box.TreasureBox.CanNotOpen` ("It's locked, but you can make out what's inside."), with the chest's item line under the message. The Palace's 25 chests are safes (`BP_MapGimmick_TreasureBox_Safe`), and the Tower of Mysidia has one more (`chest:3180:4`), opened with a key item.
+
+**Built in round 232 (mod build 75d6c137, to test):** the mod knows the window by its tag and writes the item's name under the game's message, in its color. The safe is the nearest closed chest to the player. A look sends no check and no hint. A chest that is no location keeps the game's window.

@@ -30,8 +30,6 @@ function Widget(name, t)
     objects[t.path] = t
     function t:GetFName() return Text(self.name) end
     function t:SetRenderOpacity(v) self.opacity = v end
-    function t:SetRenderScale(s) self.scale = s.X end
-    function t:SetRenderTransformPivot() end
     function t:SetWidthOverride(w) self.width = w end
     function t:GetChildrenCount() return #self.children end
     function t:GetChildAt(i) return self.children[i + 1] end
@@ -158,6 +156,7 @@ def lua_list(table):
     return list(table.values())
 
 
+SIZE = 18   # the size of the menu's own entries
 NAMES = ["Skills", f"command {CLIVE}", f"command {LIMIT}"]
 
 L, g = runtime()
@@ -165,13 +164,13 @@ rain = menu(L, g, RAIN, SKILLS, CLIVE, LIMIT)
 assert lua_list(g.Entries(rain)) == NAMES, "the hook makes nothing itself"
 assert g.M.Tick() == "1001: 3 checks, 2 reached, 2 scouted"
 assert lua_list(g.Entries(rain)) == NAMES + ["Checks+logo (no icon)"]
-assert g.commandRows[CHECKS].Description.ToString() == "See what each level's check holds."
+assert g.commandRows[CHECKS].Description.ToString() == "See checks by level."
 assert g.commandRows[SKILLS].Name.ToString() == "Skills"
 assert g.slotCutoff == CUTOFF
 assert [lua_list(row) for row in lua_list(g.Rows(rain))] == [
-    ["Lv.1", "logo", "Rat-4's Roll of Toilet Paper", 0, PLAIN, 24],
-    ["Lv.3", "logo", "Not scouted yet", -1, PLAIN, 24],
-    ["Lv.34", "logo", "Sleep Trap", 4, DIM, 24]]
+    ["Lv.1", "logo", "Rat-4's Roll of Toilet Paper", 0, PLAIN, SIZE],
+    ["Lv.3", "logo", "Not scouted yet", -1, PLAIN, SIZE],
+    ["Lv.34", "logo", "Sleep Trap", 4, DIM, SIZE]]
 assert g.M.Tick() is None and len(rain.children) == 4, "its own SetCommandIdList does not add another"
 print("entry and page: ok")
 
@@ -207,8 +206,7 @@ rain.SetCommandIdList(rain, L.table(*FINA_COMMANDS))
 assert g.M.Tick() == "1003: 30 checks, 30 reached, 1 scouted"
 assert lua_list(g.Entries(rain)) == NAMES + [f"command {SUMMON}", "Checks+logo (no icon)"]
 assert rain.switcher.GetChildrenCount(rain.switcher) == 3, "one page, the new member's"
-assert g.Rows(rain)[1][6] == 12, "a long name is smaller"
-assert rain.switcher.children[3].scale == 0.5, "more rows than fit"
+assert g.Rows(rain)[1][6] == SIZE // 2, "a long name is smaller"
 rain.VM_UnitSkillPanel.UnitId, rain.VM_UnitSkillPanel.CommandIdList = LID, L.table(SKILLS, LIMIT, CLIVE, SUMMON, SUMMON)
 rain.SetCommandIdList(rain, L.table(SKILLS, LIMIT, CLIVE, SUMMON, SUMMON))
 assert g.M.Tick() is None

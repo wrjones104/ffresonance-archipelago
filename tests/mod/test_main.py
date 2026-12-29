@@ -130,6 +130,9 @@ end
 G.QUEST_COLORS = { on = false }
 function G.PlayerControllerName() return "BP_PlayerController_C /Game/Map.BP_PlayerController_C_0 (1 found)" end
 G.SUMMON_POPUP = { on = true }
+function G.PeekTag(w, tag) return tag == "locked" end
+function G.PeekMessage(w) return w and w.lockedMessage == true end
+function G.PeekWrite(w, name, span) G.peeks[#G.peeks + 1] = name .. " / " .. span.text return true, "text set" end
 G.ARMS_POPUP = {}
 function G.ArmsPopupTag(w, tag)
   if not (w and w.awake) then
@@ -4875,6 +4878,32 @@ assert (L.eval("G.forceRestores") or 0) == 0, "our pop-up is not torn down by it
 assert any("popup hook: SetDialogTag kept our pop-up" in m for m in logged()), logged()
 L.execute("dlg10.ours = false; G.popupHookHandlers.setTag(dlg10)")
 assert L.eval("G.forceRestores") == 1, "a dialog not showing our pop-up is restored as before"
+
+# Round 232 (the user): a locked safe's window shows the nearest closed chest's scouted item, by the
+# player's place at that moment. A chest that is no location keeps the game's window.
+SAFE_IV, SAFE_V = "chest:2031:3", "chest:2031:4"
+inbox(b64_scout(SAFE_IV, "Hookshot", "Alice", 1, 0) + b64_scout(SAFE_V, "Potion", "Me", 0, 1))
+L.execute("""G.peeks, G.popups, G.map = {}, {}, 2031
+G.chests = {
+  { uid = 3, open = false, rowMap = 2031, rowId = 3, uniqueId = 71, x = 2400, y = 67850 },
+  { uid = 4, open = false, rowMap = 2031, rowId = 4, uniqueId = 47, x = 3000, y = 67850 },
+  { uid = 5, open = false, rowMap = 2031, rowId = 5, uniqueId = 55, x = 3000, y = 66950 },
+  { uid = 2, open = true, rowMap = 2031, rowId = 2, uniqueId = 70, x = 2400, y = 67550 } }
+G.realPose = G.PlayerPose
+function G.PlayerPose() return { x = G.safeX, y = G.safeY } end
+G.safeX, G.safeY = 2300, 67850""")
+tick(8)
+L.execute("G.popupHookHandlers.setTag({}, 'locked')")
+L.execute("G.safeX = 2900; G.popupHookHandlers.update({ lockedMessage = true })")
+assert list(L.eval("G.peeks").values()) == ["Alice's Hookshot / Hookshot", "Potion / Potion"], list(L.eval("G.peeks").values())
+assert not any(f"check\t{key}" in read("ap_out.txt") for key in (SAFE_IV, SAFE_V)), "a look sends nothing"
+L.execute("G.peeks = {}; G.safeY = 66950; G.popupHookHandlers.setTag({}, 'locked')")
+L.execute("G.safeY = 60000; G.popupHookHandlers.setTag({}, 'locked')")
+assert L.eval("#G.peeks") == 0 and L.eval("#G.popups") == 0
+assert any("locked safe: chest:2031:5 is not scouted" in m for m in logged()), logged()
+assert any("locked safe: no closed chest near the player" in m for m in logged()), logged()
+L.execute("G.chests, G.PlayerPose, G.map = {}, G.realPose, 2002")
+tick(8)
 L.execute('commands["ffrap_popup"]("ffrap_popup", { "instant", "off" })')
 assert L.eval("G.POPUP_COLORS.instant") is False
 print("popup instant hooks: ok")

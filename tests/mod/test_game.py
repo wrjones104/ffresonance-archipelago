@@ -4783,6 +4783,32 @@ assert L.eval("(G.ChestPopupRetag(dlgWidget))") is False, "a new message is not 
 L.execute("dlgOpen = true; G.ChestPopupRestore(true)")
 assert L.eval("#dlgBox.kids") == 0 and L.eval("(G.ChestPopupRetag(dlgWidget))") is False, "nothing of ours to keep"
 
+# Round 232 (the user): a locked safe's window shows the scouted item under the game's own message.
+LOCKED = "It's locked, but you can make out what's inside."
+L.execute("""
+local function hookTag(name) return { get = function() return { TagName = FName(name) } end } end
+peekTag, chestTag = hookTag("UI.Dialog.Box.TreasureBox.CanNotOpen"), hookTag("UI.Dialog.Box.TreasureBox.Obtain")
+dlgWidget.path = "/Engine/Transient.Dlg"
+""")
+WRITE_PEEK = "return G.PeekWrite(dlgWidget, \"Rat-1's Hookshot\", { text = 'Hookshot', flags = 1 })"
+# A new dialog: the tag, then the message, which the first write had no say in
+L.execute(f'dlgOpen = false; dlgMsgText = ""; dlgLineVis = {VISIBLE}')
+assert L.eval("G.PeekTag(dlgWidget, peekTag)") is True
+assert L.execute(WRITE_PEEK)[0] is True
+L.execute(f'dlgMsgText = "{LOCKED}"')
+assert L.eval("G.PeekMessage(dlgWidget)") is True
+assert L.execute(WRITE_PEEK)[0] is True
+assert L.eval("dlgMsgText") == LOCKED and L.eval("dlgLineVis") == COLLAPSED and L.eval("#dlgBox.kids") == 1
+# The dialog used again for the safe: the message, then the tag. Nothing waits for the next message
+L.execute(f'dlgMsgText = "{LOCKED}"')
+assert L.eval("G.PeekMessage(dlgWidget)") is False
+assert L.eval("G.PeekTag(dlgWidget, peekTag)") is True
+assert L.execute(WRITE_PEEK)[0] is True and L.eval("#dlgBox.kids") == 1, "the last look's row is gone"
+assert L.eval("G.PeekMessage(dlgWidget)") is False, "a chest opened right after gets its own pop-up"
+assert L.eval("G.PeekTag(dlgWidget, chestTag)") is False
+L.execute("dlgOpen = true; G.ChestPopupRestore(true)")
+assert L.eval("#dlgBox.kids") == 0 and L.eval("dlgLineVis") == VISIBLE
+
 # Round 148 (the user): with the espers as items, "You can now summon" is made see-through in its
 # SetDialogTag hook and closed from the fast tick, then made opaque again for the game's next use.
 # Round 153: Bahamut's too, as he is an item now; every other dialog stays. Round 154: the window is

@@ -1612,6 +1612,26 @@ function state.armsPopup(w)
     log("arms pop-up for " .. A.key .. ": " .. tostring(detail))
 end
 
+-- Round 232: the scouted item in a locked safe's window (game.PEEK). The safe is the nearest closed
+-- chest. Returns true once written; one that is no location keeps the game's window.
+function state.peekPopup(w)
+    local mapId, best, bestAt = game.CurrentMap(), nil, nil
+    PLACE.visit = nil   -- the player walked here since the last scan's pose
+    for _, c in ipairs(game.LiveChests()) do
+        local d = not c.open and c.x and PLACE.distance(c.x, c.y)
+        if d and d <= PLACE.popup and (not bestAt or d < bestAt) then best, bestAt = c, d end
+    end
+    local key = best and chestKey(mapId, best)
+    local s = key and state.scouts[key]
+    if not s then
+        log("locked safe: " .. (key and key .. " is not scouted" or "no closed chest near the player"))
+        return false
+    end
+    local ok, detail = game.PeekWrite(w, s.own and s.item or (s.player .. "'s " .. s.item), { text = s.item, flags = s.flags })
+    log(string.format("locked safe: %s (%.0f away): %s", key, bestAt, tostring(detail)))
+    return ok
+end
+
 -- Round 138 part nine: first-frame AP pop-up hooks (on by default since part ten passed;
 -- ffrap_popup instant off).
 -- The first pop-up each hook handles is logged with its time.
@@ -1649,6 +1669,7 @@ state.popupHookHandlers = {
         P.inHook = true
         state.mark("hook: popup setTag")
         local ok, err = pcall(function()
+            if game.PeekTag(w, tag) and state.peekPopup(w) then return end
             -- Part ten: a reused dialog runs OnUpdateMessage first; its pop-up stays.
             local kept, detail = game.ChestPopupRetag(w)
             if kept then
@@ -1678,6 +1699,7 @@ state.popupHookHandlers = {
         P.inHook = true
         state.mark("hook: popup update")
         local ok, err = pcall(function()
+            if game.PeekMessage(w) and state.peekPopup(w) then return end
             game.ChestPopupRestore()
             if game.PopupDialogReady(w) then
                 local t0 = os.clock()

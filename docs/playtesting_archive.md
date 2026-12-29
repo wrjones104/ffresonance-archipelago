@@ -2816,6 +2816,15 @@ Passed, every open check.
 - **Round 213:** Normal's band at level 1 off Grandshelt, at party level 3 to 5 in Grandshelt, and at 20 to 30 in a region ahead; the 6% cut for an empty slot; the later logic for Salome, Jotunn and Malboro Varietas; Casual on a `mixed_skill_chaos` seed.
 - **Round 212:** a passive that came as an item has its effect with no AP spent.
 
+## Round 231 (the user, 2026-12-29: Checks in the skills menu, idea 81; built: mod 1.2.1 build d9afccef, apworld unchanged, e2511836)
+
+**Results (the user, in a run already going):** works.
+- Checks is the fourth entry, with the Archipelago logo and its help text. Jake's page lists his 13 levels with what each check holds, in the item's color, and the levels past 22 are dim.
+- Vaan's Skills shows its own list after it.
+- The log has the page made for Rain, Fina, Jake and two others (13 to 18 checks, all scouted).
+
+**The user asked for** smaller text, as the page's was a lot bigger than the menu's other entries, and "See checks by level." as the help. In the screenshot a capital is 23 pixels high on the page and 17 in the menu, so size 24 becomes 18, the size of the game's own text. Fixed in round 232. The user also asked for the scouted item in the Oblivion Palace's locked chests, which showed 0 gil (idea 82).
+
 ## Round 228 (the user, 2026-12-29: the trap probe, and DeathLink after its probe was taken out, ideas 20 and 41; built: mod 1.2.1 build f75d12cc, apworld build b81a02b1)
 
 **Built:** `ffrap_trap <name> [sender]` (`traps.lua`): the first living enemy casts one of twelve skills on the party. `ffrap_dlprobe` is gone, and DeathLink and the traps share the cast.

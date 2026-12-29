@@ -6433,6 +6433,32 @@ function G.ArmsPopupFor(w)
     return A.dialog ~= nil and A.dialog == G.PathOf(w) and os.clock() - A.at < A.HOLD
 end
 
+-- Round 232 (the user): a locked safe's "It's locked, but you can make out what's inside." showed the
+-- blanked chest's 0 gil. The scouted item goes under the game's own message instead (main.lua's
+-- state.peekPopup). A new dialog gets its tag before its message, a reused one after it: `told` is
+-- the dialog whose message came with no tag since, `waiting` the locked safe's still without one.
+G.PEEK = { TAG = "UI.Dialog.Box.TreasureBox.CanNotOpen", HOLD = 0.5, told = nil, waiting = nil, at = 0 }
+-- In SetDialogTag's post hook: true when `tag` is the locked safe's window.
+function G.PeekTag(w, tag)
+    local P, path = G.PEEK, G.PathOf(w)
+    local peek, told = DialogTagName(tag) == P.TAG, P.told == path
+    P.told, P.waiting = nil, nil
+    if peek and not told then P.waiting, P.at = path, os.clock() end
+    return peek
+end
+-- In OnUpdateMessage's post hook: true when this is the message a locked safe's window waited for.
+function G.PeekMessage(w)
+    local P, path = G.PEEK, G.PathOf(w)
+    local due = P.waiting == path and os.clock() - P.at < P.HOLD
+    P.told, P.waiting = path, nil
+    return due
+end
+-- Writes `name` under the locked safe's message. Returns what G.ChestPopup does.
+function G.PeekWrite(w, name, span)
+    G.ChestPopupRestore(true)
+    return G.ChestPopup((PopupText(w.Text_Message) or "") .. "\n" .. name, span, w, true)
+end
+
 -- Round 121 (idea 40): skills a story row gives for good, which the open start skips. Each is added
 -- once its owner reaches the level a player has at that point of the story. Must match
 -- STORY_SKILLS in tools/gen_from_dump.py, which puts them in the logic's capabilities.

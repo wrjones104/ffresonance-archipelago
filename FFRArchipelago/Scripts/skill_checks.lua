@@ -25,15 +25,14 @@ local M = {}
 M.CLASS = "/Game/UI/Common/Info/Unit/Skill/Widget/WBP_UnitSkillPanelCategoryList.WBP_UnitSkillPanelCategoryList_C"
 M.TABLE = "/Game/Datatable/Skill/DT_CommandSkillData.DT_CommandSkillData"
 M.COMMAND = 914            -- "[TEMP]Dummy" in the game's table
-M.NAME, M.HELP = "Checks", "See what each level's check holds."
+M.NAME, M.HELP = "Checks", "See checks by level."
 M.PAGE = "FFRAP_Checks"
 M.NO_SKILLS_PAGE, M.SKILLS_PAGE = 0, 1
-M.LOOK = { size = 24, spacing = 4, shadow = 0.5, offset = { X = 2, Y = 1 }, justify = 0 }
+M.LOOK = { size = 18, spacing = 4, shadow = 0.5, offset = { X = 2, Y = 1 }, justify = 0 }
 M.ICON = 32
-M.LEVEL_WIDTH = 90
+M.LEVEL_WIDTH = 72
 M.GAP = 6
 M.LONG = 40                -- characters that fit a row at full size; a longer name is drawn smaller
-M.FITS = 15                -- rows that fit the window, which does not scroll
 M.AHEAD_OPACITY = 0.45     -- a level not reached yet, as in the Level Up window
 M.hooked = {}
 M.pending = nil            -- the path of a left list the game just filled
@@ -135,9 +134,6 @@ local function MakePage(skills, checks, level, info, logo)
         if span then scouted = scouted + 1 end
         page:AddChildToVerticalBox(row):SetPadding({ Left = 0, Top = 0, Right = 0, Bottom = M.GAP })
     end
-    local scale = math.min(1, M.FITS / #checks)
-    page:SetRenderTransformPivot({ X = 0, Y = 0 })
-    page:SetRenderScale({ X = scale, Y = scale })
     skills.WidgetSwitcher_0:AddChild(page)
     return reached, scouted
 end
