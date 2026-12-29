@@ -144,7 +144,7 @@ The chapter-by-chapter progression (party, vehicles, gates, Visions, Espers) is 
 - How many: the default yaml has about 165 filler items (20% is 33 traps), with librasanity 410 (82), with shopsanity too 625 (125).
 - An excluded location can hold a trap, as it can hold any filler. That goes for the rare scans too.
 - **Each trap goes off once a seed.** `state.trapsDone` in `ap_state.txt` is how far the casts have come; what waits is worked out from the seed's items. A restart keeps the waiting ones, and an older save loaded brings none back. On another PC the save has no `ap_state.txt`, so the traps it held already are dropped.
-- The item feed names a trap when it arrives, before the battle. A shop slot, a chest and a skill list name one too, in the trap color.
+- The item feed names a trap when it arrives, before the battle. Decided with the user (2026-12-29): it stays that way, unlike a DeathLink, as a trap is a real Archipelago item. A shop slot, a chest and a skill list name one too, in the trap color.
 
 **To find out (round 31; not needed, as the cast works):**
 - The parameters of those calls: `ffrap_functions CPP_BFL_Battle CPP_UnitParameter CPP_ContFxAddRandStatusCondition` in a battle.

@@ -19,7 +19,6 @@ Copy `Scripts` and the apworld, and generate a new seed with `trap_chance: 100`,
 - [ ] Load a save from before a trap that already went off. Its items come in again, and that trap does not go off a second time.
 - [ ] The traps you set to 0 are not in the spoiler.
 - [ ] Optional, with a second player: a trap they find for you reads "Trap from <their name>: ...".
-- [ ] Say whether a trap in the feed before the battle is right, or whether it should stay a surprise, as a DeathLink does.
 
 ### Round 229: Knockdown on the first turn, and the rare scans option
 
