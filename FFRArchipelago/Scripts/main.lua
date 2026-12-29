@@ -229,6 +229,7 @@ state.traps = require("traps")           -- trap items (idea 20)
 state.music = require("music")           -- the music shuffle (idea 9)
 state.awakening = require("awakening")   -- Vision awakening (idea 28, step 3)
 state.masteryList = require("mastery_list")   -- the Mastery Bonuses list (idea 28, round 207)
+state.skillChecks = require("skill_checks")   -- Checks in the skills menu (idea 81)
 state.libra = require("libra")           -- Librasanity (idea 30)
 state.cardsOn = true   -- ffrap_cards off leaves the cards as the game draws them
 
@@ -4175,6 +4176,11 @@ state.scoutSpan = function(key)
     local s = state.scouts[key]
     return s and { show = s.own and s.item or (s.player .. "'s " .. s.item), text = s.item, flags = s.flags }
 end
+-- Round 231: what the skills menu's Checks entry shows (skill_checks.lua), or nil for no entry.
+state.skillCheckInfo = function()
+    local cutoff = sessionSave() and state.skillCutoff()
+    return cutoff and { cutoff = cutoff, scout = state.scoutSpan } or nil
+end
 -- Round 207: what the Mastery Bonuses list shows (mastery_list.lua), or nil for the game's own.
 state.rankInfo = function()
     if (seedCfg.ranks or 0) < 1 or not sessionSave() then return nil end
@@ -4906,6 +4912,9 @@ seedExtrasTick = function()
             local okLearn, learned = pcall(state.learnSkills, state.applied)
             if not okLearn then log("skills: " .. tostring(learned)) end
             state.sendReached("skills")
+            local okChecks, made = pcall(state.skillChecks.Register)
+            if not okChecks then log("skill checks: " .. tostring(made)) end
+            if okChecks and #made > 0 then log("skill checks: hooks registered (" .. table.concat(made, ", ") .. ")") end
         end
         if seedSave and game.OnField() then
             local okLibra, why = pcall(state.libraTick)
@@ -6003,6 +6012,7 @@ state.libra.setup({ G = game, log = log })
 state.masteryList.setup({ G = game, awakening = state.awakening, log = log, mark = state.mark, info = state.rankInfo,
     result = function() state.checksDue = true end,
     logo = LOGO_PATH, star = MOD_DIR .. "Assets/star_received.png" })
+state.skillChecks.setup({ G = game, log = log, mark = state.mark, info = state.skillCheckInfo, logo = LOGO_PATH })
 loadState()
 state.cards.load(MOD_DIR .. "ap_saves.txt", state.cards.cloudPath())
 loadSeen()
@@ -6075,6 +6085,11 @@ local function fastTick()
         local okFill, line = pcall(game.SkillPanelFill, state.mark)
         if not okFill then line = "skill list: failed: " .. tostring(line) end
         if line then log(line) end
+    end
+    if state.skillCutoff() then
+        state.mark("fast: skill checks")
+        local okChecks, line = pcall(state.skillChecks.Tick)
+        if line then log("skill checks: " .. (okChecks and "" or "failed: ") .. tostring(line)) end
     end
     if (seedCfg.awaken or 0) >= 1 then
         state.mark("fast: moogle")

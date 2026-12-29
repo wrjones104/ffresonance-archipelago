@@ -694,3 +694,19 @@ Along the same lines, I would also want an option for players to start with all 
 **Round 225 passed (2026-12-28):** the write works for a Vision never worn in a battle, the menu shows the rank at once, and the ranks' checks go out.
 
 **Built in round 226 (mod build aeeb8fe1, apworld build c219b300; passed in game):** 50 MRP, 150 MRP and 400 MRP, in the filler of every seed. With no Vision worn by anyone, the item comes as 20 gil a point. The user finds the three sizes fine.
+
+## 81. A member's checks in the skills menu
+
+**Idea (the user, 2026-12-29):** the only place that shows what a member's levels will send is the Level Up window after a battle. The user wants the list in the menus, as a fourth entry in the skills menu (Skills, the Vision's skills, Limit Bursts, **Checks**), or in the Skills list itself if that is too much work.
+
+**Known, from the dump:**
+- The menu is `WBP_UnitSkillLayout`. Its left list (`WBP_UnitSkillPanelCategoryList`) makes an entry per command ID in `SetCommandIdList`, and a picked entry writes its ID in the view model's `CommandId`. Its right side is a `WidgetSwitcher` with two pages, "no skills" and the skills.
+- `DT_CommandSkillData` has rows the game never uses. 914 ("[TEMP]Dummy") has a name, a help text and an icon, and no skill belongs to it.
+
+**Built in round 231 (mod build d9afccef, to test): the fourth entry (`skill_checks.lua`).**
+- It shows with `shuffle_party_skills` on, for a member with checks. It has the Archipelago logo, and its page lists each level with what its check holds, in the item's color. A level not reached yet is dim, as in the Level Up window.
+- The mod calls `SetCommandIdList` again with 914 at the end and adds a third page to the switcher. The game turns the page back by itself when the next command has other skills; the mod does it when both have none.
+- The window does not scroll. 15 rows fit at full size, and a member with more (18 at most) gets smaller rows.
+- The heading over the page still says "SKILL LIST".
+- Not in the list: Limit Bursts, which are not checks, and Lid's six Mechabo skills, which have no level.
+- Mastery Ranks and awakenings have their own lists (rounds 203 and 207).

@@ -5158,3 +5158,39 @@ G.stamps["SD_TRAP_3"] = L.table_from({1: 3, 2: G.SeedTag("S230:0:1")})
 tick(24)
 assert trap_battle() == ["225180 Trap from Al from Bob: "], "only the one the save did not have yet"
 print("trap items: ok")
+
+# Round 231 (idea 81): Checks in the skills menu, for the seed's save with party skills shuffled only.
+FAKE_CHECKS = """package.loaded.skill_checks = { ticks = 0 }
+local C = package.loaded.skill_checks
+function C.setup(h) C.info, C.logo = h.info, h.logo end
+function C.Register() C.registered = true return {} end
+function C.Tick() C.ticks = C.ticks + 1 return C.line end"""
+
+
+def checks_boot(seed, skills):
+    inbox(f"seed\t{seed}:0:1\ncfg\topenworld\t1\n{skills}scout\tskill:1001:{RAIN_TACKLE}\tHookshot\tAlice\t1\t0\n", "w")
+    L, G = boot5(f"SD_{seed}", "0", {"10": 2}, FAKE_CHECKS)
+    L.globals().G = G
+    L.execute(SCALE_STUB)
+    L.execute(SKILL_STUB)
+    G.stamps[f"SD_{seed}"] = L.table_from({1: 0, 2: G.SeedTag(f"{seed}:0:1")})
+    G.story, G.map = 8000, 2030
+    return L
+
+
+L = checks_boot("S231", f"cfg\tskills\t1\ncfg\tskillcutoff\t{SKILL_CUTOFF}\n")
+tick(24)
+checks = L.eval("package.loaded.skill_checks")
+assert checks.registered and checks.logo.endswith("archipelago_logo.png")
+info = checks.info()
+assert info.cutoff == SKILL_CUTOFF and info.scout(f"skill:1001:{RAIN_TACKLE}").show == "Alice's Hookshot"
+L.execute(CAPTURE)
+checks.line = "1001: 13 checks"
+L.execute("fastFn()")
+assert checks.ticks > 0 and any("skill checks: 1001: 13 checks" in m for m in logged()), logged()
+L = checks_boot("S231off", "")
+tick(24)
+L.execute("fastFn()")
+checks = L.eval("package.loaded.skill_checks")
+assert checks.registered is None and checks.ticks == 0 and checks.info() is None
+print("skill checks: ok")
