@@ -241,10 +241,17 @@ class RestockShop(DefaultOnToggle):
 class Librasanity(Toggle):
     """
     Adds 246 checks: one for each enemy you can meet in random battles. Cast Libra on an enemy to
-    scan it. The check is sent after the battle, whether you win or run. Bosses don't count. An
-    enemy that shows up in fewer than one battle in ten only holds filler.
+    scan it. The check is sent after the battle, whether you win or run. Bosses don't count.
     """
     display_name = "Librasanity"
+
+
+class ExcludeRareScans(DefaultOnToggle):
+    """
+    Eight enemies show up in fewer than one battle in ten. True = their Librasanity checks only hold
+    filler. False = they can hold anything, so you may have to hunt one down to finish.
+    """
+    display_name = "Exclude Rare Scans"
 
 
 class LibrasanityLibra(Choice):
@@ -625,6 +632,7 @@ class FFResonanceOptions(PerGameCommonOptions):
     shop_price_max: ShopPriceMax
     restock_shop: RestockShop
     librasanity: Librasanity
+    exclude_rare_scans: ExcludeRareScans
     librasanity_libra: LibrasanityLibra
     start_with_enemies_scanned: StartWithEnemiesScanned
     priority_bosses: PriorityBosses
@@ -661,7 +669,8 @@ option_groups = [
     OptionGroup("Locations", [IncludeRadarTreasures, IncludeSideQuests, HideQuestRewards, IncludeAileensForge, ArenaRanks, IncludeChamberOfArms,
                               IncludeMerchantShips, PriorityBosses, PriorityStoryBosses, PriorityEspers,
                               ExcludedRegions]),
-    OptionGroup("Sanities", [Shopsanity, ShopPriceMin, ShopPriceMax, RestockShop, Librasanity, LibrasanityLibra]),
+    OptionGroup("Sanities", [Shopsanity, ShopPriceMin, ShopPriceMax, RestockShop, Librasanity, ExcludeRareScans,
+                             LibrasanityLibra]),
     OptionGroup("Items", [ShufflePartyMembers, ShuffleVisions, ShuffleKeyItems, ShuffleSummons, ExtraMagicite, EarlyHealingVision]),
     OptionGroup("Party Skills", [ShufflePartySkills, PartySkillLevelCutoff, PartySkillItems]),
     OptionGroup("Vision Awakening", [ShuffleVisionAwakening, VisionAwakeningItems]),

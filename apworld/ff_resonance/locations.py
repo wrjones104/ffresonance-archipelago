@@ -559,7 +559,8 @@ def create_regions_and_locations(world: FFResonanceWorld) -> None:
             rules.append(scan_rule(world, loc["places"]))
             # With minimal accessibility the fill could put Libra on a scan, where nothing could reach it.
             location.item_rule = lambda item: item.player != player or item.code != LIBRA_ITEM
-            if loc.get("rare") or excluded.issuperset(place["area"] for place in loc["places"]):
+            if (loc.get("rare") and world.options.exclude_rare_scans
+                    or excluded.issuperset(place["area"] for place in loc["places"])):
                 location.progress_type = LocationProgressType.EXCLUDED
         # A radar treasure requires as many Progressive Radars as its tier. The mod opens a whole tier at once.
         # A gift that needs a place first (the Pharm cat's: the Mysidia cat talked to).

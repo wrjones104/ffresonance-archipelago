@@ -2816,6 +2816,20 @@ Passed, every open check.
 - **Round 213:** Normal's band at level 1 off Grandshelt, at party level 3 to 5 in Grandshelt, and at 20 to 30 in a region ahead; the 6% cut for an empty slot; the later logic for Salome, Jotunn and Malboro Varietas; Casual on a `mixed_skill_chaos` seed.
 - **Round 212:** a passive that came as an item has its effect with no AP spent.
 
+## Round 228 (the user, 2026-12-29: the trap probe, and DeathLink after its probe was taken out, ideas 20 and 41; built: mod 1.2.1 build f75d12cc, apworld build b81a02b1)
+
+**Built:** `ffrap_trap <name> [sender]` (`traps.lua`): the first living enemy casts one of twelve skills on the party. `ffrap_dlprobe` is gone, and DeathLink and the traps share the cast.
+
+**Results (the user, 2026-12-29, with the log):** passed. Two things are left: a trap in a boss battle was not tried, and one Knockdown came late.
+- **The traps** show on the party, with the sender's name in the banner, and wear off (the user ticked all twelve). The log has seven of them cast: Bad Breath, Slow, Poison, Blind, Sleep, Berserk and Debrave, with Silence and Confusion seen through Bad Breath. It has no cast of Silencega, Confusega, Defaithga, Deprotega or Deshellga.
+- **None is too harsh or too weak**, Sleep and Confusion included: "It's all good - the nature of the beast!"
+- **`ffrap_trap all`** gave one trap a battle, with the rest waiting.
+- **With a DeathLink:** Doom went first, and the trap waited for a later battle. A DeathLink after a trap in the same battle ended it with Retry greyed out.
+- **The late Knockdown:** with `mode hp 30`, one held from the field did nothing in the next battle, and neither did two more sent during it. The battle after that had it.
+  - The log: armed at 09:18:32, `no enemy took it` when the battle was won at 09:19:11. In the next battle an enemy took it 0.25 s after it was armed. The two sent in between joined the one waiting, so only one came.
+  - Not a clog. A held DeathLink waited 2 s for the battle to open, and an enemy's first turn can come just then. One that acts before is missed, and Knockdown waits for the next enemy's turn, which never comes if the party wins first. Round 187 saw the same, with the second enemy casting it.
+  - The log cannot show whether an enemy acted in that battle. All but two of the 257 enemy AI Blueprints call `SetSkill`, which the swap hooks, and none of the eight enemies of that area is one of the two.
+
 ## Round 227 (the user, 2026-12-28: no Libra before the Libra item, idea 30; built: mod 1.2.0 build 9bd7383d, apworld build b81a02b1)
 
 **Results (the user, 2026-12-28, with the log):** passed. The two optional checks, with progressive skills and with mixed chaos, are left to testers.

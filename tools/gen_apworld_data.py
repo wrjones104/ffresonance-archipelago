@@ -1664,7 +1664,7 @@ def main() -> None:
                 "# (unit None), and one for each member; rank names the Vision's AP id and the rank's own item\n")
         f.write("MASTERY_RANKS = " + pprint.pformat(mastery_ranks, width=110, sort_dicts=True) + "\n\n")
         f.write("# Librasanity (idea 30): a location per enemy of a random battle, sent when the save says it was\n"
-                "# scanned. places are where it is met, any one enough; a rare one holds only filler\n")
+                "# scanned. places are where it is met, any one enough; a rare one holds only filler with exclude_rare_scans\n")
         f.write("SCANS = " + pprint.pformat(scans, width=110, sort_dicts=True) + "\n\n")
         f.write(f"LIBRA = {LIBRA}\nLIBRA_ITEM = {LIBRA_ITEM}\n\n")
         f.write("# Each Vision's Mastery Ranks with a skill, rank -> skill (data/game/vision_mastery.tsv); chaos\n"

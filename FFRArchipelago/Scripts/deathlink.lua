@@ -51,7 +51,9 @@ local D = {}
 local IN_FILE = "ap_death_in.txt"
 local STALE_SECONDS = 60      -- a line older than this, seen first after loading, is not applied
 -- In main ticks (about 0.5 s each).
-local START_TICKS = 4         -- a held DeathLink waits this long into a battle, past its opening
+local START_TICKS = 4         -- a held DeathLink waits this long into a battle, past its opening. Not in
+                              -- the hp mode: it only arms an enemy's turn, and the first turn can come
+                              -- about 2 s in, before this wait was over (round 228)
 local SETTLE_TICKS = 3        -- the party all down this long before the first Defend: the menu is up
 local RETRY_TICKS = 2         -- between Defend tries while the battle is not there yet
 local GIVE_UP_TICKS = 40      -- after Execution, how long to wait for the party to fall and a menu to come up
@@ -223,6 +225,14 @@ local function receive(death, party)
     end
 end
 
+local function livingHp(party)
+    local hp = {}
+    for _, m in ipairs(party) do
+        if not m.dead then hp[m.name] = tonumber(m.hp) end
+    end
+    return hp
+end
+
 -- Step 1, once the battle is past its opening: the mode's skill. A party already down only marks
 -- the battle as this DeathLink's; with no living enemy (a won battle) the DeathLink waits for the
 -- next.
@@ -244,21 +254,26 @@ local function startKill(party)
     -- Until an enemy takes Knockdown, the battle is still the player's: a wipe of their own is sent.
     battle.linked = D.mode ~= "hp"
     battle.kill = { castAt = D.mode ~= "hp" and battle.ticks or nil, mode = D.mode, from = held,
-                    before = {}, hit = {}, rose = {} }
+                    before = livingHp(party), hit = {}, rose = {} }
     held = nil
 end
 
 -- The hp mode, each tick until an enemy takes Knockdown as its action: each living member's HP
--- (the HP before the hit), and the enemy once it has.
+-- (the HP before the hit), and the enemy once it has. HP lost before that is logged once: an enemy
+-- may have acted without the swap (round 228's battle where no enemy took it).
 local function waitForCast(party)
     local k = battle.kill
     -- The enemy is read first: the hit can land before this tick, so `before` stays last tick's.
     local by = call("cast")
     if not by then
-        k.before = {}
         for _, m in ipairs(party) do
-            if not m.dead then k.before[m.name] = tonumber(m.hp) end
+            local before, hp = k.before[m.name], tonumber(m.hp) or 0
+            if before and hp < before and not k.missed then
+                k.missed = true
+                log(m.name .. " lost HP (" .. before .. " -> " .. hp .. ") with Knockdown still waiting")
+            end
         end
+        k.before = livingHp(party)
         return
     end
     k.castAt, battle.linked = battle.ticks, true
@@ -359,7 +374,7 @@ function D.tick()
     local death = newDeath()
     if death then receive(death, party) end
     if not battle then return end
-    if held and not battle.kill and battle.ticks >= START_TICKS then startKill(party) end
+    if held and not battle.kill and (D.mode == "hp" or battle.ticks >= START_TICKS) then startKill(party) end
     if battle.kill then
         -- Retry is greyed out from the cast for death and doom; for hp only once the hit wiped the party.
         local changed = call("lease", battle.kill.mode ~= "hp" or (battle.kill.castAt ~= nil and allDown(party)))

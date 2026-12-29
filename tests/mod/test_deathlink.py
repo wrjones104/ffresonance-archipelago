@@ -399,6 +399,25 @@ ticks(D)
 assert hps(w) == [40, 0, 15], hps(w)
 print("ok  hp: a battle won before an enemy acts passes the DeathLink on to the next")
 
+# hp: one held from the field is armed on the battle's first tick, before any enemy's turn (round 228:
+# the first enemy acted about 2 s in, as the wait for the opening ended)
+D, w = fresh()
+D.config("deathlink_mode", "hp")
+received(w)
+ticks(D)
+in_battle(D, w, 1)
+assert w["strikes"] == [("hp", 30)], w["strikes"]
+w["party"][0][0] = 90
+ticks(D, 2)
+w["party"][0][0] = 85
+ticks(D)
+missed = [t for t in w["log"] if "Knockdown still waiting" in t]
+assert missed == ["deathlink: M1 lost HP (100 -> 90) with Knockdown still waiting"], missed
+enemy_acts(w)
+ticks(D)
+assert "deathlink: Goblin uses Knockdown as its action" in w["log"], w["log"]
+print("ok  hp: armed on the battle's first tick, and HP lost before the hit is logged once")
+
 # hp: a wipe of the player's own before an enemy acts is sent, keeps Retry, and the Retry rearms
 D, w = fresh()
 D.config("deathlink_mode", "hp")

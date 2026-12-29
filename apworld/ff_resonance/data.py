@@ -49905,7 +49905,7 @@ MASTERY_RANKS = [{'area': 'Open',
   'vanilla': None}]
 
 # Librasanity (idea 30): a location per enemy of a random battle, sent when the save says it was
-# scanned. places are where it is met, any one enough; a rare one holds only filler
+# scanned. places are where it is met, any one enough; a rare one holds only filler with exclude_rare_scans
 SCANS = [{'area': 'Open',
   'id': 11000000002,
   'key': 'scan:2',

@@ -2959,6 +2959,19 @@ class TestLibrasanityOnFoot(FFResonanceTestBase):
         self.assertTrue(self.can_reach_location(past))
 
 
+class TestLibrasanityRareScans(FFResonanceTestBase):
+    options = {"librasanity": True, "exclude_rare_scans": False, "excluded_regions": ["Kolobos"]}
+
+    def test_a_rare_enemy_can_hold_anything(self) -> None:
+        """The user, round 229: some players like the hunt. An excluded region still holds only filler."""
+        rare = [s for s in SCANS if s.get("rare")]
+        for scan in rare:
+            in_kolobos = {place["area"] for place in scan["places"]} == {"Kolobos"}
+            want = LocationProgressType.EXCLUDED if in_kolobos else LocationProgressType.DEFAULT
+            self.assertEqual(self.multiworld.get_location(scan["name"], self.player).progress_type, want, scan["name"])
+        self.assertIn({"area": "Kolobos"}, [place for scan in rare for place in scan["places"]])
+
+
 class TestLibrasanityExcludedRegion(FFResonanceTestBase):
     options = {"librasanity": True, "excluded_regions": ["Pharm"]}
 

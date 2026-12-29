@@ -347,10 +347,15 @@ Final Fantasy Resonance:
 
   librasanity:
     # Adds 246 checks: one for each enemy you can meet in random battles. Cast Libra on an enemy to
-    # scan it. The check is sent after the battle, whether you win or run. Bosses don't count. An
-    # enemy that shows up in fewer than one battle in ten only holds filler.
+    # scan it. The check is sent after the battle, whether you win or run. Bosses don't count.
     'false': 50
     'true': 0
+
+  exclude_rare_scans:
+    # Eight enemies show up in fewer than one battle in ten. True = their Librasanity checks only hold
+    # filler. False = they can hold anything, so you may have to hunt one down to finish.
+    'false': 0
+    'true': 50
 
   librasanity_libra:
     # Who can cast Libra with librasanity on.
