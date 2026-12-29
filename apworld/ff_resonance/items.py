@@ -52,6 +52,8 @@ CLASSIFICATIONS = {
     # Round 226 (idea 30): Libra for everyone, and MRP for each worn Vision.
     "libra": ItemClassification.progression,
     "mrp": ItemClassification.filler,
+    # Round 230 (idea 20): an enemy casts it on the party in the next battle.
+    "trap": ItemClassification.trap,
 }
 
 item_name_groups: dict[str, set[str]] = {
@@ -59,6 +61,7 @@ item_name_groups: dict[str, set[str]] = {
     "Equipment": {i["name"] for i in ITEMS.values() if i["category"] == "equipment"},
     "Gil": {i["name"] for i in ITEMS.values() if i["category"] == "gil"},
     "MRP": {i["name"] for i in ITEMS.values() if i["category"] == "mrp"},
+    "Traps": {i["name"] for i in ITEMS.values() if i["category"] == "trap"},
     "Party Members": {i["name"] for i in ITEMS.values() if i["category"] == "party"},
     "Visions": {i["name"] for i in ITEMS.values() if i["category"] == "vision"},
     "Key Items": {i["name"] for i in ITEMS.values() if i["category"] == "key"},
@@ -206,6 +209,7 @@ def create_all_items(world: FFResonanceWorld) -> None:
     pool = [create_item(world, ITEMS[ap_id]["name"]) for ap_id in pool_ids + extra + added + forged]
     unfilled = len(world.multiworld.get_unfilled_locations(world.player))
     pool += [world.create_filler() for _ in range(unfilled - len(pool))]
+    set_traps(world, pool)
     world.multiworld.itempool += pool
     # The starting continent's unlock is handed over at the start, through the normal item path.
     world.multiworld.push_precollected(create_item(world, ITEMS[CONTINENT_UNLOCKS[world.starting_continent]]["name"]))
@@ -217,6 +221,22 @@ def create_all_items(world: FFResonanceWorld) -> None:
         if healers:
             name, copies = world.random.choice(healers)
             world.multiworld.local_early_items[world.player][name] = copies
+
+
+def set_traps(world: FFResonanceWorld, pool: list[FFResonanceItem]) -> None:
+    """trap_chance: that share of the pool's filler items become traps, dealt by trap_weights."""
+    chance = world.options.trap_chance.value
+    if not chance:
+        return
+    weights = world.options.trap_weights.value
+    if not sum(weights.values()):
+        logging.warning(f"{world.player_name}: trap_chance is {chance}, but every trap in trap_weights is 0. No traps.")
+        return
+    filler_at = [i for i, item in enumerate(pool) if item.classification == ItemClassification.filler]
+    trapped = world.random.sample(filler_at, round(len(filler_at) * chance / 100))
+    names = world.random.choices(list(weights), weights=weights.values(), k=len(trapped))
+    for i, name in zip(trapped, names):
+        pool[i] = create_item(world, name)
 
 
 def early_healers(world: FFResonanceWorld) -> list[tuple[str, int]]:

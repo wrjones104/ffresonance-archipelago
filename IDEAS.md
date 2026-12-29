@@ -136,7 +136,15 @@ The chapter-by-chapter progression (party, vehicles, gates, Visions, Espers) is 
 
 **Built in round 228 (mod build f75d12cc; passed in game): the probe, `ffrap_trap <name> [sender]`.** `Scripts/traps.lua` holds the twelve traps and their skills: Bad Breath, Slow, Poison, Blind, Silence, Sleep, Confusion, Berserk, Debrave, Defaith, Deprotect and Deshell. The first living enemy casts the skill on the party (`G.CastOnParty`, shared with DeathLink), about 2 s into the battle, and the banner reads "Trap from Alice: Slowga". One trap a battle, and none while a DeathLink has the battle. The log lists each member's ailments as they change. In the game's data Bad Breath picks one of poison, blind, silence and confusion, half the time. No item gives a trap yet, and the queue is not saved.
 
-**Round 228 passed (2026-12-29):** the traps show on the party and wear off, and a trap and a DeathLink in one battle do not clash. The user finds none too harsh or too weak, so the yaml's lines can start equal. A boss battle was not tried yet. Next: the trap items, `trap_chance` and the yaml lines.
+**Round 228 passed (2026-12-29):** the traps show on the party and wear off, and a trap and a DeathLink in one battle do not clash. The user finds none too harsh or too weak, so the yaml's lines can start equal. A boss battle was not tried yet.
+
+**Built in round 230 (mod build 192d7d7e, apworld build e2511836, to test): the trap items.**
+- Twelve items, "Slow Trap" and so on, with Archipelago's trap class. The item's ID is 992,000,000 + the skill, and the client sends `item <index> trap <skill>`.
+- `trap_chance` (0 to 100, 0 by default) turns that share of the pool's filler items (consumables, gil and MRP) into traps, the filler of the game's own chests too. `trap_weights` is one option with a line per trap, 0 to 100, all 10 by default. A trap at 0, or not listed, is left out.
+- How many: the default yaml has about 165 filler items (20% is 33 traps), with librasanity 410 (82), with shopsanity too 625 (125).
+- An excluded location can hold a trap, as it can hold any filler. That goes for the rare scans too.
+- **Each trap goes off once a seed.** `state.trapsDone` in `ap_state.txt` is how far the casts have come; what waits is worked out from the seed's items. A restart keeps the waiting ones, and an older save loaded brings none back. On another PC the save has no `ap_state.txt`, so the traps it held already are dropped.
+- The item feed names a trap when it arrives, before the battle. A shop slot, a chest and a skill list name one too, in the trap color.
 
 **To find out (round 31; not needed, as the cast works):**
 - The parameters of those calls: `ffrap_functions CPP_BFL_Battle CPP_UnitParameter CPP_ContFxAddRandStatusCondition` in a battle.

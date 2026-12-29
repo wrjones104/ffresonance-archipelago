@@ -462,6 +462,7 @@ local function loadState()
     for line in f:lines() do
         local key, value = line:match("^(%w+)\t(.*)$")
         if key == "applied" then state.applied = tonumber(value) or 0 end
+        if key == "trapsdone" then state.trapsDone = tonumber(value) or 0 end
         if key == "blank" then state.blank = value == "1" end
         -- Legacy "feed" key is ignored; only explicit "itemfeed" entries written by ffrap_feed are loaded.
         if key == "itemfeed" then feedOn = value == "1" end
@@ -493,6 +494,7 @@ local function saveState()
     local f = io.open(STATE_PATH, "w")
     if not f then return end
     f:write("applied\t", state.applied, "\n")
+    f:write("trapsdone\t", state.trapsDone, "\n")
     f:write("blank\t", state.blank and "1" or "0", "\n")
     f:write("itemfeed\t", feedOn and "1" or "0", "\n")
     f:write("openstart\t", openStart and "1" or "0", "\n")
@@ -576,7 +578,26 @@ local GRANTS = {
         if code == "ok" then notify(it.id .. " MRP converted to " .. gil .. " gil") end
         return code, detail
     end,
+    -- Round 230 (idea 20): traps.lua finds it by state.receivedTraps.
+    trap = function()
+        return "ok", state.applied < state.trapsDone and "sprung before" or "waits for a battle"
+    end,
 }
+
+-- The trap items granted and not cast yet, the oldest first. Another player's label is
+-- "<name> from <player>".
+state.trapsDone = 0        -- every trap item before this index was cast; kept in ap_state.txt
+function state.receivedTraps()
+    local list = {}
+    for i = state.trapsDone, state.applied - 1 do
+        local it = state.items[i]
+        if it and it.kind == "trap" then
+            local name = it.name or it.label
+            list[#list + 1] = { index = i, name = name, skill = it.id, sender = it.label:sub(#name + 1):match("^ from (.+)$") }
+        end
+    end
+    return list
+end
 
 local function grant(it)
     local fn = GRANTS[it.kind]
@@ -592,6 +613,7 @@ end
 local function newSession(key)
     log("new session " .. key .. (state.seed and (" (was " .. state.seed .. ")") or ""))
     state.seed, state.applied, state.items, state.reported = key, 0, {}, {}
+    state.trapsDone = 0
     state.syncPending = true
     state.slots, state.slotItems, state.bindPending, state.live = {}, {}, false, nil
     state.scouts, state.walked, state.walkMap = {}, nil, nil
@@ -1827,6 +1849,9 @@ local function judgeSave()
         -- The stamp travels with the save: another PC, or ap_state.txt deleted on an update.
         setOk(true)
         log("save is stamped with this seed: it holds " .. stampCount .. " items")
+        -- With no slot known, ap_state.txt is not this save's: which of its traps were cast is lost,
+        -- so none of them comes back.
+        if next(state.slots) == nil then state.trapsDone = math.max(state.trapsDone, stampCount) end
         if not same then setApplied(stampCount, "the save's stamp") end
         if save.slot ~= nil then linkSlot(save.slot, state.applied) end
         saveState()
@@ -5958,6 +5983,11 @@ state.deathlink.setup({
 state.sayTrap = function(text) log("trap: " .. text) end
 state.traps.setup({
     log = state.sayTrap,
+    received = state.receivedTraps,
+    done = function(index)
+        state.trapsDone = index + 1
+        saveState()
+    end,
     party = function() return game.InGame() and game.BattleParty() or nil end,
     busy = function() return state.deathlink.Busy() end,
     cast = function(skill, prefix) return game.CastOnParty("trap", skill, prefix, state.sayTrap) end,

@@ -17,7 +17,7 @@ paths.install_world()
 sys.path.insert(0, AP)
 os.chdir(AP)
 
-from Options import Visibility  # noqa: E402
+from Options import OptionCounter, Visibility  # noqa: E402
 from worlds.ff_resonance.options import FFResonanceOptions  # noqa: E402
 
 TEMPLATE = paths.REPO / "apworld" / "Final Fantasy Resonance.yaml"
@@ -51,6 +51,10 @@ check("every visible option is in the template: " + ", ".join(sorted(visible - s
 check("no hidden or unknown option in the template: " + ", ".join(sorted(set(template) - visible - COMMON)),
       not set(template) - visible - COMMON)
 for name in sorted(visible & set(template)):
+    if issubclass(options[name], OptionCounter):
+        # A line per name with its own number (round 230): not a table of weights to roll one from.
+        check(f"{name} is its default", template[name] == options[name].default)
+        continue
     option, value = options[name], chosen(template[name])
     if option.default == "random":
         # Round 166: rolled at generation, so the template's one weight is on "random".

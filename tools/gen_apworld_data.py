@@ -336,6 +336,12 @@ LIBRA = 210220
 LIBRA_ITEM = 990_000_001
 MRP_ITEM_BASE = 991_000_000
 MRP_SIZES = (50, 150, 400)
+# Idea 20 (round 230): a trap item's id is its base + the skill an enemy casts on the whole party
+# (DT_SkillData). The mod's traps.lua has the same twelve.
+TRAP_ITEM_BASE = 992_000_000
+TRAP_SKILLS = {"Bad Breath": 505020, "Slow": 230160, "Poison": 225180, "Blind": 235010, "Silence": 235020,
+               "Sleep": 235000, "Confusion": 235070, "Berserk": 235080, "Debrave": 235050, "Defaith": 235060,
+               "Deprotect": 235030, "Deshell": 235040}
 # Gil amounts the filler has beside those the game's own chests hold.
 FILLER_GIL = (1000, 5000)
 SCANS_LUA = os.path.join(ROOT, "FFRArchipelago", "Scripts", "scans.lua")
@@ -1491,6 +1497,9 @@ def main() -> None:
     for points in MRP_SIZES:
         items[MRP_ITEM_BASE + points] = {"name": f"{points} MRP", "kind": "mrp", "game_id": points, "count": 1,
                                          "category": "mrp"}
+    for trap, skill in TRAP_SKILLS.items():
+        items[TRAP_ITEM_BASE + skill] = {"name": f"{trap} Trap", "kind": "trap", "game_id": skill, "count": 1,
+                                         "category": "trap"}
     for gil in FILLER_GIL:
         item_for(-1, 0, gil)
     # What a filler item is worth, so the pool gives up the cheapest first: shop price times count.

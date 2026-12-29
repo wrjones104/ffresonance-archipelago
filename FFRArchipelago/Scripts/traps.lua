@@ -3,10 +3,13 @@
 --
 -- A trap waits for a battle, one trap a battle, and the rest wait their turn. Boss battles count too
 -- (the user). While a DeathLink has the battle, or is about to, the trap waits.
--- Round 228: the probe, ffrap_trap. No item gives a trap yet, and the queue is not saved.
+-- A trap item waits from when it is granted until an enemy casts it. Each is cast once a seed: main.lua
+-- keeps how far the casts have come (state.trapsDone), so an older save loaded brings none back.
 --
 -- main.lua gives the module these hooks:
 --   log(text)
+--   received()              the trap items granted and not cast yet, { index, name, skill, sender }, in order
+--   done(index)             that item was cast
 --   party()                 the battle's party, or nil off a battle
 --   busy()                  whether a DeathLink has the battle, or waits for one
 --   cast(skill, prefix)     an enemy casts `skill` on the party, with `prefix` before its name in the
@@ -36,34 +39,35 @@ for _, trap in ipairs(M.TRAPS) do BY_KEY[trap.key] = trap end
 local START_TICKS = 4       -- past the battle's opening, as a held DeathLink (deathlink.lua)
 
 local hooks
-local queue = {}            -- { trap, sender, now }, the oldest first
+local queue = {}            -- ffrap_trap's, { name, skill, sender, now }: they go before the items
 local battle = nil          -- { ticks, cast, why, seen } while in a battle
 
 function M.setup(h) hooks = h end
 
 function M.reset() queue, battle = {}, nil end
 
--- One trap for the queue, from `sender` (nil: the player's own world). `now` lets it follow another in
--- the same battle (the probe). Returns whether there is such a trap.
+-- ffrap_trap's: one trap for the queue, from `sender` (nil: the player's own world). `now` lets it
+-- follow another in the same battle. Returns whether there is such a trap.
 function M.Receive(key, sender, now)
     local trap = BY_KEY[key]
     if not trap then return false end
-    queue[#queue + 1] = { trap = trap, sender = sender, now = now }
+    queue[#queue + 1] = { name = trap.name, skill = trap.skill, sender = sender, now = now }
     return true
 end
 
-local function castNext()
-    local entry = queue[1]
+local function waiting() return #queue + #hooks.received() end
+
+local function castNext(entry)
     local prefix = entry.sender and ("Trap from " .. entry.sender .. ": ") or "Trap: "
-    local ok, who = hooks.cast(entry.trap.skill, prefix)
+    local ok, who = hooks.cast(entry.skill, prefix)
     if not ok then
-        if battle.why ~= who then hooks.log(entry.trap.name .. " not cast yet: " .. tostring(who)) end
+        if battle.why ~= who then hooks.log(entry.name .. " not cast yet: " .. tostring(who)) end
         battle.why = who
         return
     end
-    table.remove(queue, 1)
+    if entry.index then hooks.done(entry.index) else table.remove(queue, 1) end
     battle.cast, battle.why = true, nil
-    hooks.log(who .. " casts " .. entry.trap.name .. ", " .. #queue .. " waiting")
+    hooks.log(who .. " casts " .. entry.name .. ", " .. waiting() .. " waiting")
 end
 
 -- Once per main tick with the seed's save loaded, after DeathLink's.
@@ -80,13 +84,19 @@ function M.Tick()
         if seen ~= battle.seen then hooks.log("statuses: " .. seen) end
         battle.seen = seen
     end
-    if #queue > 0 and battle.ticks >= START_TICKS and (queue[1].now or not battle.cast) and not hooks.busy() then
-        castNext()
+    if battle.ticks < START_TICKS or hooks.busy() then return end
+    local entry = queue[1]
+    if battle.cast then
+        entry = entry and entry.now and entry
+    else
+        entry = entry or hooks.received()[1]
     end
+    if entry then castNext(entry) end
 end
 
 -- ffrap_trap: the traps' names and how many wait. `<name> [sender]`: that trap, in this battle or the
--- next one. `all`: one of each, for the next battles. `clear`: none waiting. Returns the line for the screen.
+-- next one. `all`: one of each, for the next battles. `clear`: takes these back, not the seed's trap
+-- items. Returns the line for the screen.
 function M.Command(p)
     local what = tostring(p[1] or ""):lower()
     if what == "clear" then
@@ -100,7 +110,7 @@ function M.Command(p)
         for i, trap in ipairs(M.TRAPS) do keys[i] = trap.key end
         hooks.log("ffrap_trap <name> [sender] | all | clear: " .. table.concat(keys, ", "))
     end
-    return "Traps waiting: " .. #queue
+    return "Traps waiting: " .. waiting()
 end
 
 return M

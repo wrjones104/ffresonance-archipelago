@@ -2972,6 +2972,55 @@ class TestLibrasanityRareScans(FFResonanceTestBase):
         self.assertIn({"area": "Kolobos"}, [place for scan in rare for place in scan["places"]])
 
 
+def pool_kinds(world_test) -> collections.Counter:
+    return collections.Counter(item.classification for item in world_test.multiworld.itempool)
+
+
+class TestTraps(FFResonanceTestBase):
+    TRAP_CHANCE = 40
+    options = {"librasanity": True, "trap_chance": TRAP_CHANCE,
+               "trap_weights": {"Sleep Trap": 0, "Slow Trap": 90, "Poison Trap": 10}}
+
+    def test_the_share_of_the_filler_is_traps(self) -> None:
+        kinds = pool_kinds(self)
+        traps, filler = kinds[ItemClassification.trap], kinds[ItemClassification.filler]
+        self.assertEqual(traps, round((traps + filler) * self.TRAP_CHANCE / 100))
+        self.assertEqual(len(self.multiworld.itempool), len(self.multiworld.get_unfilled_locations(self.player)))
+
+    def test_the_weights_pick_the_traps(self) -> None:
+        """A trap at 0, or not listed, is left out."""
+        traps = collections.Counter(item.name for item in self.multiworld.itempool
+                                    if item.classification == ItemClassification.trap)
+        self.assertEqual(set(traps), {"Slow Trap", "Poison Trap"})
+        self.assertGreater(traps["Slow Trap"], traps["Poison Trap"])
+
+
+class TestTrapsEverywhere(FFResonanceTestBase):
+    options = {"trap_chance": 100, "excluded_regions": ["Pharm"]}
+
+    def test_no_filler_is_left_and_the_seed_fills(self) -> None:
+        self.assertEqual(pool_kinds(self)[ItemClassification.filler], 0)
+
+
+class TestNoTraps(FFResonanceTestBase):
+    options = {"librasanity": True}
+
+    def test_a_weight_for_each_trap(self) -> None:
+        self.assertEqual(set(self.world.options.trap_weights.value), item_name_groups["Traps"])
+
+    def test_off_by_default(self) -> None:
+        self.assertEqual(pool_kinds(self)[ItemClassification.trap], 0)
+
+
+class TestTrapsAllAtZero(FFResonanceTestBase):
+    options = {"trap_chance": 50, "trap_weights": {}}
+
+    def test_no_traps_and_the_filler_stays(self) -> None:
+        kinds = pool_kinds(self)
+        self.assertEqual(kinds[ItemClassification.trap], 0)
+        self.assertGreater(kinds[ItemClassification.filler], 0)
+
+
 class TestLibrasanityExcludedRegion(FFResonanceTestBase):
     options = {"librasanity": True, "excluded_regions": ["Pharm"]}
 

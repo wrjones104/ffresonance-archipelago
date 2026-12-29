@@ -6,7 +6,8 @@
 --   ap_in.txt   client -> game
 --     item <index> <kind> <id> <count> <label> [<flags> <name>]    kind: item | gil | vision | unit | flag | esper |
 --                                                 skill (unit * 1000000 + skill) | progskill (unit) | token (unused in game) |
---                                                 libra (Libra for every member) | mrp (id: the MRP for each worn Vision)
+--                                                 libra (Libra for every member) | mrp (id: the MRP for each worn Vision) |
+--                                                 trap (id: the skill an enemy casts, round 230)
 --                                                 flags: the item's Archipelago classification (1 progression,
 --                                                 2 useful, 4 trap); name: the item's name as the label shows it
 --     msg  <text>                                 shown on screen, not stored

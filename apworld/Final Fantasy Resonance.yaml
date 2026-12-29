@@ -532,6 +532,39 @@ Final Fantasy Resonance:
     'false': 50
     'true': 0
 
+  #########
+  # Traps #
+  #########
+  trap_chance:
+    # Percent of your filler items that become traps. When you receive a trap, an enemy casts it on your
+    # party in your next battle, bosses included. Each battle has one trap at most; the rest wait.
+    # 0 = no traps.
+    #
+    # You can define additional values between the minimum and maximum values.
+    # Minimum value is 0
+    # Maximum value is 100
+    0: 50
+    random: 0
+    random-low: 0 # random value weighted towards lower values
+    random-high: 0 # random value weighted towards higher values
+    random-range-0-100: 0 # random value between 0 and 100
+
+  trap_weights:
+    # How often each trap turns up, compared with the others: 20 is twice as often as 10, and 0 leaves
+    # that trap out. Does nothing with trap_chance at 0.
+    Bad Breath Trap: 10
+    Berserk Trap: 10
+    Blind Trap: 10
+    Confusion Trap: 10
+    Debrave Trap: 10
+    Defaith Trap: 10
+    Deprotect Trap: 10
+    Deshell Trap: 10
+    Poison Trap: 10
+    Silence Trap: 10
+    Sleep Trap: 10
+    Slow Trap: 10
+
   ##############
   # Death Link #
   ##############

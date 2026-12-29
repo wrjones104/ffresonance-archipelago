@@ -2224,7 +2224,7 @@ python tools/crashstack.py &lt;crash_folder_or_dmp&gt;</code></pre>
       return (o.key + " " + (o.display_name || "") + " " + o.doc).toLowerCase().includes(q);
     });
     $("#opt-table").innerHTML = list.map((o) => {
-      let defStr = String(o.default);
+      let defStr = o.base === "OptionCounter" ? Object.entries(o.default).map(([k, v]) => `${k}: ${v}`).join(", ") : String(o.default);
       if (o.base === "Range") defStr = `${o.default} (${o.range_start}..${o.range_end})`;
       else if (o.base === "Choice" && o.choices.length) {
         const hit = o.choices.find((ch) => ch.value === o.default);

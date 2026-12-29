@@ -5097,3 +5097,64 @@ tick(20)
 assert len(extras_lines()) == 1 and 'failed at "extras: travel"' in extras_lines()[0] and "no travel table" in extras_lines()[0], \
     extras_lines()
 print("boss check log: ok")
+
+# Round 230 (idea 20): trap items. Each waits for a battle, one a battle, names its sender, and is cast
+# once a seed: a restart keeps the ones still waiting, and an older save brings none back.
+TRAP_STUB = """
+  G.trapCasts, G.trapParty = {}, nil
+  function G.BattleParty() return G.trapParty end
+  function G.PartyStatuses() return { "Rain: none" } end
+  function G.SkillLabelDisarm() end
+  function G.CastOnParty(owner, skill, prefix) G.trapCasts[#G.trapCasts + 1] = skill .. " " .. prefix; return true, "Goblin" end
+"""
+TRAP_ITEMS = ("item\t0\ttrap\t230160\t1\tSlow Trap from Alice\t4\tSlow Trap\n"
+              "item\t1\tgil\t0\t500\t500 Gil\t0\t500 Gil\n"
+              "item\t2\ttrap\t235000\t1\tSleep Trap\t4\tSleep Trap\n"
+              "item\t3\ttrap\t225180\t1\tPoison Trap from Al from Bob\t4\tPoison Trap\n")
+
+
+def trap_battle():
+    before = len(L.eval("G.trapCasts"))
+    L.execute('G.trapParty = { { name = "Rain", hp = 100 } }')
+    tick(12)
+    L.execute("G.trapParty = nil")
+    tick(2)
+    return list(L.eval("G.trapCasts").values())[before:]
+
+
+def trap_boot(obj, ticks, slots):
+    L, G = boot5(obj, ticks, slots)
+    L.globals().G = G
+    L.execute(TRAP_STUB)
+    G.GrantGil = L.eval("function() return 'ok', '' end")
+    G.story, G.map = 8000, 2030
+    return L, G
+
+
+traps_done = lambda: [l for l in read("ap_state.txt").splitlines() if l.startswith("trapsdone\t")]
+inbox("seed\tS230:0:1\ncfg\topenworld\t1\n" + TRAP_ITEMS, "w")
+L, G = trap_boot("SD_TRAP", "0", {"10": 2})
+G.stamps["SD_TRAP"] = L.table_from({1: 0, 2: G.SeedTag("S230:0:1")})
+tick(24)
+assert G.stamps["SD_TRAP"][1] == 4 and len(G.trapCasts) == 0, "all in, none cast off a battle"
+assert trap_battle() == ["230160 Trap from Alice: "]
+assert traps_done() == ["trapsdone\t1"]
+# an older save, from before the first trap: its items come again, the cast trap does not
+G.stamps["SD_TRAP_OLD"] = L.table_from({1: 0, 2: G.SeedTag("S230:0:1")})
+load(G, "SD_TRAP_OLD", "10")
+tick(12)
+assert G.stamps["SD_TRAP_OLD"][1] == 4
+assert trap_battle() == ["235000 Trap: "], "the player's own trap names nobody"
+# the game started again: the last one still waits
+L, G = trap_boot("SD_TRAP_2", "20", {"20": 2})
+G.stamps["SD_TRAP_2"] = L.table_from({1: 4, 2: G.SeedTag("S230:0:1")})
+tick(24)
+assert trap_battle() == ["225180 Trap from Al from Bob: "] and traps_done() == ["trapsdone\t4"]
+assert trap_battle() == [], "none left"
+# another PC: a stamped save and no ap_state.txt. Which traps were cast is not known, so none comes
+os.remove(path("ap_state.txt"))
+L, G = trap_boot("SD_TRAP_3", "30", {})
+G.stamps["SD_TRAP_3"] = L.table_from({1: 3, 2: G.SeedTag("S230:0:1")})
+tick(24)
+assert trap_battle() == ["225180 Trap from Al from Bob: "], "only the one the save did not have yet"
+print("trap items: ok")

@@ -1,6 +1,6 @@
 from dataclasses import dataclass
 
-from Options import (Choice, DeathLink, DefaultOnToggle, OptionGroup, OptionSet, PerGameCommonOptions, Range, Toggle,
+from Options import (Choice, DeathLink, DefaultOnToggle, OptionCounter, OptionGroup, OptionSet, PerGameCommonOptions, Range, Toggle,
                      Visibility)
 
 from .data import BOSSES, CHESTS, CRYSTALS, FORGE, RADAR, SHINIES, SIDE_QUESTS, TABLET_SHINIES, SHOPS
@@ -400,6 +400,32 @@ class EarlyHealingVision(DefaultOnToggle):
     display_name = "Early Healing Vision"
 
 
+class TrapChance(Range):
+    """
+    Percent of your filler items that become traps. When you receive a trap, an enemy casts it on your
+    party in your next battle, bosses included. Each battle has one trap at most; the rest wait.
+    0 = no traps.
+    """
+    display_name = "Trap Chance"
+    range_start = 0
+    range_end = 100
+    default = 0
+
+
+class TrapWeights(OptionCounter):
+    """
+    How often each trap turns up, compared with the others: 20 is twice as often as 10, and 0 leaves
+    that trap out. Does nothing with trap_chance at 0.
+    """
+    display_name = "Trap Weights"
+    min = 0
+    max = 100
+    default = {"Bad Breath Trap": 10, "Berserk Trap": 10, "Blind Trap": 10, "Confusion Trap": 10,
+               "Debrave Trap": 10, "Defaith Trap": 10, "Deprotect Trap": 10, "Deshell Trap": 10,
+               "Poison Trap": 10, "Silence Trap": 10, "Sleep Trap": 10, "Slow Trap": 10}
+    valid_keys = list(default)
+
+
 class ShufflePartySkills(Choice):
     """
     off: characters learn their skills by level, as in the base game.
@@ -655,6 +681,8 @@ class FFResonanceOptions(PerGameCommonOptions):
     mastery_rank_items: MasteryRankItems
     mastery_rank_cutoff: MasteryRankCutoff
     mixed_skill_chaos: MixedSkillChaos
+    trap_chance: TrapChance
+    trap_weights: TrapWeights
     death_link: FFRDeathLink
     death_link_mode: DeathLinkMode
     death_link_hp_loss: DeathLinkHpLoss
@@ -676,6 +704,7 @@ option_groups = [
     OptionGroup("Vision Awakening", [ShuffleVisionAwakening, VisionAwakeningItems]),
     OptionGroup("Mastery Ranks", [ShuffleMasteryRanks, MasteryRankChecks, MasteryRankItems, MasteryRankCutoff]),
     OptionGroup("Mixed Skills", [MixedSkillChaos]),
+    OptionGroup("Traps", [TrapChance, TrapWeights]),
     OptionGroup("Death Link", [FFRDeathLink, DeathLinkMode, DeathLinkHpLoss]),
     OptionGroup("Cosmetics", [MusicShuffle]),
 ]

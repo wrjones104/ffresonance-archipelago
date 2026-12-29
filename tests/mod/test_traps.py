@@ -1,7 +1,8 @@
 """Trap items (IDEAS.md idea 20): traps.lua against fake battle hooks.
 
 A trap waits for a battle and is cast once past its opening, one a battle, the oldest first. It waits
-while a DeathLink has the battle, and while no enemy can cast. The party's ailments are logged after it."""
+while a DeathLink has the battle, and while no enemy can cast. The party's ailments are logged after it.
+The trap items come from main.lua, which is told of each one cast."""
 import sys
 from pathlib import Path
 
@@ -20,6 +21,7 @@ class Battle:
     def __init__(self):
         self.party, self.busy, self.caster = False, False, "Goblin"
         self.casts, self.log, self.uncasts, self.statuses = [], [], 0, "Rain: none"
+        self.items = []     # the trap items not cast yet: (index, name, skill, sender)
         L = lua54.LuaRuntime(unpack_returned_tuples=True)
         L.execute(f'package.path = "{SCRIPTS}/?.lua;" .. package.path')
         self.M = L.eval('(require("traps"))')
@@ -34,7 +36,14 @@ class Battle:
         def uncast():
             self.uncasts += 1
 
-        self.M.setup(L.table(log=self.log.append, party=lambda: L.table("Rain") if self.party else None,
+        def received():
+            return L.table_from([L.table(index=i, name=name, skill=skill, sender=sender)
+                                 for i, name, skill, sender in self.items])
+
+        def done(index):
+            assert self.items.pop(0)[0] == index
+
+        self.M.setup(L.table(log=self.log.append, received=received, done=done, party=lambda: L.table("Rain") if self.party else None,
                              busy=lambda: self.busy, cast=cast, uncast=uncast,
                              statuses=lambda: L.table(self.statuses)))
 
@@ -99,6 +108,23 @@ b.M.reset()
 assert b.M.Command(b.words()) == "Traps waiting: 0", "a new session"
 print("command: ok")
 
+b = Battle()
+b.items = [(4, "Slow Trap", SLOW, "Alice"), (9, "Sleep Trap", SLEEP, None)]
+b.party, b.caster = True, None
+b.tick(START + 2)
+assert len(b.items) == 2, "not cast: it still waits"
+b.caster = "Goblin"
+b.tick(10)
+assert b.casts == [(SLOW, "Trap from Alice: ")] and "Goblin casts Slow Trap, 1 waiting" in b.log, b.log
+assert b.M.Command(b.words("clear")) == "Traps waiting: 1", "the console takes no item back"
+b.M.Command(b.words("poison"))
+b.tick(2)
+assert b.casts[1:] == [(POISON, "Trap: ")] and len(b.items) == 1, "the console's own, in the same battle"
+b.next_battle()
+b.tick(START)
+assert b.casts[2:] == [(SLEEP, "Trap: ")] and b.items == []
+print("trap items: ok")
+
 rows = (paths.REPO / "dump/tables/FFRS/Content/Datatable/Skill/DT_SkillData.json")
 if rows.exists():
     import json
@@ -108,3 +134,9 @@ if rows.exists():
     for trap in b.M.TRAPS.values():
         assert target[trap.skill] == "eSkillTargetType::Group", trap.name
     print("skills hit the whole party: ok")
+
+sys.path.insert(0, str(paths.WORLD))
+from data import ITEMS  # noqa: E402
+items = {info["name"]: info["game_id"] for info in ITEMS.values() if info["kind"] == "trap"}
+assert items == {f"{trap.name} Trap": trap.skill for trap in b.M.TRAPS.values()}
+print("the seed's traps are the mod's: ok")
